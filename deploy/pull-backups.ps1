@@ -29,7 +29,7 @@ try {
     }
 
     # The newest name carries the date it was made; complain if the server has stopped making them.
-    $newest = ($remote | Sort-Object)[-1]
+    $newest = @($remote | Sort-Object)[-1]
     $made = [datetime]::ParseExact($newest.Substring(9, 8), "yyyyMMdd", $null)
     if ($made -lt (Get-Date).Date.AddDays(-2)) { throw "The server's newest backup is old: $newest" }
 
