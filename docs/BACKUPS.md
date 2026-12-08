@@ -2,7 +2,11 @@
 
 The `backup` service in `docker-compose.yml` saves the whole database to
 `backups/`, next to the compose file: once when first started, then nightly.
-It is on by default and sends nothing anywhere.
+It sends nothing anywhere.
+
+**It is off by default.** To turn it on, add `backup` to `COMPOSE_PROFILES` in
+`.env` (for example `COMPOSE_PROFILES=tls,backup`) and run
+`docker compose up -d`.
 
 | Setting (`.env`) | What it does | Default |
 |---|---|---|

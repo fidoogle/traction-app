@@ -81,10 +81,11 @@ services:
     healthcheck:
       disable: true
 
-  # Nightly database backup into ./backups. See docs/BACKUPS.md, including how
-  # to keep a copy somewhere other than this server.
+  # Optional nightly database backup into ./backups. Off by default; turn it on
+  # with the `backup` profile. See docs/BACKUPS.md.
   backup:
     image: postgres:16
+    profiles: [backup]
     restart: unless-stopped
     entrypoint: ["/bin/sh", "/usr/local/bin/backup.sh"]
     depends_on:

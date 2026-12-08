@@ -171,6 +171,11 @@ Postgres), with migrations applied automatically on container start.
 - [ ] CI pipeline: `.github/workflows/deploy.yml` now runs ruff (E9/F
       only), pytest and a Docker build on every push/PR, and auto-deploys
       `main` to the droplet over SSH. Still missing: type-check (mypy).
+- [ ] Turn backups on for the live server (built, then deliberately left off
+      on 2026-12-08). Add the `backup` profile (docs/BACKUPS.md) and set up an
+      off-server copy. Before relying on deploy/pull-backups.ps1, fix it: it
+      opens an SSH connection per step, which `ufw limit` blocks. An untested
+      fix is in `git stash`.
 - [ ] Backup follow-ups: show a missed or failed backup inside the app (or
       email admins) instead of only `docker compose ps`; encrypt backup files.
 - [ ] HTTPS with a district's own certificate. The optional Caddy proxy
