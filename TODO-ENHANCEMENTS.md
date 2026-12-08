@@ -171,6 +171,8 @@ Postgres), with migrations applied automatically on container start.
 - [ ] CI pipeline: `.github/workflows/deploy.yml` now runs ruff (E9/F
       only), pytest and a Docker build on every push/PR, and auto-deploys
       `main` to the droplet over SSH. Still missing: type-check (mypy).
+- [ ] Backup follow-ups: show a missed or failed backup inside the app (or
+      email admins) instead of only `docker compose ps`; encrypt backup files.
 - [ ] HTTPS with a district's own certificate. The optional Caddy proxy
       (docs/HTTPS.md) gets public certificates, which an air-gapped site
       can't. Document or add settings for supplying certificate files.
