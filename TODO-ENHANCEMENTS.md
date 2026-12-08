@@ -171,13 +171,9 @@ Postgres), with migrations applied automatically on container start.
 - [ ] CI pipeline: `.github/workflows/deploy.yml` now runs ruff (E9/F
       only), pytest and a Docker build on every push/PR, and auto-deploys
       `main` to the droplet over SSH. Still missing: type-check (mypy).
-- [ ] TLS / reverse proxy. The container serves plain HTTP on :8000, and
-      COOKIE_SECURE defaults to false to match. Fine for internal-network
-      testing, but before this is trusted with real district data, put a
-      reverse proxy (nginx/Caddy) in front with a real TLS cert and flip
-      COOKIE_SECURE to true - session cookies aren't marked Secure right
-      now, so they'd be sent over plain HTTP if this were ever reachable
-      outside a trusted network.
+- [ ] HTTPS with a district's own certificate. The optional Caddy proxy
+      (docs/HTTPS.md) gets public certificates, which an air-gapped site
+      can't. Document or add settings for supplying certificate files.
 - [ ] The `db` service's Postgres credentials (docker-compose.yml) and
       SECRET_KEY's dev-only fallback are safe-for-testing defaults, not
       production-safe. Copy .env.example to .env and set real values
