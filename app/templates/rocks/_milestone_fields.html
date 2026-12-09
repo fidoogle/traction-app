@@ -1,0 +1,24 @@
+{# The editable milestone list for a rock (add form and inline edit row).
+   `milestones` is the rock's current list (empty when adding). Rows carry the
+   milestone's id so saving keeps their done/not-done state; blank titles are
+   dropped on save. static/milestones.js adds and removes rows. #}
+<div class="milestone-editor" data-max="{{ MAX_MILESTONES }}">
+  <div class="milestone-editor-head">Milestones <span class="muted">(up to {{ MAX_MILESTONES }} - need more? Split this into two rocks)</span></div>
+  <div class="milestone-items">
+    {% for m in milestones %}
+    <div class="milestone-item">
+      <input type="hidden" name="milestone_id" value="{{ m.id }}">
+      <input type="text" name="milestone_title" value="{{ m.title }}" maxlength="255" aria-label="Milestone">
+      <button type="button" class="icon-button" data-milestone-remove aria-label="Remove milestone" title="Remove">&times;</button>
+    </div>
+    {% endfor %}
+  </div>
+  <template>
+    <div class="milestone-item">
+      <input type="hidden" name="milestone_id" value="">
+      <input type="text" name="milestone_title" value="" maxlength="255" aria-label="Milestone" placeholder="What gets done?">
+      <button type="button" class="icon-button" data-milestone-remove aria-label="Remove milestone" title="Remove">&times;</button>
+    </div>
+  </template>
+  <button type="button" class="link" data-milestone-add>+ Add milestone</button>
+</div>

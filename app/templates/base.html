@@ -24,6 +24,7 @@
   <script src="/static/htmx.min.js?v={{ static_version('htmx.min.js') }}"></script>
   <script src="/static/meeting.js?v={{ static_version('meeting.js') }}" defer></script>
   <script src="/static/tablesort.js?v={{ static_version('tablesort.js') }}" defer></script>
+  <script src="/static/milestones.js?v={{ static_version('milestones.js') }}" defer></script>
   <script>
     document.addEventListener('htmx:configRequest', function (evt) {
       var match = document.cookie.match(/(?:^|; )csrf_token=([^;]*)/);
@@ -55,7 +56,7 @@
       // selection doesn't count as a row click.
       var notesEl = evt.target.closest('[data-notes-url]');
       if (notesEl) {
-        var onControl = evt.target.closest('a, button, select, input, textarea, label');
+        var onControl = evt.target.closest('a, button, select, input, textarea, label, summary');
         var isRowClick = notesEl.tagName === 'TR';
         var selecting = window.getSelection && String(window.getSelection()).length > 0;
         if (!isRowClick || (!onControl && !selecting)) {

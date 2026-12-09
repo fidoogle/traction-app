@@ -28,6 +28,7 @@
     <input type="text" id="quarter" name="quarter" value="{{ default_quarter }}"
            maxlength="10" placeholder="2026-Q4" required>
   </div>
+  {% with milestones = [] %}{% include "rocks/_milestone_fields.html" %}{% endwith %}
   <div class="modal-actions">
     <button type="button" class="secondary" data-modal-close>Cancel</button>
     <button type="submit" class="primary">Add rock</button>

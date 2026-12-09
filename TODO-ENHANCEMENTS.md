@@ -134,6 +134,16 @@ queued.
       a note/comment table (who + when) instead of one column. Also: notes
       are readable by every role in the org, including viewers.
 
+- [ ] Rock milestones follow-ups: (1) a due date per milestone, with overdue
+      ones flagged and listed in the weekly digest; (2) drag-to-reorder (today
+      they keep the order typed, and the edit form can't move one); (3) carry a
+      Rock's unfinished milestones over when it rolls into the next quarter;
+      (4) the JSON API (app/schemas/rock.py, crud_router.py) doesn't know about
+      milestones - expose them read-only, or add a tick endpoint; (5) show who
+      ticked a milestone and when (stored in `completed_by_id` / `completed_at`,
+      but only the Activity log shows it); (6) an email when a Rock's last
+      milestone is ticked and it's marked done.
+
 ## Web UI
 
 Done - all nine EOS tools have a page: Rocks, Issues, To-Dos, Teams,

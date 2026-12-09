@@ -31,3 +31,13 @@ class Rock(UUIDPKMixin, Base):
 
     team: Mapped["Team"] = relationship(back_populates="rocks")
     owner: Mapped["User"] = relationship(back_populates="rocks")
+    milestones: Mapped[list["RockMilestone"]] = relationship(
+        back_populates="rock",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="RockMilestone.position",
+    )
+
+    @property
+    def milestones_done(self) -> int:
+        return sum(1 for m in self.milestones if m.is_done)

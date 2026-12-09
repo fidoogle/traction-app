@@ -9,7 +9,10 @@
       {% endfor %}
     </select>
   </td>
-  <td><input type="text" name="title" value="{{ rock.title }}" maxlength="255" required aria-label="Title"></td>
+  <td>
+    <input type="text" name="title" value="{{ rock.title }}" maxlength="255" required aria-label="Title">
+    {% with milestones = rock.milestones %}{% include "rocks/_milestone_fields.html" %}{% endwith %}
+  </td>
   <td>
     <select name="owner_id" aria-label="Owner">
       {{ people_options(users, selected=rock.owner_id, keep=rock.owner_id, keep_team=rock.team_id) }}

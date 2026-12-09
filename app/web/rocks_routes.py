@@ -3,7 +3,7 @@ from datetime import date
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request, Response
 from sqlalchemy import select
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.api.deps import get_db
 from app.core.alert_emails import goes_off_track, send_rock_off_track
@@ -11,6 +11,7 @@ from app.core.assignment_emails import new_event_id, send_rock_assigned, should_
 from app.models import Rock, RockStatus, Team, User
 from app.models.enums import status_order
 from app.web.deps import get_current_user_web, get_team_context
+from app.web import rock_milestones
 from app.web.notes import clean_notes, notes_form_response
 from app.web.team_context import TeamContext, require_member, team_people
 from app.web.templates import templates
@@ -22,7 +23,7 @@ def _rocks_query(team_ids: list[uuid.UUID]):
     return (
         select(Rock)
         .where(Rock.team_id.in_(team_ids))
-        .options(joinedload(Rock.owner), joinedload(Rock.team))
+        .options(joinedload(Rock.owner), joinedload(Rock.team), selectinload(Rock.milestones))
         .order_by(status_order(Rock.status), Rock.quarter.desc(), Rock.title)
     )
 
@@ -57,11 +58,17 @@ def _validate_fields(
     return team, title, quarter
 
 
-def _row_response(request: Request, current_user: User, rock: Rock):
+def _row_response(request: Request, current_user: User, rock: Rock, expanded: bool = False):
     return templates.TemplateResponse(
         request,
         "rocks/_row.html",
-        {"current_user": current_user, "rock": rock, "RockStatus": RockStatus},
+        {
+            "current_user": current_user,
+            "rock": rock,
+            "RockStatus": RockStatus,
+            # Keep the milestone list open after someone ticks one.
+            "expanded": expanded,
+        },
     )
 
 
@@ -98,6 +105,8 @@ def create_rock(
     title: str = Form(...),
     quarter: str = Form(...),
     status: RockStatus = Form(RockStatus.ON_TRACK),
+    milestone_id: list[str] = Form(default=[]),
+    milestone_title: list[str] = Form(default=[]),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user_web),
     team_ctx: TeamContext = Depends(get_team_context),
@@ -106,6 +115,7 @@ def create_rock(
     team, title, quarter = _validate_fields(team_ctx, team_id, owner_id, title, quarter)
 
     rock = Rock(team_id=team.id, owner_id=owner_id, title=title, quarter=quarter, status=status)
+    rock_milestones.apply_milestone_form(rock, milestone_id, milestone_title)
     db.add(rock)
     db.commit()
     if should_notify(None, owner_id):
@@ -159,6 +169,8 @@ def update_rock(
     title: str = Form(...),
     quarter: str = Form(...),
     status: RockStatus = Form(...),
+    milestone_id: list[str] = Form(default=[]),
+    milestone_title: list[str] = Form(default=[]),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user_web),
     team_ctx: TeamContext = Depends(get_team_context),
@@ -183,6 +195,12 @@ def update_rock(
     rock.title = title
     rock.quarter = quarter
     rock.status = status
+    milestones_changed = rock_milestones.apply_milestone_form(rock, milestone_id, milestone_title)
+    # Editing the list moves the status along with it - unless the admin just
+    # chose a status themselves.
+    if milestones_changed and status == previous_status:
+        rock_milestones.status_after_edit(rock)
+    status = rock.status
     db.commit()
     if should_notify(previous_owner, owner_id):
         background_tasks.add_task(send_rock_assigned, rock_id, current_user.id, new_event_id())
@@ -212,6 +230,30 @@ def update_rock_status(
         background_tasks.add_task(send_rock_off_track, rock_id, current_user.id, new_event_id())
     db.refresh(rock)
     return _row_response(request, current_user, rock)
+
+
+@router.patch("/{rock_id}/milestones/{milestone_id}")
+def set_milestone_done(
+    request: Request,
+    rock_id: uuid.UUID,
+    milestone_id: uuid.UUID,
+    done: bool = Form(False),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_web),
+    team_ctx: TeamContext = Depends(get_team_context),
+):
+    """Check or uncheck one milestone: the Rock's owner or a team admin."""
+    rock = _get_rock(db, rock_id, team_ctx)
+    if not rock_milestones.can_check_milestones(rock, current_user, team_ctx.can_admin(rock.team_id)):
+        raise HTTPException(status_code=403)
+    milestone = next((m for m in rock.milestones if m.id == milestone_id), None)
+    if milestone is None:
+        raise HTTPException(status_code=404)
+    if rock_milestones.set_done(milestone, done, current_user):
+        rock_milestones.status_after_toggle(rock, done)
+    db.commit()
+    db.expire_all()
+    return _row_response(request, current_user, _get_rock(db, rock_id, team_ctx), expanded=True)
 
 
 @router.delete("/{rock_id}")

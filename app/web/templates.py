@@ -7,6 +7,7 @@ from app.config import settings
 from app.core import meeting_session
 from app.core.org_time import format_short, to_local, tz_of
 from app.core.scorecard_format import format_goal, format_value, raw_value
+from app.models import MAX_MILESTONES
 from app.models.enums import status_rank, status_state
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
@@ -34,6 +35,7 @@ templates.env.globals["format_goal"] = format_goal
 templates.env.globals["raw_value"] = raw_value
 templates.env.globals["status_rank"] = status_rank
 templates.env.globals["status_state"] = status_state
+templates.env.globals["MAX_MILESTONES"] = MAX_MILESTONES
 # A function, not a value, so it reflects the settings at render time.
 templates.env.globals["tz_of"] = tz_of
 templates.env.globals["to_local"] = to_local

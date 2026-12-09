@@ -1,5 +1,7 @@
 {% from "_macros.html" import icon_pencil, icon_trash, notes_indicator %}
 {% set can_edit_notes = request.state.team_ctx.can_admin(rock.team_id) %}
+{# The owner (not a viewer) may tick milestones too, like a scorecard's owner. #}
+{% set can_tick = can_edit_notes or (rock.owner_id == current_user.id and current_user.role.value != "viewer") %}
 <tr id="rock-row-{{ rock.id }}" class="row-{{ status_state(rock.status) }} st-{{ rock.status.value }}"{% if rock.notes or can_edit_notes %} data-notes-url="/rocks/{{ rock.id }}/notes"{% endif %}>
   <td class="status-cell" data-sort="{{ status_rank(rock.status) }}">
     {% if not can_edit_notes %}
@@ -21,7 +23,35 @@
       </select>
     {% endif %}
   </td>
-  <td>{{ rock.title }} {{ notes_indicator("/rocks/" ~ rock.id ~ "/notes", rock.notes, can_edit_notes) }}</td>
+  <td data-sort="{{ rock.title }}">
+    {{ rock.title }} {{ notes_indicator("/rocks/" ~ rock.id ~ "/notes", rock.notes, can_edit_notes) }}
+    {% if rock.milestones %}
+    {% set done = rock.milestones_done %}{% set total = rock.milestones | length %}
+    <details class="milestones"{% if expanded %} open{% endif %}>
+      <summary>
+        <span class="milestone-count">{{ done }} / {{ total }} milestones</span>
+        <progress value="{{ done }}" max="{{ total }}" aria-hidden="true"></progress>
+      </summary>
+      <ul>
+        {% for m in rock.milestones %}
+        <li class="{{ 'done' if m.is_done }}">
+          <label>
+            <input type="checkbox" name="done" value="true"
+                   {% if m.is_done %}checked{% endif %}
+                   {% if can_tick %}
+                   hx-patch="/rocks/{{ rock.id }}/milestones/{{ m.id }}"
+                   hx-target="#rock-row-{{ rock.id }}"
+                   hx-swap="outerHTML"
+                   hx-trigger="change"
+                   {% else %}disabled{% endif %}>
+            <span>{{ m.title }}</span>
+          </label>
+        </li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+  </td>
   <td>{{ rock.owner.name }}</td>
   <td>{{ rock.team.name }}</td>
   <td>{{ rock.quarter }}</td>

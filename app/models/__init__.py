@@ -17,6 +17,7 @@ from app.models.organization import Organization
 from app.models.password_token import PasswordToken
 from app.models.people_analyzer import PeopleAnalyzerEntry
 from app.models.rock import Rock
+from app.models.rock_milestone import MAX_MILESTONES, RockMilestone
 from app.models.scorecard import SCORECARD_WEEKS, Scorecard
 from app.models.scorecard_entry import ScorecardEntry
 from app.models.seat import Seat
@@ -33,6 +34,8 @@ __all__ = [
     "TeamMembership",
     "User",
     "Rock",
+    "RockMilestone",
+    "MAX_MILESTONES",
     "Scorecard",
     "Measurable",
     "ScorecardEntry",

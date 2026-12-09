@@ -24,6 +24,7 @@ from app.models import (
     Organization,
     PeopleAnalyzerEntry,
     Rock,
+    RockMilestone,
     Scorecard,
     ScorecardEntry,
     Seat,
@@ -41,6 +42,7 @@ ACTOR_KEY = "activity_actor"
 # entity_type key -> (display name, page it lives on)
 ENTITY_TYPES: dict[str, tuple[str, Optional[str]]] = {
     "rock": ("rock", "/rocks"),
+    "rock_milestone": ("milestone", "/rocks"),
     "issue": ("issue", "/issues"),
     "todo": ("to-do", "/todos"),
     "scorecard": ("scorecard", "/scorecards"),
@@ -58,6 +60,7 @@ ENTITY_TYPES: dict[str, tuple[str, Optional[str]]] = {
 
 _MODEL_TYPES: dict[type, str] = {
     Rock: "rock",
+    RockMilestone: "rock_milestone",
     Issue: "issue",
     Todo: "todo",
     Scorecard: "scorecard",
@@ -82,6 +85,10 @@ _IGNORED_FIELDS = {
     "ical_sequence",
     "calendar_token",
     "activity_last_seen_at",
+    # Milestone bookkeeping: order is cosmetic, and who ticked it is implied
+    # by the entry's actor.
+    "position",
+    "completed_by_id",
     # A live meeting's timer bookkeeping changes every few clicks (its status
     # change is what gets logged).
     "started_at",
@@ -137,7 +144,7 @@ def _fmt_date(d: date) -> str:
 
 
 def _label(db: Session, obj: Any) -> str:
-    if isinstance(obj, (Rock, Issue, Todo, Seat)):
+    if isinstance(obj, (Rock, RockMilestone, Issue, Todo, Seat)):
         return obj.title
     if isinstance(obj, (Team, User, Measurable, Organization, Scorecard)):
         return obj.name
@@ -238,6 +245,8 @@ def _changes(db: Session, obj: Any) -> list[str]:
                 lines.append(f"{name}: {format_value(old, unit)} → {new_text}")
             else:
                 lines.append(f"{name}: {new_text}")
+        elif key == "completed_at":
+            lines.append("Marked done" if new else "Marked not done")
         elif key == "notes":
             lines.append("Notes cleared" if not new else ("Notes added" if not old else "Notes edited"))
         else:
@@ -264,6 +273,9 @@ def _team_id_of(db: Session, obj: Any) -> Optional[uuid.UUID]:
     if isinstance(obj, Measurable):
         scorecard = db.get(Scorecard, obj.scorecard_id) if obj.scorecard_id else None
         return scorecard.team_id if scorecard else None
+    if isinstance(obj, RockMilestone):
+        rock = db.get(Rock, obj.rock_id) if obj.rock_id else None
+        return rock.team_id if rock else None
     if isinstance(obj, ScorecardEntry):
         measurable = db.get(Measurable, obj.measurable_id) if obj.measurable_id else None
         return _team_id_of(db, measurable) if measurable else None
@@ -296,6 +308,8 @@ def _removed_with_parent(db: Session, obj: Any) -> bool:
         return obj.scorecard is not None and obj.scorecard in db.deleted
     if isinstance(obj, TeamMembership):
         return obj.user in db.deleted or obj.team in db.deleted
+    if isinstance(obj, RockMilestone):
+        return obj.rock is not None and obj.rock in db.deleted
     return False
 
 
@@ -304,6 +318,8 @@ def _added_with_parent(db: Session, obj: Any) -> bool:
     teams, are part of creating that scorecard / user."""
     if isinstance(obj, TeamMembership):
         return obj.user is not None and obj.user in db.new
+    if isinstance(obj, RockMilestone):
+        return obj.rock is not None and obj.rock in db.new
     return isinstance(obj, Measurable) and obj.scorecard is not None and obj.scorecard in db.new
 
 
