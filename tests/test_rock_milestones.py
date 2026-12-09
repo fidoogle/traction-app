@@ -5,7 +5,6 @@ World: mia owns the Alpha and Bravo rocks, max owns Charlie's, vic is a viewer
 on Alpha, admin is an org admin.
 """
 
-import pytest
 from sqlalchemy import select
 
 from app.db import SessionLocal
