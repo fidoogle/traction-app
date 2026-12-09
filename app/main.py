@@ -2,7 +2,7 @@ import logging
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import RedirectResponse, Response
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import api_router
@@ -39,6 +39,12 @@ def redirect_to_login(request: Request, exc: RedirectToLogin):
         # it to do a full-page browser redirect instead.
         return Response(status_code=200, headers={"HX-Redirect": "/login"})
     return RedirectResponse(url="/login", status_code=303)
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    # Browsers ask for this path on their own, e.g. when showing a non-HTML URL.
+    return FileResponse(STATIC_DIR / "favicon.ico")
 
 
 @app.get("/health")

@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Traction/EOS{% endblock %}</title>
+  <link rel="icon" href="/static/favicon.ico?v={{ static_version('favicon.ico') }}" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" href="/static/favicon.png?v={{ static_version('favicon.png') }}" sizes="96x96">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v={{ static_version('apple-touch-icon.png') }}">
   <script>
     // Runs before first paint so there's no flash of the wrong theme.
     // Only an explicit choice is stamped; absent that, CSS falls back to
