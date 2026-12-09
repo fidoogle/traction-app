@@ -63,7 +63,7 @@ def forgot_password_submit(
             if user is not None:
                 token = issue_token(db, user, RESET)
                 db.commit()
-                background_tasks.add_task(send_reset_email, user.email, user.name, token)
+                background_tasks.add_task(send_reset_email, user.email, user.name, token, user.id)
 
     # Same answer whatever happened, so this can't be used to find out who has an account.
     return templates.TemplateResponse(request, "auth/forgot_password.html", {"sent": True})

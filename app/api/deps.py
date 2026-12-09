@@ -8,7 +8,7 @@ from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
 from app.core.activity import set_actor
-from app.core.security import ACCESS_TOKEN_COOKIE_NAME, decode_access_token
+from app.core.security import ACCESS_TOKEN_COOKIE_NAME, decode_access_token, session_is_current
 from app.db import SessionLocal
 from app.models.enums import UserRole
 from app.models.user import User
@@ -55,7 +55,7 @@ def get_current_user(
         raise credentials_error
 
     user = db.get(User, uuid.UUID(user_id))
-    if user is None:
+    if user is None or not session_is_current(payload, user.hashed_password):
         raise credentials_error
     set_actor(db, user)
     return user

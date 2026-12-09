@@ -130,7 +130,8 @@ never emailed about it.
 - Emails contain **titles and names**: To-Do, Rock, issue and measurable titles,
   team names, meeting times and places, people's names, and scorecard numbers.
   Passwords are never sent; account emails carry one-time links (48 hours for a
-  new account, one hour for a reset).
+  new account, one hour for a reset). Changing a password, by link or by an
+  admin, signs that person out everywhere.
 - Emails **never** contain notes, People Analyzer or accountability-chart content,
   VTO text, or password data. Tests enforce this.
 - Email travels through your mail system and people's inboxes, which may be less

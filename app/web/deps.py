@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_db
 from app.core.activity import set_actor
-from app.core.security import ACCESS_TOKEN_COOKIE_NAME, decode_access_token
+from app.core.security import ACCESS_TOKEN_COOKIE_NAME, decode_access_token, session_is_current
 from app.core import meeting_session
 from app.models.user import User
 from app.web.team_context import TEAM_COOKIE_NAME, TeamContext, build_team_context
@@ -49,7 +49,7 @@ def get_current_user_web(
         user = db.get(User, uuid.UUID(user_id))
     except jwt.InvalidTokenError:
         raise RedirectToLogin()
-    if user is None:
+    if user is None or not session_is_current(payload, user.hashed_password):
         raise RedirectToLogin()
     set_actor(db, user)
     request.state.team_ctx = build_team_context(db, user, request.cookies.get(TEAM_COOKIE_NAME))

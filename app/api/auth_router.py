@@ -47,7 +47,7 @@ def login(
             headers={"WWW-Authenticate": "Bearer"},
         )
     login_rate_limiter.reset(client_key)
-    token = create_access_token(subject=str(user.id))
+    token = create_access_token(str(user.id), user.hashed_password)
     # Lets browser/htmx requests authenticate via cookie without attaching
     # an Authorization header on every request; API clients can still use
     # the bearer token returned in the body below instead.

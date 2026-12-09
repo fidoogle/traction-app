@@ -109,7 +109,7 @@ def create_user(
     db.commit()
     if settings.email_enabled:
         background_tasks.add_task(
-            send_welcome_email, user.email, user.name, welcome_token, current_user.name
+            send_welcome_email, user.email, user.name, welcome_token, current_user.name, user.id
         )
         background_tasks.add_task(send_user_added_notice, user.id, current_user.id, new_event_id())
     db.refresh(user)
@@ -174,7 +174,9 @@ def resend_welcome(
         return HTMLResponse('<span class="error">Email is not configured.</span>')
     token = issue_token(db, user, WELCOME)
     db.commit()
-    background_tasks.add_task(send_welcome_email, user.email, user.name, token, current_user.name)
+    background_tasks.add_task(
+        send_welcome_email, user.email, user.name, token, current_user.name, user.id
+    )
     return HTMLResponse("<span>Sent.</span>")
 
 

@@ -8,9 +8,14 @@ queued.
 
 ## Authorization & Access Control
 
-- [ ] Refresh tokens / session revocation. Access tokens are currently
-      long-lived (24h) bearer JWTs with no server-side revocation — logging
-      out or deactivating a user doesn't invalidate outstanding tokens.
+- [ ] Refresh tokens / session revocation. Access tokens are long-lived (24h)
+      bearer JWTs. Changing a password ends that person's sessions, but logging
+      out doesn't invalidate a copied token.
+- [ ] Keep set-password links (and calendar feed secrets) out of the app's
+      access log: the token is part of the address, so uvicorn records it.
+- [ ] Email addresses differ by case in places: the web login and
+      forgot-password ignore case, the API login doesn't, and the database
+      allows two accounts that differ only by case. Store them lower-cased.
 - [ ] Team admins in the JSON API. The web UI lets a member flagged
       `team_memberships.is_team_admin` do admin-level work on that one team
       (rocks, issues, to-dos, scorecards, meetings, the team's roster, new

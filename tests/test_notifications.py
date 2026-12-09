@@ -228,7 +228,7 @@ def test_deleting_a_user_removes_their_preferences_and_log(world, login, smtp, c
         temp = db.scalar(select(User).where(User.email == "temp@example.com")).id
         n.set_preference(db, db.get(User, temp), "todo_assigned", False)
         send(db, temp, "weekly_digest")
-        assert db.scalar(select(func.count()).select_from(NotificationLog)) == 1
+        assert db.scalar(select(func.count()).select_from(NotificationLog)) == 2  # welcome + summary
     assert admin.delete(f"/users/{temp}").status_code == 200
     with SessionLocal() as db:
         assert db.scalar(select(func.count()).select_from(NotificationPreference)) == 0

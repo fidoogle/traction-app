@@ -12,8 +12,9 @@ from app.core import password_tokens as tokens
 from app.core.security import verify_password
 from app.db import SessionLocal
 from app.main import app
-from app.models import PasswordToken, User
+from app.models import NotificationLog, PasswordToken, User
 from app.web.password_routes import forgot_email_limiter, forgot_ip_limiter
+from conftest import PASSWORD
 
 LINK = re.compile(r"https://traction\.district\.test/set-password/(\S+)")
 
@@ -357,3 +358,43 @@ def test_admin_can_set_a_password_directly(world, login):
 def test_setting_a_password_is_admin_only_and_stays_inside_the_org(world, login):
     assert login("mia").post(f"/users/{world['vic']}/password", data={"password": "fresh-pw-123"}).status_code == 403
     assert login("admin").post(f"/users/{world['other']}/password", data={"password": "fresh-pw-123"}).status_code == 404
+
+
+# --- long passwords, old sessions, and failed account emails ---
+
+
+def test_a_very_long_password_can_be_set_and_used(world, smtp, configured):
+    forgot(anon(), "mia@example.com")
+    long_password = "correct horse battery staple " * 4  # bcrypt only reads 72 bytes
+    assert set_password(anon(), link_token(sent(smtp)[0]), long_password).status_code == 303
+    assert can_log_in("mia@example.com", long_password)
+    assert not can_log_in("mia@example.com", "x" * 200)
+
+
+def test_resetting_a_password_signs_out_existing_sessions(world, login, smtp, configured):
+    mia, vic = login("mia"), login("vic")
+    api = TestClient(app)
+    bearer = api.post(
+        "/api/auth/login", data={"username": "mia@example.com", "password": PASSWORD}
+    ).json()["access_token"]
+    api.cookies.clear()
+    headers = {"Authorization": f"Bearer {bearer}"}
+    assert api.get("/api/auth/me", headers=headers).status_code == 200
+
+    forgot(anon(), "mia@example.com")
+    assert set_password(anon(), link_token(sent(smtp)[0])).status_code == 303
+
+    assert mia.get("/users").headers.get("HX-Redirect") == "/login"
+    assert api.get("/api/auth/me", headers=headers).status_code == 401
+    assert vic.get("/users").status_code == 200  # nobody else is affected
+
+
+@pytest.mark.parametrize("failing", [False, True])
+def test_account_emails_are_recorded_for_the_settings_page(world, login, smtp, configured, failing):
+    smtp.fail_connect = failing
+    forgot(anon(), "mia@example.com")
+    with SessionLocal() as db:
+        row = db.scalar(select(NotificationLog).where(NotificationLog.user_id == world["mia"]))
+        assert (row.key, row.status) == ("password_reset", "failed" if failing else "sent")
+    if failing:
+        assert "Mia Member" in login("admin").get("/settings").text

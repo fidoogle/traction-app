@@ -78,7 +78,7 @@ def login_submit(
         )
 
     login_rate_limiter.reset(client_key)
-    token = create_access_token(subject=str(user.id))
+    token = create_access_token(str(user.id), user.hashed_password)
     response = RedirectResponse(url="/", status_code=303)
     response.set_cookie(
         key=ACCESS_TOKEN_COOKIE_NAME,
