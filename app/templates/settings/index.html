@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Settings - Traction/EOS{% endblock %}
 {% block content %}
+{% from "_macros.html" import avatar %}
 <h1>Settings</h1>
 
 <div class="card">
@@ -32,7 +33,7 @@
     <thead><tr><th>When</th><th>To</th><th>Email</th><th>What went wrong</th></tr></thead>
     <tbody>
       {% for f in health.failures %}
-      <tr><td>{{ f.when }}</td><td>{{ f.who }}</td><td>{{ f.kind }}</td><td>{{ f.error }}</td></tr>
+      <tr><td>{{ f.when }}</td><td data-sort="{{ f.user.name }}">{{ avatar(f.user) }}</td><td>{{ f.kind }}</td><td>{{ f.error }}</td></tr>
       {% endfor %}
     </tbody>
   </table>

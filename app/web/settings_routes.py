@@ -40,7 +40,7 @@ def _email_health(db: Session, user: User) -> dict:
         ).all()
     )
     rows = db.execute(
-        select(NotificationLog.key, NotificationLog.error, NotificationLog.created_at, User.name, User.email)
+        select(NotificationLog.key, NotificationLog.error, NotificationLog.created_at, User)
         .join(User, User.id == NotificationLog.user_id)
         .where(in_org, NotificationLog.status == "failed")
         .order_by(NotificationLog.created_at.desc())
@@ -53,7 +53,7 @@ def _email_health(db: Session, user: User) -> dict:
         "failures": [
             {
                 "when": format_short(r.created_at, tz),
-                "who": f"{r.name} ({r.email})",
+                "user": r.User,
                 "kind": BY_KEY[r.key].label if r.key in BY_KEY else r.key,
                 "error": r.error or "",
             }
