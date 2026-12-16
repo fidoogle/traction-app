@@ -40,6 +40,8 @@
   document.addEventListener('mouseout', function (evt) { if (target(evt)) hide(); });
   document.addEventListener('focusin', function (evt) { var a = target(evt); if (a) show(a); });
   document.addEventListener('focusout', function (evt) { if (target(evt)) hide(); });
+  // Touch screens: a tap shows the card, a tap anywhere else dismisses it.
+  document.addEventListener('click', function (evt) { var a = target(evt); if (a) show(a); else hide(); });
   document.addEventListener('scroll', hide, true);
   document.addEventListener('htmx:beforeSwap', hide);
 })();

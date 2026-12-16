@@ -58,7 +58,7 @@
       aria-label="{{ user.name }}"
       data-name="{{ user.name }}" data-email="{{ user.email }}"
       data-role="{{ user.role.value | capitalize }}"
-      data-teams="{{ user.teams | map(attribute='name') | join(', ') }}">{{ initials }}</span>
+      data-teams="{% for m in user.memberships | sort(attribute='team.name') %}{{ m.team.name }}{% if m.is_team_admin %} (team admin){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}">{{ initials }}</span>
 {%- else -%}—{%- endif -%}
 {% endmacro %}
 

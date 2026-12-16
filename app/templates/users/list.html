@@ -68,7 +68,7 @@
   <table>
     <thead>
       <tr>
-        <th>Name</th><th>Email</th><th>Teams</th><th>Role</th>
+        <th>User</th><th>Role</th>
         {% if current_user.role.value == "admin" %}<th></th>{% endif %}
       </tr>
     </thead>
@@ -76,7 +76,7 @@
       {% for user in users %}
         {% include "users/_row.html" %}
       {% else %}
-      <tr><td colspan="5">No users yet.</td></tr>
+      <tr><td colspan="3">No users yet.</td></tr>
       {% endfor %}
     </tbody>
   </table>
