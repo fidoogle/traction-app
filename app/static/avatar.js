@@ -34,7 +34,7 @@
 
   function hide() { if (card) card.style.display = 'none'; }
 
-  function target(evt) { return evt.target.closest && evt.target.closest('.avatar'); }
+  function target(evt) { return evt.target.closest && evt.target.closest('.avatar[data-name]'); }
 
   document.addEventListener('mouseover', function (evt) { var a = target(evt); if (a) show(a); });
   document.addEventListener('mouseout', function (evt) { if (target(evt)) hide(); });
@@ -42,6 +42,28 @@
   document.addEventListener('focusout', function (evt) { if (target(evt)) hide(); });
   // Touch screens: a tap shows the card, a tap anywhere else dismisses it.
   document.addEventListener('click', function (evt) { var a = target(evt); if (a) show(a); else hide(); });
+  // Topbar account menu: the signed-in user's avatar toggles it.
+  function menu() { return document.getElementById('user-menu'); }
+  function setMenu(open) {
+    var m = menu(), btn = document.getElementById('user-menu-btn');
+    if (!m || !btn) return;
+    m.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  document.addEventListener('click', function (evt) {
+    var m = menu();
+    if (!m) return;
+    if (evt.target.closest('#user-menu-btn')) { setMenu(m.hidden); return; }
+    // Keep it open for the theme switch; close after any other choice or outside tap.
+    if (evt.target.closest('#user-menu') && evt.target.closest('#theme-toggle')) return;
+    setMenu(false);
+  });
+  document.addEventListener('keydown', function (evt) {
+    if (evt.key === 'Escape' && menu() && !menu().hidden) {
+      setMenu(false);
+      document.getElementById('user-menu-btn').focus();
+    }
+  });
   document.addEventListener('scroll', hide, true);
   document.addEventListener('htmx:beforeSwap', hide);
 })();

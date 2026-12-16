@@ -50,6 +50,18 @@
 {# A round avatar: the person's initials on a colour that is stable per person.
    Hovering/focusing it shows a card (name, email, role, teams) - see avatar.js.
    Pass a User, or none for an empty cell. #}
+{% macro initials_of(user) -%}
+{%- set parts = user.name.split() -%}
+{{- ((parts[0][0] ~ parts[-1][0]) if parts | length > 1 else user.name[:2]) | upper -}}
+{%- endmacro %}
+
+{# The signed-in user's avatar as a button that opens the topbar account menu. #}
+{% macro avatar_button(user) %}
+<button type="button" class="avatar avatar-btn" id="user-menu-btn" aria-haspopup="true" aria-expanded="false"
+        aria-controls="user-menu" aria-label="Account menu for {{ user.name }}"
+        style="background:hsl({{ (user.id.int % 360) }}, 50%, 36%)">{{ initials_of(user) }}</button>
+{% endmacro %}
+
 {% macro avatar(user) %}
 {%- if user -%}
 {%- set parts = user.name.split() -%}
