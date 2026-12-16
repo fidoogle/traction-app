@@ -234,7 +234,7 @@ def test_the_settings_page_lists_recent_failures_and_the_days_counts(world, logi
     page = login("admin").get("/settings").text
     assert "Email problems" in page
     assert "<strong>2</strong> sent, <strong>2</strong> failed" in page   # the old failure and the other district are not in the day's counts
-    assert "Vic Viewer (vic@example.com)" in page and "550 No such user" in page
+    assert 'data-name="Vic Viewer" data-email="vic@example.com"' in page and "550 No such user" in page   # the recipient is an avatar whose hover card holds name and email
     assert "Weekly summary" in page and "ConnectionRefusedError: down" in page   # shown with the friendly name
     assert "belongs to the other district" not in page
     assert page.index("550 No such user") < page.index("ConnectionRefusedError")   # most recent first
