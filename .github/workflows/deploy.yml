@@ -23,7 +23,7 @@ jobs:
     # own database on it). Under CI they fail, rather than skip, without it.
     services:
       postgres:
-        image: postgres:16
+        image: public.ecr.aws/docker/library/postgres:16
         env:
           POSTGRES_USER: traction
           POSTGRES_PASSWORD: traction
