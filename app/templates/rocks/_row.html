@@ -46,6 +46,7 @@
                    {% else %}disabled{% endif %}>
             <span>{{ m.title }}</span>
           </label>
+          {{ notes_indicator("/rocks/" ~ rock.id ~ "/milestones/" ~ m.id ~ "/notes", m.notes, can_edit_notes) }}
         </li>
         {% endfor %}
       </ul>

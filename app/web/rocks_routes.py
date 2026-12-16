@@ -256,6 +256,53 @@ def set_milestone_done(
     return _row_response(request, current_user, _get_rock(db, rock_id, team_ctx), expanded=True)
 
 
+def _get_milestone(rock: Rock, milestone_id: uuid.UUID):
+    milestone = next((m for m in rock.milestones if m.id == milestone_id), None)
+    if milestone is None:
+        raise HTTPException(status_code=404)
+    return milestone
+
+
+@router.get("/{rock_id}/milestones/{milestone_id}/notes")
+def get_milestone_notes(
+    request: Request,
+    rock_id: uuid.UUID,
+    milestone_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_web),
+    team_ctx: TeamContext = Depends(get_team_context),
+):
+    rock = _get_rock(db, rock_id, team_ctx)
+    milestone = _get_milestone(rock, milestone_id)
+    return notes_form_response(
+        request,
+        subject=f"{rock.title} - {milestone.title}",
+        url=f"/rocks/{rock.id}/milestones/{milestone.id}/notes",
+        row_id=f"rock-row-{rock.id}",
+        notes=milestone.notes,
+        can_edit=team_ctx.can_admin(rock.team_id),
+    )
+
+
+@router.put("/{rock_id}/milestones/{milestone_id}/notes")
+def update_milestone_notes(
+    request: Request,
+    rock_id: uuid.UUID,
+    milestone_id: uuid.UUID,
+    notes: str = Form(default=""),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_web),
+    team_ctx: TeamContext = Depends(get_team_context),
+):
+    rock = _get_rock(db, rock_id, team_ctx)
+    team_ctx.require_admin(rock.team_id)
+    _get_milestone(rock, milestone_id).notes = clean_notes(notes)
+    db.commit()
+    db.expire_all()
+    # Keep the milestone list open so the editor sees the icon update in place.
+    return _row_response(request, current_user, _get_rock(db, rock_id, team_ctx), expanded=True)
+
+
 @router.delete("/{rock_id}")
 def delete_rock(
     rock_id: uuid.UUID,

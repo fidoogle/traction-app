@@ -244,3 +244,26 @@ def test_milestone_changes_are_in_the_activity_log(world, login):
         assert not db.scalars(
             select(ActivityLog).where(ActivityLog.entity_type == "rock_milestone", ActivityLog.action == "deleted")
         ).all()
+
+
+def test_milestone_notes_admin_edits_others_read(world, login):
+    admin = login("admin")
+    rock_id = _new_rock(world, admin, ["One"])
+    one = _milestones(rock_id)[0][0]
+    url = f"/rocks/{rock_id}/milestones/{one}/notes"
+    resp = admin.put(url, data={"notes": "  Waiting on the board vote  "})
+    assert resp.status_code == 200
+    assert 'has-notes' in resp.text and f'data-notes-url="{url}"' in resp.text
+    assert "<details" in resp.text and " open" in resp.text.split("<details", 1)[1].split(">", 1)[0]
+    assert "Waiting on the board vote" in admin.get(url).text
+    assert "<textarea" in admin.get(url).text
+    # The rock's owner is not an editor: read-only, and can't write.
+    mia = login("mia")
+    got = mia.get(url)
+    assert "Waiting on the board vote" in got.text and "<textarea" not in got.text
+    assert mia.put(url, data={"notes": "x"}).status_code == 403
+    # Clearing the notes stores NULL; a foreign milestone id is a 404.
+    admin.put(url, data={"notes": " "})
+    with SessionLocal() as db:
+        assert db.get(RockMilestone, __import__("uuid").UUID(one)).notes is None
+    assert admin.get(f"/rocks/{rock_id}/milestones/{__import__('uuid').uuid4()}/notes").status_code == 404
