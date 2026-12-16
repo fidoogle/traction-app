@@ -1026,6 +1026,40 @@ tr:hover .note-btn.empty,
 /* No hover on touch screens, so keep the "add notes" icon faintly visible. */
 @media (hover: none) { .note-btn.empty { opacity: 0.45; } }
 
+/* Owner avatars: round, initials on a per-person colour, with a hover card. */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: default;
+  user-select: none;
+  vertical-align: middle;
+}
+.avatar:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.avatar-card {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  max-width: 18rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border, #ccc);
+  border-radius: 6px;
+  background: var(--surface, #fff);
+  color: var(--text, #222);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+.avatar-card-name { font-weight: 600; margin-bottom: 0.15rem; }
+.avatar-card-line { color: var(--text-muted); overflow-wrap: anywhere; }
+
 .notes-subject { margin: 0 0 1rem; font-weight: 600; }
 
 .modal textarea {

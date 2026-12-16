@@ -1,4 +1,4 @@
-{% from "_macros.html" import icon_pencil, icon_trash, notes_indicator %}
+{% from "_macros.html" import icon_pencil, icon_trash, notes_indicator, avatar %}
 {# Admins can edit any to-do; members only their own. Governs both the status
    dropdown and notes. #}
 {% set is_team_admin = request.state.team_ctx.can_admin(todo.team_id) %}
@@ -25,7 +25,7 @@
     {% endif %}
   </td>
   <td>{{ todo.title }} {{ notes_indicator("/todos/" ~ todo.id ~ "/notes", todo.notes, can_edit) }}</td>
-  <td>{{ todo.owner.name }}</td>
+  <td data-sort="{{ todo.owner.name }}">{{ avatar(todo.owner) }}</td>
   <td>{{ todo.team.name }}</td>
   <td>{{ todo.issue.title if todo.issue else "—" }}</td>
   <td>{{ todo.due_date if todo.due_date else "—" }}</td>

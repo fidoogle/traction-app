@@ -1,6 +1,6 @@
-{% from "_macros.html" import icon_pencil, icon_trash %}
+{% from "_macros.html" import icon_pencil, icon_trash, avatar %}
 <tr id="mrow-{{ measurable.id }}">
-  <td class="who">{{ measurable.owner.name if measurable.owner else "—" }}</td>
+  <td class="who" data-sort="{{ measurable.owner.name if measurable.owner else '' }}">{{ avatar(measurable.owner) }}</td>
   <td class="measurable-name">{{ measurable.name }}</td>
   <td class="goal">{{ format_goal(measurable.goal_value, measurable.unit, measurable.goal_direction) }}</td>
   {% for c in cells %}{% include "scorecard/_cell.html" %}{% endfor %}

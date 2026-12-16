@@ -47,6 +47,21 @@
 {% endfor %}
 {% endmacro %}
 
+{# A round avatar: the person's initials on a colour that is stable per person.
+   Hovering/focusing it shows a card (name, email, role, teams) - see avatar.js.
+   Pass a User, or none for an empty cell. #}
+{% macro avatar(user) %}
+{%- if user -%}
+{%- set parts = user.name.split() -%}
+{%- set initials = ((parts[0][0] ~ parts[-1][0]) if parts | length > 1 else user.name[:2]) | upper -%}
+<span class="avatar" role="img" tabindex="0" style="background:hsl({{ (user.id.int % 360) }}, 50%, 36%)"
+      aria-label="{{ user.name }}"
+      data-name="{{ user.name }}" data-email="{{ user.email }}"
+      data-role="{{ user.role.value | capitalize }}"
+      data-teams="{{ user.teams | map(attribute='name') | join(', ') }}">{{ initials }}</span>
+{%- else -%}—{%- endif -%}
+{% endmacro %}
+
 {# A team <select> limited to the user's teams, defaulting to `selected_id`.
    `filters` is the data-member-filter selector list, if it narrows other selects. #}
 {% macro team_select(teams, selected_id, id="team_id", filters=none, label="Team") %}
