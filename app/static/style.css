@@ -1131,12 +1131,9 @@ tr:hover .note-btn.empty,
   flex: 0 0 auto;
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: 50%;
-  background: var(--neutral-bg);
-  color: var(--text-muted);
-  font-size: 0.8rem;
-  font-weight: 600;
 }
+.activity-avatar .avatar { width: 100%; height: 100%; }
+.avatar-unknown { background: var(--neutral-bg); color: var(--text-muted); }
 
 .activity-action-icon {
   position: absolute;

@@ -4,12 +4,12 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
 from sqlalchemy import ColumnElement, delete, func, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import get_db
 from app.config import settings
 from app.core.activity import ENTITY_TYPES
-from app.models import ActivityLog, User
+from app.models import ActivityLog, TeamMembership, User
 from app.web.deps import get_current_user_web, get_optional_user_web, get_team_context
 from app.web.team_context import TeamContext
 from app.web.templates import templates
@@ -52,9 +52,27 @@ def _page(
     return entries[:PAGE_SIZE], len(entries) > PAGE_SIZE
 
 
-def _entries_context(current_user: User, entries, has_more: bool, last_seen: datetime) -> dict:
+def _entries_context(
+    db: Session, current_user: User, entries, has_more: bool, last_seen: datetime
+) -> dict:
+    # Actors still in the system get the shared user avatar (with its hover card);
+    # entries by since-deleted users fall back to the snapshotted name.
+    actor_ids = {e.actor_id for e in entries if e.actor_id}
+    actors = (
+        {
+            u.id: u
+            for u in db.scalars(
+                select(User)
+                .where(User.id.in_(actor_ids), User.org_id == current_user.org_id)
+                .options(selectinload(User.memberships).joinedload(TeamMembership.team))
+            )
+        }
+        if actor_ids
+        else {}
+    )
     return {
         "current_user": current_user,
+        "actors": actors,
         "entries": entries,
         "has_more": has_more,
         "last_seen": last_seen,
@@ -79,7 +97,7 @@ def activity_page(
     last_seen = current_user.activity_last_seen_at
     current_user.activity_last_seen_at = datetime.now(timezone.utc)
     db.commit()
-    context = _entries_context(current_user, entries, has_more, last_seen)
+    context = _entries_context(db, current_user, entries, has_more, last_seen)
     context["retention_days"] = settings.activity_retention_days
     return templates.TemplateResponse(request, "activity/list.html", context)
 
@@ -97,7 +115,7 @@ def older_entries(
     return templates.TemplateResponse(
         request,
         "activity/_entries.html",
-        _entries_context(current_user, entries, has_more, last_seen),
+        _entries_context(db, current_user, entries, has_more, last_seen),
     )
 
 
