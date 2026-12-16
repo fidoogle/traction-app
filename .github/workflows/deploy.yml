@@ -53,7 +53,7 @@ jobs:
           python -m pytest -q
 
       - name: Build Docker image
-        run: docker build -t traction-app:ci .
+        run: docker build --build-arg PYTHON_IMAGE=public.ecr.aws/docker/library/python:3.14-slim -t traction-app:ci .
 
   deploy:
     name: Deploy to droplet
