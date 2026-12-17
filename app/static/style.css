@@ -1296,29 +1296,25 @@ tr:hover .note-btn.empty,
   .activity-time { flex-basis: 100%; margin-top: -0.4rem; padding-left: 3.1rem; }
 }
 
-/* Quick-add drawer: Issue / To-Do switcher and confirmation toast. */
-.segmented {
-  display: flex;
-  gap: 0.25rem;
-  padding: 0.2rem;
-  margin-bottom: 1rem;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-
-.segmented button {
-  flex: 1;
-  padding: 0.4rem 0.6rem;
+/* Add drawer: the title is a menu that switches Issue / To-Do / Rock, plus
+   the confirmation toast. */
+.title-menu { position: relative; display: flex; min-width: 0; }
+.title-menu-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0;
   border: none;
-  border-radius: 6px;
   background: none;
-  color: var(--text-muted);
-  font-size: 0.95rem;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
 }
-
-.segmented button.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.title-menu-button h2 { margin: 0; }
+.title-menu-button #quick-add-kind { color: var(--brand); }
+.title-menu-button svg { width: 20px; height: 20px; flex: none; color: var(--brand); }
+.title-menu-list { left: 0; right: auto; min-width: 12rem; }
+.title-menu-list .menu-item[aria-current="true"] { background: var(--surface-2); font-weight: 600; }
 
 .toast {
   position: fixed;

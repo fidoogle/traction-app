@@ -1,33 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Issues - Traction/EOS{% endblock %}
 {% block content %}
-{% from "_macros.html" import page_header, drawer, notes_drawer, team_select %}
-{% set can_add = current_user.role.value != "viewer" %}
-{{ page_header("Issues", "Log issue", "add-issue-drawer" if can_add else None) }}
-
-{% if can_add %}
-{% call drawer("add-issue-drawer", "Log a new issue") %}
-<form hx-post="/issues" hx-target="#issues-table-body" hx-swap="afterbegin"
-      hx-on::after-request="if(event.detail.successful) document.getElementById('issues-empty')?.remove()">
-  <div class="field">
-    <label for="title">Title</label>
-    <input type="text" id="title" name="title" required autofocus>
-  </div>
-  <div class="field">
-    <label for="team_id">Team</label>
-    {{ team_select(teams, default_team_id) }}
-  </div>
-  <div class="field">
-    <label for="priority">Priority</label>
-    <input type="number" id="priority" name="priority" value="0">
-  </div>
-  <div class="modal-actions">
-    <button type="button" class="secondary" data-modal-close>Cancel</button>
-    <button type="submit" class="primary">Add issue</button>
-  </div>
-</form>
-{% endcall %}
-{% endif %}
+{% from "_macros.html" import page_header, notes_drawer %}
+{{ page_header("Issues") }}
 
 {{ notes_drawer() }}
 

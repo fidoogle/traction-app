@@ -1,41 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Rocks - Traction/EOS{% endblock %}
 {% block content %}
-{% from "_macros.html" import page_header, drawer, notes_drawer, people_options, team_select %}
+{% from "_macros.html" import page_header, notes_drawer %}
 {% set is_admin = request.state.team_ctx.can_admin_any %}
-{{ page_header("Rocks", "Add rock", "add-rock-drawer" if is_admin else None) }}
-
-{% if is_admin %}
-{% call drawer("add-rock-drawer", "Add a new rock") %}
-<form hx-post="/rocks" hx-target="#rocks-table-body" hx-swap="afterbegin"
-      hx-on::after-request="if(event.detail.successful) document.getElementById('rocks-empty')?.remove()">
-  <div class="field">
-    <label for="title">Title</label>
-    <input type="text" id="title" name="title" maxlength="255" required autofocus>
-  </div>
-  <div class="field">
-    <label for="owner_id">Owner</label>
-    <select id="owner_id" name="owner_id" required>
-      {{ people_options(users) }}
-    </select>
-  </div>
-  <div class="field">
-    <label for="team_id">Team</label>
-    {{ team_select(teams, default_team_id, filters="#owner_id") }}
-  </div>
-  <div class="field">
-    <label for="quarter">Quarter</label>
-    <input type="text" id="quarter" name="quarter" value="{{ default_quarter }}"
-           maxlength="10" placeholder="2026-Q4" required>
-  </div>
-  {% with milestones = [] %}{% include "rocks/_milestone_fields.html" %}{% endwith %}
-  <div class="modal-actions">
-    <button type="button" class="secondary" data-modal-close>Cancel</button>
-    <button type="submit" class="primary">Add rock</button>
-  </div>
-</form>
-{% endcall %}
-{% endif %}
+{{ page_header("Rocks") }}
 
 {{ notes_drawer() }}
 

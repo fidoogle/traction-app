@@ -1,48 +1,8 @@
 {% extends "base.html" %}
 {% block title %}To-Dos - Traction/EOS{% endblock %}
 {% block content %}
-{% from "_macros.html" import page_header, drawer, notes_drawer, people_options, team_select %}
-{% set can_add = current_user.role.value != "viewer" %}
-{{ page_header("To-Dos", "Add to-do", "add-todo-drawer" if can_add else None) }}
-
-{% if can_add %}
-{% call drawer("add-todo-drawer", "Add a to-do") %}
-<form hx-post="/todos" hx-target="#todos-table-body" hx-swap="afterbegin"
-      hx-on::after-request="if(event.detail.successful) document.getElementById('todos-empty')?.remove()">
-  <div class="field">
-    <label for="title">Title</label>
-    <input type="text" id="title" name="title" required autofocus>
-  </div>
-  <div class="field">
-    <label for="team_id">Team</label>
-    {{ team_select(teams, default_team_id, filters="#owner_id, #issue_id") }}
-  </div>
-  <div class="field">
-    <label for="owner_id">Owner</label>
-    <select id="owner_id" name="owner_id" required>
-      {{ people_options(people, selected=current_user.id) }}
-    </select>
-  </div>
-  <div class="field">
-    <label for="issue_id">Related issue (optional)</label>
-    <select id="issue_id" name="issue_id">
-      <option value="">— none —</option>
-      {% for issue in org_issues %}
-      <option value="{{ issue.id }}" data-teams="{{ issue.team_id }}">{{ issue.title }}</option>
-      {% endfor %}
-    </select>
-  </div>
-  <div class="field">
-    <label for="due_date">Due</label>
-    <input type="date" id="due_date" name="due_date">
-  </div>
-  <div class="modal-actions">
-    <button type="button" class="secondary" data-modal-close>Cancel</button>
-    <button type="submit" class="primary">Add to-do</button>
-  </div>
-</form>
-{% endcall %}
-{% endif %}
+{% from "_macros.html" import page_header, notes_drawer %}
+{{ page_header("To-Dos") }}
 
 {{ notes_drawer() }}
 

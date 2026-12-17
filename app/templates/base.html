@@ -73,38 +73,57 @@
         }
       }
 
-      // Quick add (topbar +): load the Issue / To-Do form fresh, then open.
+      // Add (topbar +): load the Issue / To-Do / Rock forms fresh, then open.
+      // The drawer title is a menu that picks which form shows.
+      var qaMenu = document.getElementById('quick-add-menu');
+      var qaMenuButton = document.getElementById('quick-add-menu-button');
+      function qaCloseMenu() {
+        if (!qaMenu) return;
+        qaMenu.hidden = true;
+        qaMenuButton.setAttribute('aria-expanded', 'false');
+      }
+      function qaShow(kind) {
+        var qaBody = document.getElementById('quick-add-body');
+        qaMenu.querySelectorAll('[data-qa-tab]').forEach(function (t) {
+          t.setAttribute('aria-current', t.getAttribute('data-qa-tab') === kind ? 'true' : 'false');
+        });
+        var label = qaMenu.querySelector('[data-qa-tab="' + kind + '"]');
+        document.getElementById('quick-add-kind').textContent = label ? label.textContent : '';
+        qaBody.querySelectorAll('[data-qa-panel]').forEach(function (f) {
+          f.hidden = f.getAttribute('data-qa-panel') !== kind;
+        });
+        var qaInput = qaBody.querySelector('[data-qa-panel]:not([hidden]) input[type=text]');
+        if (qaInput) qaInput.focus();
+      }
       if (evt.target.closest('#quick-add-open')) {
         var qaDialog = document.getElementById('quick-add-drawer');
-        var qaBody = document.getElementById('quick-add-body');
-        if (qaDialog && qaBody && window.htmx) {
-          qaBody.innerHTML = '';
-          htmx.ajax('GET', '/quick-add', { target: qaBody, swap: 'innerHTML' })
+        var qaBody0 = document.getElementById('quick-add-body');
+        if (qaDialog && qaBody0 && window.htmx) {
+          qaBody0.innerHTML = '';
+          htmx.ajax('GET', '/quick-add', { target: qaBody0, swap: 'innerHTML' })
             .then(function () {
-              if (!qaBody.firstElementChild) return;
+              if (!qaBody0.firstElementChild) return;
+              qaCloseMenu();
               qaDialog.showModal();
-              var first = qaBody.querySelector('input[type=text]');
-              if (first) first.focus();
+              qaShow('issue');
             })
             .catch(function () {});
         }
         return;
       }
-      var qaTab = evt.target.closest('[data-qa-tab]');
-      if (qaTab) {
-        var qaRoot = qaTab.closest('#quick-add-body');
-        qaRoot.querySelectorAll('[data-qa-tab]').forEach(function (t) {
-          var on = t === qaTab;
-          t.classList.toggle('active', on);
-          t.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
-        qaRoot.querySelectorAll('[data-qa-panel]').forEach(function (f) {
-          f.hidden = f.getAttribute('data-qa-panel') !== qaTab.getAttribute('data-qa-tab');
-        });
-        var qaInput = qaRoot.querySelector('[data-qa-panel]:not([hidden]) input[type=text]');
-        if (qaInput) qaInput.focus();
+      if (evt.target.closest('#quick-add-menu-button')) {
+        var opening = qaMenu.hidden;
+        qaMenu.hidden = !opening;
+        qaMenuButton.setAttribute('aria-expanded', opening ? 'true' : 'false');
         return;
       }
+      var qaTab = evt.target.closest('[data-qa-tab]');
+      if (qaTab) {
+        qaCloseMenu();
+        qaShow(qaTab.getAttribute('data-qa-tab'));
+        return;
+      }
+      if (qaMenu && !qaMenu.hidden) qaCloseMenu();
 
       // Drawers and modals: <button data-modal-open="dialog-id"> opens a <dialog>;
       // [data-modal-close] or a click on the backdrop closes it.
@@ -148,16 +167,17 @@
     // A quick-add succeeded: if that list is on screen, show the new row in
     // it too, and confirm with a brief toast either way.
     function quickAddDone(kind, html) {
-      var body = document.getElementById(kind === 'issue' ? 'issues-table-body' : 'todos-table-body');
+      var labels = { issue: 'Issue added', todo: 'To-do added', rock: 'Rock added' };
+      var body = document.getElementById(kind + 's-table-body');
       if (body) {
-        var empty = document.getElementById(kind === 'issue' ? 'issues-empty' : 'todos-empty');
+        var empty = document.getElementById(kind + 's-empty');
         if (empty) empty.remove();
         body.insertAdjacentHTML('afterbegin', html);
         if (window.htmx) htmx.process(body);
       }
       var toast = document.getElementById('toast');
       if (toast) {
-        toast.textContent = kind === 'issue' ? 'Issue added' : 'To-do added';
+        toast.textContent = labels[kind];
         toast.classList.add('show');
         clearTimeout(quickAddDone.timer);
         quickAddDone.timer = setTimeout(function () { toast.classList.remove('show'); }, 2500);
@@ -303,10 +323,32 @@
     </div>
   </div>
   {% if current_user.role.value != "viewer" %}
-  {% from "_macros.html" import drawer %}
-  {% call drawer("quick-add-drawer", "Quick add") %}
-  <div id="quick-add-body"></div>
-  {% endcall %}
+  {% from "_macros.html" import icon_close %}
+  <dialog class="drawer" id="quick-add-drawer" aria-labelledby="quick-add-title">
+    <div class="drawer-header">
+      <div class="title-menu">
+        <button type="button" class="title-menu-button" id="quick-add-menu-button"
+                aria-haspopup="true" aria-expanded="false" aria-controls="quick-add-menu">
+          <h2 id="quick-add-title">Add <span id="quick-add-kind">Issue</span></h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="user-menu title-menu-list" id="quick-add-menu" role="menu" hidden>
+          <button type="button" class="menu-item" role="menuitem" data-qa-tab="issue">Issue</button>
+          <button type="button" class="menu-item" role="menuitem" data-qa-tab="todo">To-Do</button>
+          {% if request.state.team_ctx.can_admin_any %}
+          <button type="button" class="menu-item" role="menuitem" data-qa-tab="rock">Rock</button>
+          {% endif %}
+        </div>
+      </div>
+      <button type="button" class="icon-button" data-modal-close aria-label="Close" title="Close">
+        {{ icon_close | safe }}
+      </button>
+    </div>
+    <div class="drawer-body">
+      <div class="error" data-modal-error hidden>Couldn't save. Check the fields and try again.</div>
+      <div id="quick-add-body"></div>
+    </div>
+  </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   {% endif %}
   {% else %}
