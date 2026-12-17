@@ -1,8 +1,9 @@
+{% from "_macros.html" import team_badge %}
 {% macro render_seat(seat, tree, current_user, occupant_choices) %}
 <div class="seat-node">
   <div class="seat-box">
     <div class="seat-title">{{ seat.title }}</div>
-    <div class="seat-team">{{ seat.team.name }}</div>
+    <div class="seat-team">{{ team_badge(seat.team, "sm") }}</div>
 
     {% if current_user.role.value != "viewer" %}
       <select

@@ -55,7 +55,7 @@ def test_admin_sees_every_team_in_their_org_and_no_others(world, login, path):
 def test_meetings_follow_the_current_team(world, login):
     def teams_listed(browser):
         body = browser.get("/meetings").text.split('id="meetings-table-body"', 1)[1]
-        return {name for name in ("Alpha", "Bravo", "Charlie", "Xray") if f"<td>{name}</td>" in body}
+        return {name for name in ("Alpha", "Bravo", "Charlie", "Xray") if f'data-name="{name}"' in body}
 
     mia = login("mia")
     assert teams_listed(mia) == {"Alpha"}

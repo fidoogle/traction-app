@@ -55,7 +55,7 @@ def test_admins_on_all_teams_are_asked_to_pick_a_team(world, login):
     assert "Choose a team" in html and 'name="core_focus_purpose"' not in html
     assert admin.put("/vto", data={"core_focus_purpose": "x"}).status_code == 400
     for name in ("Alpha", "Bravo", "Charlie"):
-        assert f"<td>{name}</td>" in html
+        assert f'data-name="{name}' in html
     assert "Xray" not in html
 
 

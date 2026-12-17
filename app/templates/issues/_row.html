@@ -1,4 +1,4 @@
-{% from "_macros.html" import icon_pencil, icon_trash, notes_indicator %}
+{% from "_macros.html" import icon_pencil, icon_trash, notes_indicator, team_badge %}
 {% set can_edit_notes = current_user.role.value != "viewer" %}
 <tr id="issue-row-{{ issue.id }}" class="row-{{ status_state(issue.status) }} st-{{ issue.status.value }}"{% if issue.notes or can_edit_notes %} data-notes-url="/issues/{{ issue.id }}/notes"{% endif %}>
   <td class="status-cell" data-sort="{{ status_rank(issue.status) }}">
@@ -22,7 +22,7 @@
     {% endif %}
   </td>
   <td>{{ issue.title }} {{ notes_indicator("/issues/" ~ issue.id ~ "/notes", issue.notes, can_edit_notes) }}</td>
-  <td>{{ issue.team.name }}</td>
+  <td data-sort="{{ issue.team.name }}">{{ team_badge(issue.team) }}</td>
   <td>{{ issue.priority }}</td>
   {% if request.state.team_ctx.can_admin_any %}
   <td class="row-actions">

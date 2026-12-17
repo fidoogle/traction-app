@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Scorecards - Traction/EOS{% endblock %}
 {% block content %}
-{% from "_macros.html" import icon_pencil, icon_trash, page_header %}
+{% from "_macros.html" import icon_pencil, icon_trash, page_header, team_badge %}
 {% set is_admin = request.state.team_ctx.can_admin_any %}
 {% set current_team = team_ctx.current %}
 {% set show_team = current_team is none %}
@@ -22,7 +22,7 @@
       <tr id="scorecard-row-{{ s.id }}" class="row-{{ 'closed' if item.status == 'Past' else 'open' }} st-{{ item.status | lower }}">
         <td class="status-cell" data-sort="{{ {'Current': 0, 'Upcoming': 1, 'Past': 2}[item.status] }}"><span class="badge {{ {'Current': 'on_track', 'Upcoming': 'scheduled', 'Past': 'dropped'}[item.status] }}">{{ item.status }}</span></td>
         <td><a href="/scorecards/{{ s.id }}">{{ s.name }}</a></td>
-        {% if show_team %}<td>{{ s.team.name }}</td>{% endif %}
+        {% if show_team %}<td data-sort="{{ s.team.name }}">{{ team_badge(s.team) }}</td>{% endif %}
         <td data-sort="{{ s.start_date.isoformat() }}">{{ s.start_date.strftime("%a, %b") }} {{ s.start_date.day }}, {{ s.start_date.year }} &ndash; {{ s.end_date.strftime("%a, %b") }} {{ s.end_date.day }}, {{ s.end_date.year }}</td>
         <td>{{ s.measurables | length }}</td>
         {% if is_admin %}

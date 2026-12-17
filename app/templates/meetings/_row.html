@@ -1,7 +1,7 @@
-{% from "_macros.html" import icon_pencil, icon_trash %}
+{% from "_macros.html" import icon_pencil, icon_trash, team_badge %}
 {% set can_admin = request.state.team_ctx.can_admin(meeting.team_id) %}
 <tr id="meeting-row-{{ meeting.id }}">
-  <td>{{ meeting.team.name }}</td>
+  <td data-sort="{{ meeting.team.name }}">{{ team_badge(meeting.team) }}</td>
   <td data-sort="{{ meeting.scheduled_start.timestamp() | int }}">{{ format_short(meeting.scheduled_start, tz) }}</td>
   <td data-sort="{{ meeting.duration_minutes }}">{{ meeting.duration_minutes }} min</td>
   <td>{{ meeting.location or "" }}</td>

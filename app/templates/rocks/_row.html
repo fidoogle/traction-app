@@ -1,4 +1,4 @@
-{% from "_macros.html" import icon_pencil, icon_trash, notes_indicator, avatar %}
+{% from "_macros.html" import icon_pencil, icon_trash, notes_indicator, avatar, team_badge %}
 {% set can_edit_notes = request.state.team_ctx.can_admin(rock.team_id) %}
 {# The owner (not a viewer) may tick milestones too, like a scorecard's owner. #}
 {% set can_tick = can_edit_notes or (rock.owner_id == current_user.id and current_user.role.value != "viewer") %}
@@ -54,7 +54,7 @@
     {% endif %}
   </td>
   <td data-sort="{{ rock.owner.name }}">{{ avatar(rock.owner) }}</td>
-  <td>{{ rock.team.name }}</td>
+  <td data-sort="{{ rock.team.name }}">{{ team_badge(rock.team) }}</td>
   <td>{{ rock.quarter }}</td>
   {% if request.state.team_ctx.can_admin_any %}
   <td class="row-actions">

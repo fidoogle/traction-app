@@ -13,7 +13,7 @@ def stats(browser) -> dict[str, int]:
 
 def meeting_teams(browser) -> set[str]:
     html = browser.get("/").text
-    return set(re.findall(r"<td>(Alpha|Bravo|Charlie|Xray)</td>", html))
+    return set(re.findall(r"""class="team-badge[^>]*data-name="(Alpha|Bravo|Charlie|Xray)\"""", html))
 
 
 def test_dashboard_counts_the_current_team_only(world, login):

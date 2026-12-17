@@ -1,6 +1,7 @@
+{% from "_macros.html" import team_badge %}
 {% set local = to_local(meeting.scheduled_start, tz) %}
 <tr id="meeting-row-{{ meeting.id }}" class="row-edit">
-  <td>{{ meeting.team.name }}</td>
+  <td data-sort="{{ meeting.team.name }}">{{ team_badge(meeting.team) }}</td>
   <td>
     <input type="date" name="day" value="{{ local.strftime('%Y-%m-%d') }}" required aria-label="Date">
     <input type="time" name="at" value="{{ local.strftime('%H:%M') }}" required aria-label="Time">

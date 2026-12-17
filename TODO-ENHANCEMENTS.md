@@ -209,7 +209,8 @@ Postgres), with migrations applied automatically on container start.
 
 ## UI
 
-- [ ] Use the `team_badge` macro (app/templates/_macros.html) wherever a team
-      name appears as a label: the team switcher, the "Team" column on
-      rocks/issues/to-dos/scorecards/meetings lists when viewing all teams,
-      activity feed entries, dashboard cards, and meeting headers.
+- [ ] Show `team_badge` in the activity feed entries (ActivityLog only has a
+      team_id, so it needs the team loaded) and in the user hover card
+      (avatar.js builds that card as plain text). Native <select> dropdowns
+      (team switcher, team pickers) can't render badges; a custom picker
+      would be needed.

@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block title %}{{ scorecard.name }} - Scorecards - Traction/EOS{% endblock %}
 {% block content %}
-{% from "_macros.html" import page_header, drawer %}
+{% from "_macros.html" import page_header, drawer, team_badge %}
 {% set is_admin = can_admin %}
 <p class="breadcrumb"><a href="/scorecards">&larr; {{ scorecard.team.name }} scorecards</a></p>
 {{ page_header(scorecard.name) }}
 <p class="text-muted scorecard-dates">
-  <strong>{{ scorecard.team.name }}</strong> &middot;
+  {{ team_badge(scorecard.team, "sm") }} <strong>{{ scorecard.team.name }}</strong> &middot;
   Started {{ scorecard.start_date.strftime("%A, %b") }} {{ scorecard.start_date.day }}, {{ scorecard.start_date.year }}
   &middot; ends {{ scorecard.end_date.strftime("%A, %b") }} {{ scorecard.end_date.day }}, {{ scorecard.end_date.year }}.
   Each week begins on a <strong>{{ scorecard.start_date.strftime("%A") }}</strong>.

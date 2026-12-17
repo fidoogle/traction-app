@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}VTO - Traction/EOS{% endblock %}
 {% block content %}
+{% from "_macros.html" import team_badge %}
 <h1>Vision/Traction Organizer</h1>
 <p class="page-intro">Each team keeps its own V/TO. Choose a team to open it.</p>
 
@@ -11,7 +12,7 @@
     <tbody>
       {% for team in teams %}
       <tr>
-        <td>{{ team.name }}</td>
+        <td data-sort="{{ team.name }}">{{ team_badge(team) }}</td>
         <td class="row-actions">
           <button class="link" hx-post="/teams/current" hx-vals='{"team_id": "{{ team.id }}"}' hx-swap="none">Open</button>
         </td>
