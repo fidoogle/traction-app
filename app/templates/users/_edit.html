@@ -16,6 +16,30 @@
   <p class="field-hint">Changes save immediately. Team admin rights are set on the Teams page.</p>
 </div>
 
+<div class="field team-checkboxes">
+  <label>Teams</label>
+  <details class="team-dropdown" id="eu-teams"
+    hx-put="/users/{{ user.id }}/teams"
+    hx-include="#eu-teams input"
+    hx-target="#user-row-{{ user.id }}"
+    hx-swap="outerHTML"
+    hx-trigger="change"
+    hx-on::response-error="htmx.ajax('GET', '/users/{{ user.id }}/edit', {target: '#edit-user-body', swap: 'innerHTML'}).then(function () { document.getElementById('eu-teams-status').textContent = 'A user must belong to at least one team.'; })"
+    hx-on::after-request="if (event.detail.successful) document.getElementById('eu-teams-status').textContent = 'Saved.'">
+    <summary><span class="team-dropdown-text">Team(s)</span></summary>
+    <div class="team-dropdown-menu">
+      {% for team in teams %}
+      <label class="checkbox-field">
+        <input type="checkbox" name="team_ids" value="{{ team.id }}" data-name="{{ team.name }}"
+               {% if team.id in member_team_ids %}checked{% endif %}>
+        {{ team.name }}
+      </label>
+      {% endfor %}
+    </div>
+  </details>
+  <p id="eu-teams-status" class="field-hint" role="status">Changes save immediately. Home team follows the first remaining team if removed.</p>
+</div>
+
 <div class="field">
   <label for="eu-password">Set password</label>
   <input type="password" id="eu-password" name="password" minlength="8"

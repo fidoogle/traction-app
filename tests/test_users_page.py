@@ -62,3 +62,19 @@ def test_own_row_has_disabled_delete(world, login):
     assert "icon-disabled-wrap" in _row(html, world["admin"])
     assert f'hx-delete="/users/{world["admin"]}"' not in html
     assert f'hx-delete="/users/{world["mia"]}"' in html
+
+
+def test_edit_drawer_assigns_teams(world, login):
+    c = login("admin")
+    assert f"/users/{world['mia']}/teams" in c.get(f"/users/{world['mia']}/edit").text
+    both = [str(world["team_alpha"]), str(world["team_bravo"])]
+    r = c.put(f"/users/{world['mia']}/teams", data={"team_ids": both})
+    assert r.status_code == 200
+    with SessionLocal() as db:
+        ids = {m.team_id for m in db.scalars(
+            select(TeamMembership).where(TeamMembership.user_id == world["mia"]))}
+    assert {str(i) for i in ids} == set(both)
+    assert c.put(f"/users/{world['mia']}/teams", data={}).status_code == 422
+    assert login("mia").put(
+        f"/users/{world['mia']}/teams", data={"team_ids": both}
+    ).status_code == 403

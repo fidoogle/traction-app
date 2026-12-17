@@ -131,9 +131,72 @@ def edit_user_form(
     user = db.get(User, user_id)
     if user is None or user.org_id != current_user.org_id:
         raise HTTPException(status_code=404)
+    teams = db.scalars(
+        select(Team).where(Team.org_id == current_user.org_id).order_by(Team.name)
+    ).all()
     return templates.TemplateResponse(
         request,
         "users/_edit.html",
+        {
+            "current_user": current_user,
+            "user": user,
+            "UserRole": UserRole,
+            "teams": teams,
+            "member_team_ids": {m.team_id for m in user.memberships},
+        },
+    )
+
+
+@router.put("/{user_id}/teams")
+def update_user_teams(
+    request: Request,
+    user_id: uuid.UUID,
+    team_ids: list[uuid.UUID] = Form(default=[]),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_web),
+):
+    """Sets which teams someone belongs to (ticked = member)."""
+    _require_admin(current_user)
+    user = db.scalar(
+        select(User)
+        .where(User.id == user_id, User.org_id == current_user.org_id)
+        .options(selectinload(User.memberships))
+    )
+    if user is None:
+        raise HTTPException(status_code=404)
+    wanted = set(team_ids)
+    if not wanted:
+        raise HTTPException(status_code=422, detail="A user must belong to at least one team")
+    valid = set(
+        db.scalars(
+            select(Team.id).where(Team.id.in_(wanted), Team.org_id == current_user.org_id)
+        ).all()
+    )
+    if valid != wanted:
+        raise HTTPException(status_code=404)
+
+    for membership in list(user.memberships):
+        if membership.team_id not in wanted:
+            user.memberships.remove(membership)
+    existing = {m.team_id for m in user.memberships}
+    for team_id in wanted - existing:
+        user.memberships.append(TeamMembership(team_id=team_id))
+    if user.team_id not in wanted:
+        # Home team must stay one of their teams.
+        names = {
+            t.id: t.name for t in db.scalars(select(Team).where(Team.id.in_(wanted))).all()
+        }
+        user.team_id = min(wanted, key=lambda tid: names[tid])
+    db.commit()
+    user = db.scalar(
+        select(User)
+        .where(User.id == user_id)
+        .options(selectinload(User.memberships).selectinload(TeamMembership.team))
+        .execution_options(populate_existing=True)
+    )
+    return templates.TemplateResponse(
+        request,
+        "users/_row.html",
         {"current_user": current_user, "user": user, "UserRole": UserRole},
     )
 
