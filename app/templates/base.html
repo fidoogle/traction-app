@@ -203,7 +203,7 @@
     // banner on failure. Closing (any way) resets the form for next time.
     document.addEventListener('htmx:afterRequest', function (evt) {
       var dlg = evt.detail.elt.closest && evt.detail.elt.closest('dialog.drawer, dialog.modal');
-      if (!dlg || evt.detail.elt.tagName !== 'FORM') return;
+      if (!dlg || (evt.detail.elt.tagName !== 'FORM' && !evt.detail.elt.hasAttribute('data-qa-button'))) return;
       if (evt.detail.successful) {
         var kind = evt.detail.elt.getAttribute('data-qa-kind');
         if (kind) quickAddDone(kind, evt.detail.xhr.responseText, evt.detail.elt);
@@ -243,6 +243,15 @@
     // The measurable form posts to its chosen scorecard's URL.
     document.addEventListener('htmx:configRequest', function (evt) {
       var elt = evt.detail.elt;
+      if (elt.hasAttribute && elt.hasAttribute('data-qa-template-button')) {
+        // "Add starter set": post the picked template to the chosen scorecard.
+        var form = elt.closest('form');
+        var tpl = form.querySelector('[name=template]');
+        var card = form.querySelector('[data-qa-scorecard]').selectedOptions[0];
+        evt.detail.path = card.getAttribute('data-template-action');
+        evt.detail.parameters = { template: tpl.value };
+        return;
+      }
       if (!elt.hasAttribute || !elt.hasAttribute('data-qa-scorecard-form')) return;
       var opt = elt.querySelector('[data-qa-scorecard]').selectedOptions[0];
       evt.detail.path = opt.getAttribute('data-action');

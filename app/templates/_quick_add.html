@@ -3,6 +3,17 @@
    so they can't collide with anything on the page underneath. #}
 {% from "_macros.html" import people_options %}
 
+{# The starter-template option groups, shared by Add Scorecard and Add Measurable.
+   The "Suggested" group is filled for the picked team by base.html. #}
+{% macro starter_groups(prefix) %}
+<optgroup label="Suggested for this team" data-starter-suggested hidden></optgroup>
+<optgroup label="Starter templates" data-starter-all>
+  {% for key, label, for_teams in starter_templates %}
+  <option value="{{ prefix }}{{ key }}" data-order="{{ loop.index }}" data-suggest-for="{{ for_teams }}">{{ label }}</option>
+  {% endfor %}
+</optgroup>
+{% endmacro %}
+
 <form data-qa-panel="issue" data-qa-kind="issue" hx-post="/issues" hx-swap="none">
   <div class="field">
     <label for="qa-issue-title">Title</label>
@@ -120,13 +131,7 @@
     <label for="qa-sc-copy">Start from</label>
     <select id="qa-sc-copy" name="copy_from">
       <option value="">— start empty —</option>
-      {# Templates for the picked team move up here (see base.html). #}
-      <optgroup label="Suggested for this team" data-starter-suggested hidden></optgroup>
-      <optgroup label="Starter templates" data-starter-all>
-        {% for key, label, for_teams in starter_templates %}
-        <option value="{{ template_prefix }}{{ key }}" data-order="{{ loop.index }}" data-suggest-for="{{ for_teams }}">{{ label }}</option>
-        {% endfor %}
-      </optgroup>
+      {{ starter_groups(template_prefix) }}
       {% if copy_sources %}
       <optgroup label="Copy an existing scorecard">
         {% for s in copy_sources %}
@@ -165,9 +170,10 @@
 <form data-qa-panel="measurable" data-qa-kind="measurable" data-qa-scorecard-form hx-post="/scorecards" hx-swap="none" hidden>
   <div class="field">
     <label for="qa-m-scorecard">Scorecard</label>
-    <select id="qa-m-scorecard" name="scorecard" required data-qa-scorecard data-member-filter="#qa-m-owner">
+    <select id="qa-m-scorecard" name="scorecard" required data-qa-scorecard data-member-filter="#qa-m-owner" data-suggest-templates="#qa-m-template">
       {% for sc in admin_scorecards %}
-      <option value="{{ sc.id }}" data-team-id="{{ sc.team_id }}" data-action="/scorecards/{{ sc.id }}/measurables"
+      <option value="{{ sc.id }}" data-team-id="{{ sc.team_id }}" data-team-key="{{ team_key(sc.team.name) }}"
+              data-action="/scorecards/{{ sc.id }}/measurables" data-template-action="/scorecards/{{ sc.id }}/measurables/template"
               {% if sc.id == default_scorecard_id %}selected{% endif %}>
         {%- if teams | length > 1 %}{{ sc.team.name }} &middot; {% endif %}{{ sc.name -}}
       </option>
@@ -179,6 +185,17 @@
   <div class="modal-actions">
     <button type="button" class="secondary" data-modal-close>Cancel</button>
     <button type="submit" class="primary">Add measurable</button>
+  </div>
+  <hr>
+  <div class="field">
+    <label for="qa-m-template">Or add a whole starter set</label>
+    <select id="qa-m-template" name="template">
+      {{ starter_groups("") }}
+    </select>
+    <div class="field-hint">Adds the template's measurables to the scorecard above, with no owners (assign them afterward) and goals you can edit. Measurables already on the scorecard are skipped.</div>
+  </div>
+  <div class="modal-actions">
+    <button type="button" class="secondary" data-qa-button hx-post="/scorecards" hx-swap="none" data-qa-template-button>Add starter set</button>
   </div>
 </form>
 {% endif %}

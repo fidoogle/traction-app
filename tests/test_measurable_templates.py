@@ -88,3 +88,43 @@ def test_unknown_template_is_rejected(world, login):
         },
     )
     assert resp.status_code == 422
+
+
+def _names(card_id):
+    with SessionLocal() as db:
+        return [
+            m.name
+            for m in db.scalars(
+                select(Measurable).where(Measurable.scorecard_id == card_id).order_by(Measurable.position)
+            )
+        ]
+
+
+def test_add_template_to_an_existing_scorecard(world, login):
+    admin = login("admin")
+    card = world["card_alpha"]
+    before = _names(card)
+    url = f"/scorecards/{card}/measurables/template"
+    assert admin.post(url, data={"template": "church-worship"}).status_code == 200
+    rows = TEMPLATES["church-worship"]["rows"]
+    after = _names(card)
+    assert after == before + [r[0] for r in rows]
+    # Adding it again, or an overlapping template, skips what is already there.
+    admin.post(url, data={"template": "church-worship"})
+    assert _names(card) == after
+    admin.post(url, data={"template": "church-staff"})
+    assert len(_names(card)) == len(set(n.casefold() for n in _names(card)))
+    assert admin.post(url, data={"template": "no-such"}).status_code == 422
+
+
+def test_add_template_needs_team_admin(world, login):
+    url = f"/scorecards/{world['card_alpha']}/measurables/template"
+    assert login("mia").post(url, data={"template": "church-worship"}).status_code == 403
+
+
+def test_measurable_drawer_offers_the_starter_set(world, login):
+    form = login("admin").get("/quick-add").text
+    panel = form.split('data-qa-panel="measurable"')[1]
+    assert f"/scorecards/{world['card_alpha']}/measurables/template" in panel
+    assert 'id="qa-m-template"' in panel
+    assert 'data-suggest-templates="#qa-m-template"' in panel

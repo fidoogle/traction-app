@@ -383,6 +383,42 @@ def create_measurable(
     return _row_response(request, scorecard, measurable, current_user, team_ctx)
 
 
+@router.post("/{scorecard_id}/measurables/template")
+def add_template_measurables(
+    scorecard_id: uuid.UUID,
+    template: str = Form(...),
+    db: Session = Depends(get_db),
+    team_ctx: TeamContext = Depends(get_team_context),
+):
+    """Append a starter template's rows (no owners) to an existing scorecard.
+
+    Rows whose name is already on the scorecard are skipped, so adding two
+    overlapping templates doesn't duplicate measurables.
+    """
+    scorecard = _get_scorecard(db, scorecard_id, team_ctx)
+    team_ctx.require_admin(scorecard.team_id)
+    rows = template_rows(template.removeprefix(PREFIX))
+    if rows is None:
+        raise HTTPException(status_code=422)
+    have = {m.name.casefold() for m in scorecard.measurables}
+    position = max((m.position for m in scorecard.measurables), default=0)
+    for row_name, unit, direction, goal in rows:
+        if row_name.casefold() in have:
+            continue
+        position += 1
+        scorecard.measurables.append(
+            Measurable(
+                name=row_name,
+                unit=unit,
+                goal_direction=direction,
+                goal_value=goal,
+                position=position,
+            )
+        )
+    db.commit()
+    return Response(status_code=200, headers={"HX-Redirect": f"/scorecards/{scorecard.id}"})
+
+
 @router.get("/{scorecard_id}/measurables/{measurable_id}/edit")
 def edit_measurable_form(
     request: Request,
