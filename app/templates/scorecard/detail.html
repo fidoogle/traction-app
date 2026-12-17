@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block title %}{{ scorecard.name }} - Scorecards - Traction/EOS{% endblock %}
 {% block content %}
-{% from "_macros.html" import page_header, modal %}
+{% from "_macros.html" import page_header, drawer %}
 {% set is_admin = can_admin %}
 <p class="breadcrumb"><a href="/scorecards">&larr; {{ scorecard.team.name }} scorecards</a></p>
-{{ page_header(scorecard.name, "Add measurable", "add-measurable-modal" if is_admin else None) }}
+{{ page_header(scorecard.name, "Add measurable", "add-measurable-drawer" if is_admin else None) }}
 <p class="text-muted scorecard-dates">
   <strong>{{ scorecard.team.name }}</strong> &middot;
   Started {{ scorecard.start_date.strftime("%A, %b") }} {{ scorecard.start_date.day }}, {{ scorecard.start_date.year }}
@@ -14,7 +14,7 @@
 </p>
 
 {% if is_admin %}
-{% call modal("add-measurable-modal", "Add a measurable") %}
+{% call drawer("add-measurable-drawer", "Add a measurable") %}
 <form hx-post="/scorecards/{{ scorecard.id }}/measurables" hx-target="#measurable-rows" hx-swap="beforeend"
       hx-on::after-request="if(event.detail.successful) document.getElementById('measurables-empty')?.remove()">
   {% set m = none %}{% set fid = "am" %}
@@ -26,7 +26,7 @@
 </form>
 {% endcall %}
 
-{% call modal("edit-measurable-modal", "Edit measurable") %}
+{% call drawer("edit-measurable-drawer", "Edit measurable") %}
 <div id="edit-measurable-body"></div>
 {% endcall %}
 {% endif %}

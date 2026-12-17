@@ -59,7 +59,7 @@ def test_team_admin_rock_buttons_only_on_their_team(world, mia_admin_of_bravo):
     html = mia.get("/rocks").text
     assert "alpha rock" in html  # listed...
     assert f"/rocks/{world['rock_alpha']}/edit" not in html  # ...but no admin controls
-    assert "add-rock-modal" in html  # the + is there: she can add on Bravo
+    assert "add-rock-drawer" in html  # the + is there: she can add on Bravo
     mia.switch_team(world["team_bravo"])
     assert f"/rocks/{world['rock_bravo']}/edit" in mia.get("/rocks").text
 

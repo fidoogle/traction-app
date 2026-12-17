@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Issues - Traction/EOS{% endblock %}
 {% block content %}
-{% from "_macros.html" import page_header, modal, notes_modal, team_select %}
+{% from "_macros.html" import page_header, drawer, notes_drawer, team_select %}
 {% set can_add = current_user.role.value != "viewer" %}
-{{ page_header("Issues", "Log issue", "add-issue-modal" if can_add else None) }}
+{{ page_header("Issues", "Log issue", "add-issue-drawer" if can_add else None) }}
 
 {% if can_add %}
-{% call modal("add-issue-modal", "Log a new issue") %}
+{% call drawer("add-issue-drawer", "Log a new issue") %}
 <form hx-post="/issues" hx-target="#issues-table-body" hx-swap="afterbegin"
       hx-on::after-request="if(event.detail.successful) document.getElementById('issues-empty')?.remove()">
   <div class="field">
@@ -29,7 +29,7 @@
 {% endcall %}
 {% endif %}
 
-{{ notes_modal() }}
+{{ notes_drawer() }}
 
 <div class="card">
   <div class="table-scroll">

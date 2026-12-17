@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Rocks - Traction/EOS{% endblock %}
 {% block content %}
-{% from "_macros.html" import page_header, modal, notes_modal, people_options, team_select %}
+{% from "_macros.html" import page_header, drawer, notes_drawer, people_options, team_select %}
 {% set is_admin = request.state.team_ctx.can_admin_any %}
-{{ page_header("Rocks", "Add rock", "add-rock-modal" if is_admin else None) }}
+{{ page_header("Rocks", "Add rock", "add-rock-drawer" if is_admin else None) }}
 
 {% if is_admin %}
-{% call modal("add-rock-modal", "Add a new rock") %}
+{% call drawer("add-rock-drawer", "Add a new rock") %}
 <form hx-post="/rocks" hx-target="#rocks-table-body" hx-swap="afterbegin"
       hx-on::after-request="if(event.detail.successful) document.getElementById('rocks-empty')?.remove()">
   <div class="field">
@@ -37,7 +37,7 @@
 {% endcall %}
 {% endif %}
 
-{{ notes_modal() }}
+{{ notes_drawer() }}
 
 <div class="card">
   <div class="table-scroll">

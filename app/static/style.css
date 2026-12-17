@@ -514,8 +514,95 @@ button.secondary:focus-visible {
   outline-offset: 2px;
 }
 
-/* Native <dialog> modal - opened/closed via data-modal-open / data-modal-close
-   (see base.html). */
+/* Right-side drawer (native <dialog>) - opened/closed via data-modal-open /
+   data-modal-close (see base.html). The title bar stays put; .drawer-body
+   scrolls when the content is long. */
+dialog.drawer {
+  /* Reset the UA's centering and sizing, then dock to the right edge. */
+  margin: 0 0 0 auto;
+  inset: 0 0 0 auto;
+  width: min(480px, 100vw);
+  height: 100vh;
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: none;
+  padding: 0;
+  border: none;
+  border-left: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+dialog.drawer[open] { display: flex; flex-direction: column; }
+
+dialog.drawer::backdrop { background: rgba(10, 12, 18, 0.55); }
+
+.drawer-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.25rem;
+  padding-top: max(0.9rem, env(safe-area-inset-top));
+  border-bottom: 1px solid var(--border);
+}
+
+.drawer-header h2 { margin: 0; }
+.drawer-header .icon-button { border-color: transparent; background: none; }
+
+.drawer-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem 1.5rem 0;
+  padding-right: max(1.5rem, env(safe-area-inset-right));
+}
+
+/* Save / Cancel stay visible at the bottom while the form scrolls. */
+.drawer .modal-actions {
+  position: sticky;
+  bottom: 0;
+  margin: 1.25rem -1.5rem 0;
+  padding: 0.8rem 1.5rem;
+  padding-bottom: max(0.8rem, env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+/* Don't scroll the page behind an open drawer or modal. */
+body:has(dialog.drawer[open], dialog.modal[open]) { overflow: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.drawer {
+    transform: translateX(100%);
+    transition: transform 0.2s ease, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+  }
+  dialog.drawer[open] { transform: translateX(0); }
+  @starting-style { dialog.drawer[open] { transform: translateX(100%); } }
+
+  dialog.drawer::backdrop {
+    opacity: 0;
+    transition: opacity 0.2s ease, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+  }
+  dialog.drawer[open]::backdrop { opacity: 1; }
+  @starting-style { dialog.drawer[open]::backdrop { opacity: 0; } }
+}
+
+@media (max-width: 640px) {
+  /* Inputs under 16px make iOS zoom in on focus. */
+  dialog.drawer .field select,
+  dialog.drawer .field input,
+  dialog.drawer .field textarea { font-size: 1rem; }
+  .drawer-body { padding: 1rem 1rem 0; }
+  .drawer .modal-actions { margin: 1rem -1rem 0; padding: 0.8rem 1rem; padding-bottom: max(0.8rem, env(safe-area-inset-bottom)); }
+}
+
+/* Centered modal: short confirmations (the Finish-meeting recap). */
 dialog.modal {
   width: min(480px, calc(100vw - 2rem));
   max-height: calc(100vh - 2rem);
@@ -542,7 +629,10 @@ dialog.modal::backdrop { background: rgba(10, 12, 18, 0.55); }
 
 .modal .field select,
 .modal .field input,
-.modal .field textarea {
+.modal .field textarea,
+.drawer .field select,
+.drawer .field input,
+.drawer .field textarea {
   width: 100%;
   padding: 0.5rem 0.6rem;
   border: 1px solid var(--input-border);
@@ -992,7 +1082,7 @@ button.primary:hover { background: var(--brand-dark); }
   }
 }
 
-/* Per-row notes: the indicator icon, clickable rows, and the notes modal. */
+/* Per-row notes: the indicator icon, clickable rows, and the notes drawer. */
 tr[data-notes-url] { cursor: pointer; }
 tr[data-notes-url]:hover td { background: var(--bg); }
 
@@ -1057,7 +1147,8 @@ tr:hover .note-btn.empty,
 
 .notes-subject { margin: 0 0 1rem; font-weight: 600; }
 
-.modal textarea {
+.modal textarea,
+.drawer textarea {
   width: 100%;
   resize: vertical;
   line-height: 1.4;
@@ -1183,7 +1274,7 @@ tr:hover .note-btn.empty,
   .activity-time { flex-basis: 100%; margin-top: -0.4rem; padding-left: 3.1rem; }
 }
 
-/* Quick-add modal: Issue / To-Do switcher and confirmation toast. */
+/* Quick-add drawer: Issue / To-Do switcher and confirmation toast. */
 .segmented {
   display: flex;
   gap: 0.25rem;
@@ -1327,7 +1418,7 @@ tr:hover .note-btn.empty,
 .recap-list { list-style: none; margin: 0.5rem 0 0; padding: 0; max-height: 50vh; overflow-y: auto; }
 .recap-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.4rem 0; border-bottom: 1px solid var(--border); }
 .recap-list .muted { white-space: nowrap; font-size: 0.85rem; }
-.recap-list .muted, .modal p.muted { color: var(--text-muted); }
+.recap-list .muted, .modal p.muted, .drawer p.muted { color: var(--text-muted); }
 
 /* --- Tables: row status, icon actions, sortable headers ------------------ */
 

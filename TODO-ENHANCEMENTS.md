@@ -200,3 +200,9 @@ Postgres), with migrations applied automatically on container start.
       SECRET_KEY's dev-only fallback are safe-for-testing defaults, not
       production-safe. Copy .env.example to .env and set real values
       before this runs anywhere that matters.
+
+## UI
+
+- [ ] Replace the browser's native `confirm()` prompts (`hx-confirm` on the
+      delete / remove / resend buttons) with a styled in-app confirmation, so
+      they match the drawers and read well on phones.

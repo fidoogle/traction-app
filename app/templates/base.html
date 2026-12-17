@@ -52,7 +52,7 @@
       }
 
       // Notes: a [data-notes-url] button, or a table row carrying it, loads
-      // the notes form into #notes-modal and opens it. A click on a row's own
+      // the notes form into #notes-drawer and opens it. A click on a row's own
       // controls (status dropdown, Edit/Delete, ...) or the end of a text
       // selection doesn't count as a row click.
       var notesEl = evt.target.closest('[data-notes-url]');
@@ -61,8 +61,8 @@
         var isRowClick = notesEl.tagName === 'TR';
         var selecting = window.getSelection && String(window.getSelection()).length > 0;
         if (!isRowClick || (!onControl && !selecting)) {
-          var notesDialog = document.getElementById('notes-modal');
-          var notesBody = document.getElementById('notes-modal-body');
+          var notesDialog = document.getElementById('notes-drawer');
+          var notesBody = document.getElementById('notes-drawer-body');
           if (notesDialog && notesBody && window.htmx) {
             notesBody.innerHTML = '';
             htmx.ajax('GET', notesEl.getAttribute('data-notes-url'), { target: notesBody, swap: 'innerHTML' })
@@ -75,7 +75,7 @@
 
       // Quick add (topbar +): load the Issue / To-Do form fresh, then open.
       if (evt.target.closest('#quick-add-open')) {
-        var qaDialog = document.getElementById('quick-add-modal');
+        var qaDialog = document.getElementById('quick-add-drawer');
         var qaBody = document.getElementById('quick-add-body');
         if (qaDialog && qaBody && window.htmx) {
           qaBody.innerHTML = '';
@@ -106,7 +106,7 @@
         return;
       }
 
-      // Modals: <button data-modal-open="dialog-id"> opens a <dialog>;
+      // Drawers and modals: <button data-modal-open="dialog-id"> opens a <dialog>;
       // [data-modal-close] or a click on the backdrop closes it.
       var opener = evt.target.closest('[data-modal-open]');
       if (opener) {
@@ -121,7 +121,7 @@
       }
       // A click on the backdrop targets the <dialog> itself, but so does a
       // click on its padding - only close when it's outside the box.
-      if (evt.target.matches('dialog.modal[open]')) {
+      if (evt.target.matches('dialog.drawer[open], dialog.modal[open]')) {
         var r = evt.target.getBoundingClientRect();
         if (evt.clientX < r.left || evt.clientX > r.right ||
             evt.clientY < r.top || evt.clientY > r.bottom) {
@@ -164,10 +164,10 @@
       }
     }
 
-    // An htmx form inside a modal: close on success, show the modal's error
+    // An htmx form inside a drawer/modal: close on success, show its error
     // banner on failure. Closing (any way) resets the form for next time.
     document.addEventListener('htmx:afterRequest', function (evt) {
-      var dlg = evt.detail.elt.closest && evt.detail.elt.closest('dialog.modal');
+      var dlg = evt.detail.elt.closest && evt.detail.elt.closest('dialog.drawer, dialog.modal');
       if (!dlg || evt.detail.elt.tagName !== 'FORM') return;
       if (evt.detail.successful) {
         var kind = evt.detail.elt.getAttribute('data-qa-kind');
@@ -179,7 +179,7 @@
       }
     });
     document.addEventListener('close', function (evt) {
-      if (!evt.target.matches || !evt.target.matches('dialog.modal')) return;
+      if (!evt.target.matches || !evt.target.matches('dialog.drawer, dialog.modal')) return;
       evt.target.querySelectorAll('form').forEach(function (f) { f.reset(); });
       var err = evt.target.querySelector('[data-modal-error]');
       if (err) err.hidden = true;
@@ -303,8 +303,8 @@
     </div>
   </div>
   {% if current_user.role.value != "viewer" %}
-  {% from "_macros.html" import modal %}
-  {% call modal("quick-add-modal", "Quick add") %}
+  {% from "_macros.html" import drawer %}
+  {% call drawer("quick-add-drawer", "Quick add") %}
   <div id="quick-add-body"></div>
   {% endcall %}
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
