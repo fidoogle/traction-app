@@ -269,11 +269,11 @@ def test_plain_member_cannot_create_users(world, login):
 
 
 def test_users_page_form_for_a_team_admin(world, login, mia_admin_of_bravo):
-    html = mia_admin_of_bravo.get("/users").text
+    html = mia_admin_of_bravo.get("/quick-add").text
     assert 'hx-post="/users"' in html
     assert 'name="team_ids" value="%s"' % world["team_bravo"] in html
     assert '<option value="admin"' not in html
-    assert 'hx-post="/users"' not in login("max").get("/users").text
+    assert 'hx-post="/users"' not in login("max").get("/quick-add").text
 
 
 def test_changing_the_role_clears_team_admin(world, login, mia_admin_of_bravo):

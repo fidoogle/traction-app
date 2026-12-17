@@ -288,7 +288,7 @@ def test_without_email_a_password_is_still_required(world, login, smtp):
 
 
 def test_users_form_says_when_the_password_is_optional(world, login, smtp, configured):
-    assert "Temporary password (optional)" in login("admin").get("/users").text
+    assert "Temporary password (optional)" in login("admin").get("/quick-add").text
 
 
 def test_a_team_admin_can_add_someone_and_they_get_the_email(world, login, smtp, configured):
