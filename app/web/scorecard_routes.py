@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.api.deps import get_db
 from app.config import settings
 from app.core.alert_emails import send_scorecard_missed
+from app.core.measurable_templates import PREFIX, template_rows
 from app.core.scorecard_format import format_value, goal_met, parse_value
 from app.models import (
     SCORECARD_WEEKS,
@@ -253,7 +254,12 @@ def create_scorecard(
         raise HTTPException(status_code=404)
 
     source = None
-    if copy_from.strip():
+    starter_rows = None
+    if copy_from.startswith(PREFIX):
+        starter_rows = template_rows(copy_from[len(PREFIX):])
+        if starter_rows is None:
+            raise HTTPException(status_code=422)
+    elif copy_from.strip():
         try:
             source_id = uuid.UUID(copy_from)
         except ValueError:
@@ -278,6 +284,16 @@ def create_scorecard(
                     position=m.position,
                 )
             )
+    for position, (row_name, unit, direction, goal) in enumerate(starter_rows or []):
+        scorecard.measurables.append(
+            Measurable(
+                name=row_name,
+                unit=unit,
+                goal_direction=direction,
+                goal_value=goal,
+                position=position,
+            )
+        )
     db.add(scorecard)
     db.commit()
     return Response(status_code=200, headers={"HX-Redirect": f"/scorecards/{scorecard.id}"})

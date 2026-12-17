@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import get_db
+from app.core.measurable_templates import PREFIX, TEMPLATES
 from app.models import GoalDirection, Issue, MeasurableUnit, Scorecard, Team, User, UserRole
 from app.web.deps import get_current_user_web, get_team_context
 from app.web.rocks_routes import _current_quarter
@@ -72,6 +73,8 @@ def quick_add_form(
             "default_quarter": _current_quarter(),
             "default_start": date.today(),
             "copy_sources": scorecards(team_ctx.team_ids),
+            "starter_templates": [(k, v["label"]) for k, v in TEMPLATES.items()],
+            "template_prefix": PREFIX,
             "admin_scorecards": admin_scorecards,
             "default_scorecard_id": default_scorecard.id if default_scorecard else None,
             "units": list(MeasurableUnit),

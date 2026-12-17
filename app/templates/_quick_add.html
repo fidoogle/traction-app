@@ -117,16 +117,25 @@
     <div class="field-hint">Week 1 begins on this date (any day, past dates allowed); each week runs 7 days from it, for 13 weeks.</div>
   </div>
   <div class="field">
-    <label for="qa-sc-copy">Copy measurables from</label>
+    <label for="qa-sc-copy">Start from</label>
     <select id="qa-sc-copy" name="copy_from">
       <option value="">— start empty —</option>
-      {% for s in copy_sources %}
-      <option value="{{ s.id }}">
-        {%- if teams | length > 1 %}{{ s.team.name }} &middot; {% endif %}{{ s.name -}}
-      </option>
-      {% endfor %}
+      <optgroup label="Starter templates">
+        {% for key, label in starter_templates %}
+        <option value="{{ template_prefix }}{{ key }}">{{ label }}</option>
+        {% endfor %}
+      </optgroup>
+      {% if copy_sources %}
+      <optgroup label="Copy an existing scorecard">
+        {% for s in copy_sources %}
+        <option value="{{ s.id }}">
+          {%- if teams | length > 1 %}{{ s.team.name }} &middot; {% endif %}{{ s.name -}}
+        </option>
+        {% endfor %}
+      </optgroup>
+      {% endif %}
     </select>
-    <div class="field-hint">Copies each row's owner, goal and type; the weeks start blank. Owners who aren't on this team are left blank.</div>
+    <div class="field-hint">A starter template adds common church measurables with no owners; goals that depend on your congregation (attendance, giving) start at 0 - edit them afterward. Copying an existing scorecard keeps each row's owner, goal and type; the weeks start blank, and owners who aren't on this team are left blank.</div>
   </div>
   <div class="modal-actions">
     <button type="button" class="secondary" data-modal-close>Cancel</button>
@@ -140,7 +149,7 @@
 <div data-qa-panel="measurable" data-qa-kind="measurable" hidden>
   <p class="field-hint">
     Measurables are added to a scorecard, and none of your teams has one yet.
-    Create a scorecard first, then come back here to add measurables to it.
+    Create a scorecard first - you can start it from a church starter template - then come back here to add more measurables.
   </p>
   <div class="modal-actions">
     <button type="button" class="secondary" data-modal-close>Cancel</button>
