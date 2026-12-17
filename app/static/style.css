@@ -809,18 +809,40 @@ select.status-select {
   padding: 0;
 }
 
-.team-checkbox-list {
+/* Team picker: a <details> dropdown holding the checkboxes. */
+.team-dropdown { position: relative; }
+.team-dropdown > summary {
+  list-style: none;
+  cursor: pointer;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.9rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  background: var(--surface);
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
 }
-
-.team-checkboxes legend {
-  padding: 0;
-  margin-bottom: 0.3rem;
-  font-size: 0.85rem;
-  color: var(--text-muted);
+.team-dropdown > summary::-webkit-details-marker { display: none; }
+.team-dropdown > summary::after { content: "\25BE"; color: var(--text-muted); }
+.team-dropdown[open] > summary::after { content: "\25B4"; }
+.team-dropdown-text.placeholder { color: var(--text-muted); }
+.team-dropdown-menu {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  margin-top: 0.25rem;
+  max-height: 14rem;
+  overflow-y: auto;
+  padding: 0.35rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: var(--shadow);
 }
+.team-dropdown-menu label.checkbox-field { padding: 0.4rem 0.5rem; border-radius: 4px; cursor: pointer; }
+.team-dropdown-menu label.checkbox-field:hover { background: var(--surface-2); }
 
 /* Beats `.field label` / `.field input`, which assume one stacked input. */
 .team-checkboxes label.checkbox-field { display: flex; color: var(--text); margin: 0; }

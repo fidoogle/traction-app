@@ -24,18 +24,37 @@
       <input type="hidden" name="team_ids" value="{{ admin_teams[0].id }}">
       <p class="field-hint field-full">Added to <strong>{{ admin_teams[0].name }}</strong>, the team you administer.</p>
       {% else %}
-      <fieldset class="field field-full team-checkboxes">
-        <legend>Teams</legend>
-        <div class="team-checkbox-list">
-        {% for team in teams %}
-        <label class="checkbox-field">
-          <input type="checkbox" name="team_ids" value="{{ team.id }}"
-                 {% if (current_team and current_team.id == team.id) or (not current_team and loop.first) %}checked{% endif %}>
-          {{ team.name }}
-        </label>
-        {% endfor %}
-        </div>
-      </fieldset>
+      <div class="field field-full team-checkboxes">
+        <label>Team(s)</label>
+        <details class="team-dropdown">
+          <summary><span class="team-dropdown-text">Team(s)</span></summary>
+          <div class="team-dropdown-menu">
+            {% for team in teams %}
+            <label class="checkbox-field">
+              <input type="checkbox" name="team_ids" value="{{ team.id }}" data-name="{{ team.name }}"
+                     {% if (current_team and current_team.id == team.id) or (not current_team and loop.first) %}checked{% endif %}>
+              {{ team.name }}
+            </label>
+            {% endfor %}
+          </div>
+        </details>
+      </div>
+      <script>
+      (function () {
+        var dd = document.currentScript.previousElementSibling.querySelector("details.team-dropdown");
+        var text = dd.querySelector(".team-dropdown-text");
+        function refresh() {
+          var names = Array.prototype.map.call(
+            dd.querySelectorAll("input:checked"), function (i) { return i.dataset.name; });
+          text.textContent = names.length ? names.join(", ") : "Team(s)";
+          text.classList.toggle("placeholder", !names.length);
+        }
+        dd.addEventListener("change", refresh);
+        dd.closest("form").addEventListener("reset", function () { setTimeout(refresh, 0); });
+        document.addEventListener("click", function (e) { if (!dd.contains(e.target)) dd.open = false; });
+        refresh();
+      })();
+      </script>
       {% endif %}
       <div class="field">
         <label for="role">Role</label>
