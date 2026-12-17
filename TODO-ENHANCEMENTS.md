@@ -206,3 +206,10 @@ Postgres), with migrations applied automatically on container start.
 - [ ] Replace the browser's native `confirm()` prompts (`hx-confirm` on the
       delete / remove / resend buttons) with a styled in-app confirmation, so
       they match the drawers and read well on phones.
+
+## UI
+
+- [ ] Use the `team_badge` macro (app/templates/_macros.html) wherever a team
+      name appears as a label: the team switcher, the "Team" column on
+      rocks/issues/to-dos/scorecards/meetings lists when viewing all teams,
+      activity feed entries, dashboard cards, and meeting headers.

@@ -1,9 +1,9 @@
-{% from "_macros.html" import icon_pencil, icon_trash, avatar %}
+{% from "_macros.html" import icon_pencil, icon_trash, avatar, team_badge %}
 {% set is_admin = current_user.role.value == "admin" %}
 {% set can_manage = request.state.team_ctx.can_admin(team.id) %}
 {% set admin_ids = team.memberships | selectattr("is_team_admin") | map(attribute="user_id") | list %}
 <tr id="team-row-{{ team.id }}">
-  <td>{{ team.name }}</td>
+  <td>{{ team_badge(team) }}</td>
   <td>{{ team.meeting_day if team.meeting_day else "—" }}</td>
   <td data-sort="{{ team.members | length }}">
     <div class="member-list">

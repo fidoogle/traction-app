@@ -7,6 +7,7 @@ from sqlalchemy import select, union
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import get_db
+from app.core.team_colors import next_color
 from app.models import (
     Issue,
     Measurable,
@@ -115,7 +116,13 @@ def create_team(
     current_user: User = Depends(get_current_user_web),
 ):
     _require_admin(current_user)
-    team = Team(org_id=current_user.org_id, name=name, meeting_day=meeting_day or None)
+    used = db.scalars(select(Team.color).where(Team.org_id == current_user.org_id)).all()
+    team = Team(
+        org_id=current_user.org_id,
+        name=name,
+        meeting_day=meeting_day or None,
+        color=next_color(used),
+    )
     db.add(team)
     db.commit()
     return _row_response(request, db, current_user, team.id)

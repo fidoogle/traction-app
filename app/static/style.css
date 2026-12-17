@@ -1144,6 +1144,25 @@ tr:hover .note-btn.empty,
   user-select: none;
   vertical-align: middle;
 }
+/* Team badges: rounded square, initials on the team's own colour. Reusable anywhere (team_badge macro). */
+.team-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: default;
+  user-select: none;
+  vertical-align: middle;
+  flex: none;
+}
+.team-badge-sm { width: 1.5rem; height: 1.5rem; border-radius: 0.375rem; font-size: 0.625rem; }
+.team-badge-lg { width: 2.75rem; height: 2.75rem; border-radius: 0.625rem; font-size: 1rem; }
 .avatar-btn { border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border); padding: 0; cursor: pointer; width: 2.25rem; height: 2.25rem; }
 .avatar-btn:hover { box-shadow: 0 0 0 2px var(--accent); }
 .avatar:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }

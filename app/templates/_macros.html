@@ -92,6 +92,22 @@
 {%- else -%}—{%- endif -%}
 {% endmacro %}
 
+{# A rounded-square team badge: the team's initials on the colour stored on the
+   team (Team.color, unique per team - see app/core/team_colors.py). The full
+   name is the tooltip and the accessible label. `size` is "sm", "md" (default) or "lg".
+   Pass a Team. #}
+{% macro team_initials(team) -%}
+{%- set words = team.name.replace("&", " ").split() | reject("in", ["and", "of", "the", "for"]) | list -%}
+{%- if words | length > 1 -%}{{- (words[0][0] ~ words[1][0]) | upper -}}
+{%- elif words -%}{{- words[0][0] | upper -}}
+{%- else -%}{{- team.name[:1] | upper -}}{%- endif -%}
+{%- endmacro %}
+
+{% macro team_badge(team, size="md") %}
+<span class="team-badge team-badge-{{ size }}" role="img" aria-label="{{ team.name }}" title="{{ team.name }}"
+      style="background:{{ team.color or '#546e7a' }}">{{ team_initials(team) }}</span>
+{% endmacro %}
+
 {# A team <select> limited to the user's teams, defaulting to `selected_id`.
    `filters` is the data-member-filter selector list, if it narrows other selects. #}
 {% macro team_select(teams, selected_id, id="team_id", filters=none, label="Team") %}

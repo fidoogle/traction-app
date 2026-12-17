@@ -16,6 +16,8 @@ class Team(UUIDPKMixin, Base):
     )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     meeting_day: Mapped[Optional[str]] = mapped_column(String(20))
+    # Badge colour (see app/core/team_colors.py), unique within the org until the palette runs out.
+    color: Mapped[Optional[str]] = mapped_column(String(7))
 
     organization: Mapped["Organization"] = relationship(back_populates="teams")
     # Users whose *home* team this is (User.team_id). Membership - which
