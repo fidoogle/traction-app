@@ -81,6 +81,24 @@ def test_team_admin_can_add_scorecards_and_measurables_from_the_drawer(
     assert 'data-qa-panel="measurable"' not in plain
 
 
+def test_measurable_drawer_explains_when_there_are_no_scorecards(
+    world, mia_admin_of_bravo, login
+):
+    from app.models import Scorecard
+
+    with SessionLocal() as db:
+        for card in db.scalars(select(Scorecard)).all():
+            db.delete(card)
+        db.commit()
+    form = mia_admin_of_bravo.get("/quick-add").text
+    measurable = form.split('data-qa-panel="measurable"')[1].split("</div>\n</div>")[0]
+    assert "none of your teams has one yet" in measurable
+    assert 'data-qa-tab="scorecard"' in measurable
+    assert "qa-m-name" not in form
+    # A plain member still gets no measurable panel at all.
+    assert 'data-qa-panel="measurable"' not in login("max").get("/quick-add").text
+
+
 def test_drawer_offers_users_and_teams_by_role(world, mia_admin_of_bravo, login):
     # An org admin can add users (to any team) and teams.
     admin = login("admin").get("/quick-add").text

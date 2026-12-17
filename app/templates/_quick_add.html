@@ -135,6 +135,20 @@
 </form>
 {% endif %}
 
+{% if admin_teams and not admin_scorecards %}
+{# Measurables live on a scorecard, so there is nothing to add to yet. #}
+<div data-qa-panel="measurable" data-qa-kind="measurable" hidden>
+  <p class="field-hint">
+    Measurables are added to a scorecard, and none of your teams has one yet.
+    Create a scorecard first, then come back here to add measurables to it.
+  </p>
+  <div class="modal-actions">
+    <button type="button" class="secondary" data-modal-close>Cancel</button>
+    <button type="button" class="primary" data-qa-tab="scorecard">Create a scorecard</button>
+  </div>
+</div>
+{% endif %}
+
 {% if admin_scorecards %}
 {# The form's URL is the chosen scorecard's (set when it is sent - see base.html). #}
 <form data-qa-panel="measurable" data-qa-kind="measurable" data-qa-scorecard-form hx-post="/scorecards" hx-swap="none" hidden>
