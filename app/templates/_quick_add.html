@@ -64,7 +64,7 @@
   </div>
 </form>
 
-{% if rock_teams %}
+{% if admin_teams %}
 <form data-qa-panel="rock" data-qa-kind="rock" hx-post="/rocks" hx-swap="none" hidden>
   <div class="field">
     <label for="qa-rock-title">Title</label>
@@ -73,8 +73,8 @@
   <div class="field">
     <label for="qa-rock-team">Team</label>
     <select id="qa-rock-team" name="team_id" required data-member-filter="#qa-rock-owner">
-      {% for team in rock_teams %}
-      <option value="{{ team.id }}" {% if team.id == rock_default_team_id %}selected{% endif %}>{{ team.name }}</option>
+      {% for team in admin_teams %}
+      <option value="{{ team.id }}" {% if team.id == admin_default_team_id %}selected{% endif %}>{{ team.name }}</option>
       {% endfor %}
     </select>
   </div>
@@ -93,6 +93,67 @@
   <div class="modal-actions">
     <button type="button" class="secondary" data-modal-close>Cancel</button>
     <button type="submit" class="primary">Add rock</button>
+  </div>
+</form>
+{% endif %}
+
+{% if admin_teams %}
+<form data-qa-panel="scorecard" data-qa-kind="scorecard" hx-post="/scorecards" hx-swap="none" hidden>
+  <div class="field">
+    <label for="qa-sc-team">Team</label>
+    <select id="qa-sc-team" name="team_id" required>
+      {% for team in admin_teams %}
+      <option value="{{ team.id }}" {% if team.id == admin_default_team_id %}selected{% endif %}>{{ team.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="qa-sc-name">Name</label>
+    <input type="text" id="qa-sc-name" name="name" required maxlength="255" placeholder="e.g. Q4 2026">
+  </div>
+  <div class="field">
+    <label for="qa-sc-start">Start date</label>
+    <input type="date" id="qa-sc-start" name="start_date" value="{{ default_start }}" required>
+    <div class="field-hint">Week 1 begins on this date (any day, past dates allowed); each week runs 7 days from it, for 13 weeks.</div>
+  </div>
+  <div class="field">
+    <label for="qa-sc-copy">Copy measurables from</label>
+    <select id="qa-sc-copy" name="copy_from">
+      <option value="">— start empty —</option>
+      {% for s in copy_sources %}
+      <option value="{{ s.id }}">
+        {%- if teams | length > 1 %}{{ s.team.name }} &middot; {% endif %}{{ s.name -}}
+      </option>
+      {% endfor %}
+    </select>
+    <div class="field-hint">Copies each row's owner, goal and type; the weeks start blank. Owners who aren't on this team are left blank.</div>
+  </div>
+  <div class="modal-actions">
+    <button type="button" class="secondary" data-modal-close>Cancel</button>
+    <button type="submit" class="primary">Create scorecard</button>
+  </div>
+</form>
+{% endif %}
+
+{% if admin_scorecards %}
+{# The form's URL is the chosen scorecard's (set when it is sent - see base.html). #}
+<form data-qa-panel="measurable" data-qa-kind="measurable" data-qa-scorecard-form hx-post="/scorecards" hx-swap="none" hidden>
+  <div class="field">
+    <label for="qa-m-scorecard">Scorecard</label>
+    <select id="qa-m-scorecard" name="scorecard" required data-qa-scorecard data-member-filter="#qa-m-owner">
+      {% for sc in admin_scorecards %}
+      <option value="{{ sc.id }}" data-team-id="{{ sc.team_id }}" data-action="/scorecards/{{ sc.id }}/measurables"
+              {% if sc.id == default_scorecard_id %}selected{% endif %}>
+        {%- if teams | length > 1 %}{{ sc.team.name }} &middot; {% endif %}{{ sc.name -}}
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+  {% set m = none %}{% set fid = "qa-m" %}{% set owner_filter = true %}{% set owner_choices = people %}
+  {% include "scorecard/_measurable_fields.html" %}
+  <div class="modal-actions">
+    <button type="button" class="secondary" data-modal-close>Cancel</button>
+    <button type="submit" class="primary">Add measurable</button>
   </div>
 </form>
 {% endif %}

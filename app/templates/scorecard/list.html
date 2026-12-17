@@ -1,58 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Scorecards - Traction/EOS{% endblock %}
 {% block content %}
-{% from "_macros.html" import icon_pencil, icon_trash, page_header, drawer %}
+{% from "_macros.html" import icon_pencil, icon_trash, page_header %}
 {% set is_admin = request.state.team_ctx.can_admin_any %}
 {% set current_team = team_ctx.current %}
 {% set show_team = current_team is none %}
-{{ page_header("Scorecards", "Add scorecard", "add-scorecard-drawer" if is_admin else None) }}
-
-{% if is_admin %}
-{% call drawer("add-scorecard-drawer", "Start a new scorecard") %}
-<form hx-post="/scorecards" hx-swap="none">
-  {% if current_team and team_ctx.can_admin(current_team.id) %}
-  <input type="hidden" name="team_id" value="{{ current_team.id }}">
-  <p class="field-hint">For <strong>{{ current_team.name }}</strong>. Switch teams in the top bar to start one for another team.</p>
-  {% else %}
-  <div class="field">
-    <label for="sc-team">Team</label>
-    <select id="sc-team" name="team_id" required>
-      {% for team in team_ctx.admin_teams %}
-      <option value="{{ team.id }}">{{ team.name }}</option>
-      {% endfor %}
-    </select>
-  </div>
-  {% endif %}
-  <div class="field">
-    <label for="sc-name">Name</label>
-    <input type="text" id="sc-name" name="name" required maxlength="255" placeholder="e.g. Q4 2026" autofocus>
-  </div>
-  <div class="field">
-    <label for="sc-start">Start date</label>
-    <input type="date" id="sc-start" name="start_date" value="{{ default_start }}" required>
-    <div class="field-hint">Week 1 begins on this date (any day, past dates allowed); each week runs 7 days from it, for 13 weeks.</div>
-  </div>
-  <div class="field">
-    <label for="sc-copy">Copy measurables from</label>
-    <select id="sc-copy" name="copy_from">
-      <option value="">— start empty —</option>
-      {# Default: this team's most recent scorecard. #}
-      {% set default_copy = (copy_sources | selectattr("team_id", "equalto", current_team.id) | first) if current_team else (copy_sources | first) %}
-      {% for s in copy_sources %}
-      <option value="{{ s.id }}" {% if default_copy and s.id == default_copy.id %}selected{% endif %}>
-        {%- if team_ctx.teams | length > 1 %}{{ s.team.name }} &middot; {% endif %}{{ s.name -}}
-      </option>
-      {% endfor %}
-    </select>
-    <div class="field-hint">Copies each row's owner, goal and type; the weeks start blank. Owners who aren't on this team are left blank.</div>
-  </div>
-  <div class="modal-actions">
-    <button type="button" class="secondary" data-modal-close>Cancel</button>
-    <button type="submit" class="primary">Create scorecard</button>
-  </div>
-</form>
-{% endcall %}
-{% endif %}
+{{ page_header("Scorecards") }}
 
 <div class="card">
   <div class="table-scroll">

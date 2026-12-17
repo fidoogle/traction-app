@@ -68,6 +68,19 @@ def test_team_admin_rock_buttons_only_on_their_team(world, mia_admin_of_bravo):
     assert f"/rocks/{world['rock_bravo']}/edit" in mia.get("/rocks").text
 
 
+def test_team_admin_can_add_scorecards_and_measurables_from_the_drawer(
+    world, mia_admin_of_bravo, login
+):
+    form = mia_admin_of_bravo.get("/quick-add").text
+    assert 'data-qa-panel="scorecard"' in form
+    measurable = form.split('data-qa-panel="measurable"')[1]
+    assert f"/scorecards/{world['card_bravo']}/measurables" in measurable
+    # A plain member has neither form (nor an admin team to add them to).
+    plain = login("max").get("/quick-add").text
+    assert 'data-qa-panel="scorecard"' not in plain
+    assert 'data-qa-panel="measurable"' not in plain
+
+
 def test_team_admin_issues_and_todos(world, mia_admin_of_bravo):
     mia = mia_admin_of_bravo
     assert mia.get(f"/issues/{world['issue_bravo']}/edit").status_code == 200

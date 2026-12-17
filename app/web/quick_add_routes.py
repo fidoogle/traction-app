@@ -1,11 +1,15 @@
-"""Global add drawer (topbar +): log an Issue, To-Do or Rock from any page."""
+"""Global add drawer (topbar +): add an Issue, To-Do, Rock, Scorecard or Measurable from any page."""
+
+import uuid
+from datetime import date
+from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import get_db
-from app.models import Issue, User, UserRole
+from app.models import GoalDirection, Issue, MeasurableUnit, Scorecard, User, UserRole
 from app.web.deps import get_current_user_web, get_team_context
 from app.web.rocks_routes import _current_quarter
 from app.web.team_context import TeamContext, team_people
@@ -17,6 +21,7 @@ router = APIRouter(prefix="/quick-add")
 @router.get("")
 def quick_add_form(
     request: Request,
+    scorecard: Optional[uuid.UUID] = None,  # the scorecard on screen, if any
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user_web),
     team_ctx: TeamContext = Depends(get_team_context),
@@ -24,11 +29,26 @@ def quick_add_form(
     if current_user.role == UserRole.VIEWER:
         raise HTTPException(status_code=403)
     default_team = team_ctx.default_team(current_user.team_id)
-    # Rocks can only be added on teams the user administers.
-    rock_teams = team_ctx.admin_teams
-    rock_default = default_team if default_team in rock_teams else None
-    if rock_default is None and rock_teams:
-        rock_default = rock_teams[0]
+    # Rocks, scorecards and measurables can only be added on teams the user administers.
+    admin_teams = team_ctx.admin_teams
+    admin_default = default_team if default_team in admin_teams else None
+    if admin_default is None and admin_teams:
+        admin_default = admin_teams[0]
+
+    def scorecards(team_ids):
+        return db.scalars(
+            select(Scorecard)
+            .where(Scorecard.team_id.in_(team_ids))
+            .options(selectinload(Scorecard.team))
+            .order_by(Scorecard.start_date.desc(), Scorecard.name)
+        ).all()
+
+    admin_scorecards = scorecards([t.id for t in admin_teams])
+    default_scorecard = next((s for s in admin_scorecards if s.id == scorecard), None)
+    if default_scorecard is None and admin_default is not None:
+        default_scorecard = next(
+            (s for s in admin_scorecards if s.team_id == admin_default.id), None
+        )
     return templates.TemplateResponse(
         request,
         "_quick_add.html",
@@ -36,9 +56,15 @@ def quick_add_form(
             "current_user": current_user,
             "teams": team_ctx.teams,
             "default_team_id": default_team.id if default_team else None,
-            "rock_teams": rock_teams,
-            "rock_default_team_id": rock_default.id if rock_default else None,
+            "admin_teams": admin_teams,
+            "admin_default_team_id": admin_default.id if admin_default else None,
             "default_quarter": _current_quarter(),
+            "default_start": date.today(),
+            "copy_sources": scorecards(team_ctx.team_ids),
+            "admin_scorecards": admin_scorecards,
+            "default_scorecard_id": default_scorecard.id if default_scorecard else None,
+            "units": list(MeasurableUnit),
+            "directions": list(GoalDirection),
             "people": team_people(db, team_ctx),
             "org_issues": db.scalars(
                 select(Issue)

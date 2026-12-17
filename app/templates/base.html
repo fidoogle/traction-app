@@ -87,6 +87,9 @@
         qaMenu.querySelectorAll('[data-qa-tab]').forEach(function (t) {
           t.setAttribute('aria-current', t.getAttribute('data-qa-tab') === kind ? 'true' : 'false');
         });
+        qaMenu.querySelectorAll('[data-qa-tab]').forEach(function (t) {
+          t.hidden = !qaBody.querySelector('[data-qa-panel="' + t.getAttribute('data-qa-tab') + '"]');
+        });
         var label = qaMenu.querySelector('[data-qa-tab="' + kind + '"]');
         document.getElementById('quick-add-kind').textContent = label ? label.textContent : '';
         qaBody.querySelectorAll('[data-qa-panel]').forEach(function (f) {
@@ -100,7 +103,8 @@
         var qaBody0 = document.getElementById('quick-add-body');
         if (qaDialog && qaBody0 && window.htmx) {
           qaBody0.innerHTML = '';
-          htmx.ajax('GET', '/quick-add', { target: qaBody0, swap: 'innerHTML' })
+          var onCard = location.pathname.match(/^\/scorecards\/([0-9a-f-]{36})\/?$/);
+          htmx.ajax('GET', '/quick-add' + (onCard ? '?scorecard=' + onCard[1] : ''), { target: qaBody0, swap: 'innerHTML' })
             .then(function () {
               if (!qaBody0.firstElementChild) return;
               qaCloseMenu();
@@ -166,9 +170,18 @@
 
     // A quick-add succeeded: if that list is on screen, show the new row in
     // it too, and confirm with a brief toast either way.
-    function quickAddDone(kind, html) {
-      var labels = { issue: 'Issue added', todo: 'To-do added', rock: 'Rock added' };
-      var body = document.getElementById(kind + 's-table-body');
+    function quickAddDone(kind, html, form) {
+      var labels = { issue: 'Issue added', todo: 'To-do added', rock: 'Rock added',
+                     scorecard: 'Scorecard created', measurable: 'Measurable added' };
+      var bodies = { issue: 'issues-table-body', todo: 'todos-table-body',
+                     rock: 'rocks-table-body', measurable: 'measurable-rows' };
+      var body = bodies[kind] && document.getElementById(bodies[kind]);
+      if (kind === 'measurable') {
+        // Only show the new row if that scorecard is the one on screen.
+        var sel = form.querySelector('[data-qa-scorecard]');
+        var url = sel && sel.selectedOptions[0].getAttribute('data-action');
+        if (!url || location.pathname.replace(/\/$/, '') !== url.replace(/\/measurables$/, '')) body = null;
+      }
       if (body) {
         var empty = document.getElementById(kind + 's-empty');
         if (empty) empty.remove();
@@ -191,12 +204,20 @@
       if (!dlg || evt.detail.elt.tagName !== 'FORM') return;
       if (evt.detail.successful) {
         var kind = evt.detail.elt.getAttribute('data-qa-kind');
-        if (kind) quickAddDone(kind, evt.detail.xhr.responseText);
+        if (kind) quickAddDone(kind, evt.detail.xhr.responseText, evt.detail.elt);
         dlg.close();
       } else {
         var err = dlg.querySelector('[data-modal-error]');
         if (err) err.hidden = false;
       }
+    });
+    // The measurable form posts to its chosen scorecard's URL.
+    document.addEventListener('htmx:configRequest', function (evt) {
+      var elt = evt.detail.elt;
+      if (!elt.hasAttribute || !elt.hasAttribute('data-qa-scorecard-form')) return;
+      var opt = elt.querySelector('[data-qa-scorecard]').selectedOptions[0];
+      evt.detail.path = opt.getAttribute('data-action');
+      delete evt.detail.parameters.scorecard;
     });
     document.addEventListener('close', function (evt) {
       if (!evt.target.matches || !evt.target.matches('dialog.drawer, dialog.modal')) return;
@@ -337,6 +358,8 @@
           <button type="button" class="menu-item" role="menuitem" data-qa-tab="todo">To-Do</button>
           {% if request.state.team_ctx.can_admin_any %}
           <button type="button" class="menu-item" role="menuitem" data-qa-tab="rock">Rock</button>
+          <button type="button" class="menu-item" role="menuitem" data-qa-tab="scorecard">Scorecard</button>
+          <button type="button" class="menu-item" role="menuitem" data-qa-tab="measurable">Measurable</button>
           {% endif %}
         </div>
       </div>
