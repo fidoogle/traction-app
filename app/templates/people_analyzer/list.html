@@ -7,6 +7,14 @@
 {% if current_user.role.value != "viewer" %}
 <div class="card">
   <h2>Add an evaluation</h2>
+  {% if not org_seats %}
+  <p class="text-muted">
+    There are no seats to evaluate anyone in yet. Add seats (and put people in them) on the
+    <a href="/seats">Org Chart</a> first{% if team_ctx_current_name %} for {{ team_ctx_current_name }}{% endif %}.
+  </p>
+  {% elif not people %}
+  <p class="text-muted">There are no people on your teams to evaluate yet.</p>
+  {% endif %}
   <form hx-post="/people-analyzer" hx-target="#pae-table-body" hx-swap="afterbegin"
         hx-on::after-request="if(event.detail.successful) this.reset()">
     <div class="form-row">

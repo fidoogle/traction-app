@@ -46,6 +46,7 @@ def _list_context(db: Session, current_user: User, team_ctx: TeamContext) -> dic
         "entries": entries,
         "people": team_people(db, team_ctx),
         "org_seats": seats,
+        "team_ctx_current_name": team_ctx.current.name if team_ctx.current else None,
         # Core values are each team's own (on its VTO), so they can only be rated
         # while one team is current.
         "core_value_names": (
