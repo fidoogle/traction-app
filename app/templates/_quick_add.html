@@ -157,3 +157,75 @@
   </div>
 </form>
 {% endif %}
+
+{% if user_teams %}
+<form data-qa-panel="user" data-qa-kind="user" hx-post="/users" hx-swap="none" hidden>
+  <div class="field">
+    <label for="qa-user-name">Name</label>
+    <input type="text" id="qa-user-name" name="name" required>
+  </div>
+  <div class="field">
+    <label for="qa-user-email">Email</label>
+    <input type="email" id="qa-user-email" name="email" required>
+  </div>
+  {% if not is_org_admin %}
+  <input type="hidden" name="team_ids" value="{{ user_teams[0].id }}">
+  <p class="field-hint">Added to <strong>{{ user_teams[0].name }}</strong>, the team you administer.</p>
+  {% else %}
+  <div class="field team-checkboxes">
+    <label>Team(s)</label>
+    <details class="team-dropdown">
+      <summary><span class="team-dropdown-text">Team(s)</span></summary>
+      <div class="team-dropdown-menu">
+        {% for team in user_teams %}
+        <label class="checkbox-field">
+          <input type="checkbox" name="team_ids" value="{{ team.id }}" data-name="{{ team.name }}"
+                 {% if team.id == admin_default_team_id or (not admin_default_team_id and loop.first) %}checked{% endif %}>
+          {{ team.name }}
+        </label>
+        {% endfor %}
+      </div>
+    </details>
+  </div>
+  {% endif %}
+  <div class="field">
+    <label for="qa-user-role">Role</label>
+    <select id="qa-user-role" name="role" required>
+      {% for choice in UserRole if is_org_admin or choice.value != "admin" %}
+      <option value="{{ choice.value }}" {% if choice.value == "member" %}selected{% endif %}>{{ choice.value }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    {% if email_enabled() %}
+    <label for="qa-user-password">Temporary password (optional)</label>
+    <input type="password" id="qa-user-password" name="password" minlength="8">
+    <p class="field-hint">Leave blank to email them a link to choose their own password.</p>
+    {% else %}
+    <label for="qa-user-password">Temporary password</label>
+    <input type="password" id="qa-user-password" name="password" minlength="8" required>
+    {% endif %}
+  </div>
+  <div class="modal-actions">
+    <button type="button" class="secondary" data-modal-close>Cancel</button>
+    <button type="submit" class="primary">Add user</button>
+  </div>
+</form>
+{% endif %}
+
+{% if is_org_admin %}
+<form data-qa-panel="team" data-qa-kind="team" hx-post="/teams" hx-swap="none" hidden>
+  <div class="field">
+    <label for="qa-team-name">Name</label>
+    <input type="text" id="qa-team-name" name="name" required>
+  </div>
+  <div class="field">
+    <label for="qa-team-day">Meeting day</label>
+    <input type="text" id="qa-team-day" name="meeting_day" placeholder="e.g. Monday">
+  </div>
+  <div class="modal-actions">
+    <button type="button" class="secondary" data-modal-close>Cancel</button>
+    <button type="submit" class="primary">Add team</button>
+  </div>
+</form>
+{% endif %}

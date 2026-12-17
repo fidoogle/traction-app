@@ -81,6 +81,20 @@ def test_team_admin_can_add_scorecards_and_measurables_from_the_drawer(
     assert 'data-qa-panel="measurable"' not in plain
 
 
+def test_drawer_offers_users_and_teams_by_role(world, mia_admin_of_bravo, login):
+    # An org admin can add users (to any team) and teams.
+    admin = login("admin").get("/quick-add").text
+    assert 'data-qa-panel="user"' in admin and 'data-qa-panel="team"' in admin
+    # A team admin can add users to their own team, but not teams or admins.
+    team_admin = mia_admin_of_bravo.get("/quick-add").text
+    user_form = team_admin.split('data-qa-panel="user"')[1].split("</form>")[0]
+    assert 'value="admin"' not in user_form
+    assert 'data-qa-panel="team"' not in team_admin
+    # A plain member gets neither.
+    plain = login("max").get("/quick-add").text
+    assert 'data-qa-panel="user"' not in plain and 'data-qa-panel="team"' not in plain
+
+
 def test_team_admin_issues_and_todos(world, mia_admin_of_bravo):
     mia = mia_admin_of_bravo
     assert mia.get(f"/issues/{world['issue_bravo']}/edit").status_code == 200

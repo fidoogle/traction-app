@@ -3,85 +3,6 @@
 {% block content %}
 <h1>Users</h1>
 
-{% set is_admin = current_user.role.value == "admin" %}
-{% set admin_teams = request.state.team_ctx.admin_teams %}
-{% if is_admin or admin_teams %}
-<div class="card">
-  <h2>Add a user</h2>
-  <form hx-post="/users" hx-target="#users-table-body" hx-swap="afterbegin"
-        hx-on::after-request="if(event.detail.successful) this.reset()">
-    <div class="form-row">
-      <div class="field">
-        <label for="name">Name</label>
-        <input type="text" id="name" name="name" required>
-      </div>
-      <div class="field">
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" required>
-      </div>
-      {% set current_team = request.state.team_ctx.current %}
-      {% if not is_admin %}
-      <input type="hidden" name="team_ids" value="{{ admin_teams[0].id }}">
-      <p class="field-hint field-full">Added to <strong>{{ admin_teams[0].name }}</strong>, the team you administer.</p>
-      {% else %}
-      <div class="field field-full team-checkboxes">
-        <label>Team(s)</label>
-        <details class="team-dropdown">
-          <summary><span class="team-dropdown-text">Team(s)</span></summary>
-          <div class="team-dropdown-menu">
-            {% for team in teams %}
-            <label class="checkbox-field">
-              <input type="checkbox" name="team_ids" value="{{ team.id }}" data-name="{{ team.name }}"
-                     {% if (current_team and current_team.id == team.id) or (not current_team and loop.first) %}checked{% endif %}>
-              {{ team.name }}
-            </label>
-            {% endfor %}
-          </div>
-        </details>
-      </div>
-      <script>
-      (function () {
-        var dd = document.currentScript.previousElementSibling.querySelector("details.team-dropdown");
-        var text = dd.querySelector(".team-dropdown-text");
-        function refresh() {
-          var names = Array.prototype.map.call(
-            dd.querySelectorAll("input:checked"), function (i) { return i.dataset.name; });
-          text.textContent = names.length ? names.join(", ") : "Team(s)";
-          text.classList.toggle("placeholder", !names.length);
-        }
-        dd.addEventListener("change", refresh);
-        dd.closest("form").addEventListener("reset", function () { setTimeout(refresh, 0); });
-        document.addEventListener("click", function (e) { if (!dd.contains(e.target)) dd.open = false; });
-        refresh();
-      })();
-      </script>
-      {% endif %}
-      <div class="field">
-        <label for="role">Role</label>
-        <select id="role" name="role" required>
-          {% for choice in UserRole if is_admin or choice.value != "admin" %}
-          <option value="{{ choice.value }}" {% if choice.value == "member" %}selected{% endif %}>
-            {{ choice.value }}
-          </option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="field">
-        {% if email_enabled() %}
-        <label for="password">Temporary password (optional)</label>
-        <input type="password" id="password" name="password" minlength="8">
-        <p class="field-hint">Leave blank to email them a link to choose their own password.</p>
-        {% else %}
-        <label for="password">Temporary password</label>
-        <input type="password" id="password" name="password" minlength="8" required>
-        {% endif %}
-      </div>
-      <button class="primary" type="submit">Add user</button>
-    </div>
-  </form>
-</div>
-{% endif %}
-
 <div class="card">
   <div class="table-scroll">
   <table>
@@ -95,7 +16,7 @@
       {% for user in users %}
         {% include "users/_row.html" %}
       {% else %}
-      <tr><td colspan="3">No users yet.</td></tr>
+      <tr id="users-empty"><td colspan="3">No users yet.</td></tr>
       {% endfor %}
     </tbody>
   </table>

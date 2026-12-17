@@ -1313,6 +1313,7 @@ tr:hover .note-btn.empty,
 .title-menu-button h2 { margin: 0; }
 .title-menu-button #quick-add-kind { color: var(--brand); }
 .title-menu-button svg { width: 20px; height: 20px; flex: none; color: var(--brand); }
+.title-menu-list [hidden] { display: none; }
 .title-menu-list { left: 0; right: auto; min-width: 12rem; }
 .title-menu-list .menu-item[aria-current="true"] { background: var(--surface-2); font-weight: 600; }
 

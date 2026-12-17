@@ -172,9 +172,11 @@
     // it too, and confirm with a brief toast either way.
     function quickAddDone(kind, html, form) {
       var labels = { issue: 'Issue added', todo: 'To-do added', rock: 'Rock added',
-                     scorecard: 'Scorecard created', measurable: 'Measurable added' };
+                     scorecard: 'Scorecard created', measurable: 'Measurable added',
+                     user: 'User added', team: 'Team added' };
       var bodies = { issue: 'issues-table-body', todo: 'todos-table-body',
-                     rock: 'rocks-table-body', measurable: 'measurable-rows' };
+                     rock: 'rocks-table-body', measurable: 'measurable-rows',
+                     user: 'users-table-body', team: 'teams-table-body' };
       var body = bodies[kind] && document.getElementById(bodies[kind]);
       if (kind === 'measurable') {
         // Only show the new row if that scorecard is the one on screen.
@@ -211,6 +213,33 @@
         if (err) err.hidden = false;
       }
     });
+    // Team picker (a <details> of checkboxes, e.g. on the add-user form): show
+    // the ticked names, and close when clicking elsewhere.
+    function refreshTeamDropdown(dd) {
+      var text = dd.querySelector('.team-dropdown-text');
+      var names = Array.prototype.map.call(
+        dd.querySelectorAll('input:checked'), function (i) { return i.dataset.name; });
+      text.textContent = names.length ? names.join(', ') : 'Team(s)';
+      text.classList.toggle('placeholder', !names.length);
+    }
+    document.addEventListener('change', function (evt) {
+      var dd = evt.target.closest && evt.target.closest('details.team-dropdown');
+      if (dd) refreshTeamDropdown(dd);
+    });
+    document.addEventListener('reset', function (evt) {
+      setTimeout(function () {
+        evt.target.querySelectorAll('details.team-dropdown').forEach(refreshTeamDropdown);
+      }, 0);
+    }, true);
+    document.addEventListener('click', function (evt) {
+      document.querySelectorAll('details.team-dropdown[open]').forEach(function (dd) {
+        if (!dd.contains(evt.target)) dd.open = false;
+      });
+    });
+    if (window.htmx) htmx.onLoad(function (root) {
+      root.querySelectorAll('details.team-dropdown').forEach(refreshTeamDropdown);
+    });
+
     // The measurable form posts to its chosen scorecard's URL.
     document.addEventListener('htmx:configRequest', function (evt) {
       var elt = evt.detail.elt;
@@ -354,13 +383,14 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </button>
         <div class="user-menu title-menu-list" id="quick-add-menu" role="menu" hidden>
+          {# Most-used first. A form is hidden when the user can't add that thing. #}
           <button type="button" class="menu-item" role="menuitem" data-qa-tab="issue">Issue</button>
           <button type="button" class="menu-item" role="menuitem" data-qa-tab="todo">To-Do</button>
-          {% if request.state.team_ctx.can_admin_any %}
           <button type="button" class="menu-item" role="menuitem" data-qa-tab="rock">Rock</button>
-          <button type="button" class="menu-item" role="menuitem" data-qa-tab="scorecard">Scorecard</button>
           <button type="button" class="menu-item" role="menuitem" data-qa-tab="measurable">Measurable</button>
-          {% endif %}
+          <button type="button" class="menu-item" role="menuitem" data-qa-tab="scorecard">Scorecard</button>
+          <button type="button" class="menu-item" role="menuitem" data-qa-tab="user">User</button>
+          <button type="button" class="menu-item" role="menuitem" data-qa-tab="team">Team</button>
         </div>
       </div>
       <button type="button" class="icon-button" data-modal-close aria-label="Close" title="Close">

@@ -1,4 +1,4 @@
-"""Global add drawer (topbar +): add an Issue, To-Do, Rock, Scorecard or Measurable from any page."""
+"""Global add drawer (topbar +): add an Issue, To-Do, Rock, Scorecard, Measurable, User or Team from any page."""
 
 import uuid
 from datetime import date
@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import get_db
-from app.models import GoalDirection, Issue, MeasurableUnit, Scorecard, User, UserRole
+from app.models import GoalDirection, Issue, MeasurableUnit, Scorecard, Team, User, UserRole
 from app.web.deps import get_current_user_web, get_team_context
 from app.web.rocks_routes import _current_quarter
 from app.web.team_context import TeamContext, team_people
@@ -49,6 +49,14 @@ def quick_add_form(
         default_scorecard = next(
             (s for s in admin_scorecards if s.team_id == admin_default.id), None
         )
+    # Adding users: an org admin to any team, a team admin to their own.
+    is_org_admin = current_user.role == UserRole.ADMIN
+    if is_org_admin:
+        user_teams = db.scalars(
+            select(Team).where(Team.org_id == current_user.org_id).order_by(Team.name)
+        ).all()
+    else:
+        user_teams = admin_teams[:1]
     return templates.TemplateResponse(
         request,
         "_quick_add.html",
@@ -57,6 +65,9 @@ def quick_add_form(
             "teams": team_ctx.teams,
             "default_team_id": default_team.id if default_team else None,
             "admin_teams": admin_teams,
+            "user_teams": user_teams,
+            "is_org_admin": is_org_admin,
+            "UserRole": UserRole,
             "admin_default_team_id": admin_default.id if admin_default else None,
             "default_quarter": _current_quarter(),
             "default_start": date.today(),

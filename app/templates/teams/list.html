@@ -3,26 +3,6 @@
 {% block content %}
 <h1>Teams</h1>
 
-{% if current_user.role.value == "admin" %}
-<div class="card">
-  <h2>Add a team</h2>
-  <form hx-post="/teams" hx-target="#teams-table-body" hx-swap="afterbegin"
-        hx-on::after-request="if(event.detail.successful) this.reset()">
-    <div class="form-row">
-      <div class="field">
-        <label for="name">Name</label>
-        <input type="text" id="name" name="name" required>
-      </div>
-      <div class="field">
-        <label for="meeting_day">Meeting day</label>
-        <input type="text" id="meeting_day" name="meeting_day" placeholder="e.g. Monday">
-      </div>
-      <button class="primary" type="submit">Add team</button>
-    </div>
-  </form>
-</div>
-{% endif %}
-
 <div class="card">
   <div class="table-scroll">
   <table>
@@ -36,7 +16,7 @@
       {% for team in teams %}
         {% include "teams/_row.html" %}
       {% else %}
-      <tr><td colspan="4">No teams yet.</td></tr>
+      <tr id="teams-empty"><td colspan="4">No teams yet.</td></tr>
       {% endfor %}
     </tbody>
   </table>
