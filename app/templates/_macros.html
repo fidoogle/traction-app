@@ -67,18 +67,24 @@
 {{- ((parts[0][0] ~ parts[-1][0]) if parts | length > 1 else user.name[:2]) | upper -}}
 {%- endmacro %}
 
+{# Avatar background: a fixed, widely spaced palette (white initials stay legible), picked by user id. #}
+{% macro avatar_color(user) -%}
+{%- set palette = ["#c62828", "#d84315", "#b26a00", "#7a8b00", "#2e7d32", "#00796b", "#0277bd", "#1a4fb5", "#4527a0", "#8e24aa", "#ad1457", "#6d4c41", "#546e7a", "#00838f", "#558b2f", "#e64a19"] -%}
+{{ palette[user.id.int % palette | length] }}
+{%- endmacro %}
+
 {# The signed-in user's avatar as a button that opens the topbar account menu. #}
 {% macro avatar_button(user) %}
 <button type="button" class="avatar avatar-btn" id="user-menu-btn" aria-haspopup="true" aria-expanded="false"
         aria-controls="user-menu" aria-label="Account menu for {{ user.name }}"
-        style="background:hsl({{ (user.id.int % 360) }}, 50%, 36%)">{{ initials_of(user) }}</button>
+        style="background:{{ avatar_color(user) }}">{{ initials_of(user) }}</button>
 {% endmacro %}
 
 {% macro avatar(user) %}
 {%- if user -%}
 {%- set parts = user.name.split() -%}
 {%- set initials = ((parts[0][0] ~ parts[-1][0]) if parts | length > 1 else user.name[:2]) | upper -%}
-<span class="avatar" role="img" tabindex="0" style="background:hsl({{ (user.id.int % 360) }}, 50%, 36%)"
+<span class="avatar" role="img" tabindex="0" style="background:{{ avatar_color(user) }}"
       aria-label="{{ user.name }}"
       data-name="{{ user.name }}" data-email="{{ user.email }}"
       data-role="{{ user.role.value | capitalize }}"
