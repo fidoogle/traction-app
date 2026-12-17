@@ -277,11 +277,34 @@
         }
       });
     }
+    // A team picker carrying data-suggest-templates="#select" moves the starter
+    // templates meant for that team (option data-suggest-for="a|b", matched to
+    // the team option's data-team-key) into the target's "Suggested" group.
+    function suggestTemplates(source) {
+      var scope = source.closest('form') || document;
+      var picked = source.selectedOptions && source.selectedOptions[0];
+      var team = picked && picked.getAttribute('data-team-key');
+      scope.querySelectorAll(source.getAttribute('data-suggest-templates')).forEach(function (target) {
+        var suggested = target.querySelector('[data-starter-suggested]');
+        var rest = target.querySelector('[data-starter-all]');
+        if (!suggested || !rest) return;
+        var opts = Array.prototype.slice.call(target.querySelectorAll('option[data-suggest-for]'));
+        opts.sort(function (a, b) { return a.getAttribute('data-order') - b.getAttribute('data-order'); });
+        opts.forEach(function (o) {
+          var hit = team && o.getAttribute('data-suggest-for').split('|').indexOf(team) !== -1;
+          (hit ? suggested : rest).appendChild(o);
+        });
+        suggested.hidden = !suggested.children.length;
+      });
+    }
     function initMemberFilters(root) {
       root.querySelectorAll('[data-member-filter]').forEach(applyMemberFilter);
+      root.querySelectorAll('[data-suggest-templates]').forEach(suggestTemplates);
     }
     document.addEventListener('change', function (evt) {
-      if (evt.target.matches && evt.target.matches('[data-member-filter]')) applyMemberFilter(evt.target);
+      if (!evt.target.matches) return;
+      if (evt.target.matches('[data-member-filter]')) applyMemberFilter(evt.target);
+      if (evt.target.matches('[data-suggest-templates]')) suggestTemplates(evt.target);
     });
     // A form reset puts the selects back to their defaults; filter again after.
     document.addEventListener('reset', function (evt) {

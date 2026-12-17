@@ -101,9 +101,9 @@
 <form data-qa-panel="scorecard" data-qa-kind="scorecard" hx-post="/scorecards" hx-swap="none" hidden>
   <div class="field">
     <label for="qa-sc-team">Team</label>
-    <select id="qa-sc-team" name="team_id" required>
+    <select id="qa-sc-team" name="team_id" required data-suggest-templates="#qa-sc-copy">
       {% for team in admin_teams %}
-      <option value="{{ team.id }}" {% if team.id == admin_default_team_id %}selected{% endif %}>{{ team.name }}</option>
+      <option value="{{ team.id }}" data-team-key="{{ team_key(team.name) }}" {% if team.id == admin_default_team_id %}selected{% endif %}>{{ team.name }}</option>
       {% endfor %}
     </select>
   </div>
@@ -120,9 +120,11 @@
     <label for="qa-sc-copy">Start from</label>
     <select id="qa-sc-copy" name="copy_from">
       <option value="">— start empty —</option>
-      <optgroup label="Starter templates">
-        {% for key, label in starter_templates %}
-        <option value="{{ template_prefix }}{{ key }}">{{ label }}</option>
+      {# Templates for the picked team move up here (see base.html). #}
+      <optgroup label="Suggested for this team" data-starter-suggested hidden></optgroup>
+      <optgroup label="Starter templates" data-starter-all>
+        {% for key, label, for_teams in starter_templates %}
+        <option value="{{ template_prefix }}{{ key }}" data-order="{{ loop.index }}" data-suggest-for="{{ for_teams }}">{{ label }}</option>
         {% endfor %}
       </optgroup>
       {% if copy_sources %}

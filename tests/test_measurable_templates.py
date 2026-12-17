@@ -1,8 +1,10 @@
 """Starter measurable templates for new scorecards."""
 
+from html import unescape
+
 from sqlalchemy import select
 
-from app.core.measurable_templates import PREFIX, TEMPLATES
+from app.core.measurable_templates import PREFIX, TEMPLATES, team_key
 from app.db import SessionLocal
 from app.models import GoalDirection, Measurable, MeasurableUnit, Scorecard
 
@@ -26,7 +28,28 @@ def test_drawer_offers_starter_templates(world, login):
     form = login("admin").get("/quick-add").text
     for key, entry in TEMPLATES.items():
         assert f'value="{PREFIX}{key}"' in form
-        assert entry["label"] in form
+        assert entry["label"] in unescape(form)
+
+
+CHURCH_TEAMS = [
+    "Athletics", "Connect Team", "Escuela Dominical", "Finance", "Food Ministry",
+    "Home Bible Study", "Leadership Team", "Men's Ministry", "Next Generation",
+    "Special Events", "Women's Ministry", "Worship Team", "Young Adults",
+    "Young Couples", "Youth",
+]
+
+
+def test_every_church_team_has_a_suggested_template():
+    suggested = {team_key(t) for e in TEMPLATES.values() for t in e["teams"]}
+    for team in CHURCH_TEAMS:
+        assert team_key(team) in suggested, team
+
+
+def test_drawer_tags_templates_with_their_teams(world, login):
+    form = login("admin").get("/quick-add").text
+    assert 'data-suggest-templates="#qa-sc-copy"' in form
+    assert 'data-suggest-for="worship team"' in form
+    assert 'data-team-key="' in form
 
 
 def test_create_scorecard_from_a_template(world, login):
