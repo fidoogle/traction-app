@@ -1165,7 +1165,7 @@ tr:hover .note-btn.empty,
 .team-badge-lg { width: 2.75rem; height: 2.75rem; border-radius: 0.625rem; font-size: 1rem; }
 .avatar-btn { border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border); padding: 0; cursor: pointer; width: 2.25rem; height: 2.25rem; }
 .avatar-btn:hover { box-shadow: 0 0 0 2px var(--accent); }
-.avatar:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.avatar:focus-visible, .team-badge:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .avatar-card {
   display: none;
   position: fixed;

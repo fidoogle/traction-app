@@ -1,4 +1,4 @@
-// Hover/focus card for .avatar (see the avatar macro in _macros.html).
+// Hover/focus card for .avatar and .team-badge (see the avatar macro in _macros.html).
 // One fixed-position card is reused, so table scroll containers can't clip it.
 (function () {
   var card = null;
@@ -19,7 +19,7 @@
     }
     card.textContent = '';
     card.appendChild(line('avatar-card-name', av.dataset.name));
-    card.appendChild(line('avatar-card-line', av.dataset.email));
+    if (av.dataset.email) card.appendChild(line('avatar-card-line', av.dataset.email));
     if (av.dataset.role) card.appendChild(line('avatar-card-line', 'Role: ' + av.dataset.role));
     if (av.dataset.teams) card.appendChild(line('avatar-card-line', 'Teams: ' + av.dataset.teams));
     card.style.display = 'block';
@@ -34,7 +34,7 @@
 
   function hide() { if (card) card.style.display = 'none'; }
 
-  function target(evt) { return evt.target.closest && evt.target.closest('.avatar[data-name]'); }
+  function target(evt) { return evt.target.closest && evt.target.closest('.avatar[data-name], .team-badge[data-name]'); }
 
   document.addEventListener('mouseover', function (evt) { var a = target(evt); if (a) show(a); });
   document.addEventListener('mouseout', function (evt) { if (target(evt)) hide(); });
