@@ -1,47 +1,44 @@
-{% from "_macros.html" import icon_pencil, icon_trash, avatar %}
+{% from "_macros.html" import icon_pencil, icon_trash, avatar, team_badge %}
+{% set is_admin = current_user.role.value == "admin" %}
 <tr id="user-row-{{ user.id }}">
-  <td data-sort="{{ user.name }}">{{ avatar(user) }}</td>
-  <td>
-    {% if current_user.role.value == "admin" %}
-      <select
-        class="status-select"
-        name="role"
-        hx-patch="/users/{{ user.id }}/role"
-        hx-target="#user-row-{{ user.id }}"
-        hx-swap="outerHTML"
-        hx-trigger="change"
-      >
-        {% for choice in UserRole %}
-        <option value="{{ choice.value }}" {% if choice == user.role %}selected{% endif %}>
-          {{ choice.value }}
-        </option>
-        {% endfor %}
-      </select>
+  <td data-sort="{{ user.name }}">
+    <div class="user-cell">
+      {{ avatar(user) }}
+      <div>
+        <div class="user-cell-name">{{ user.name }}</div>
+        <div class="text-muted user-cell-email">{{ user.email }}</div>
+      </div>
+    </div>
+  </td>
+  <td data-sort="{{ user.role.value ~ ' ' ~ (user.teams | map(attribute='name') | join(' ')) }}">
+    {# Admins work across every team, so their own memberships don't matter here. #}
+    {% if user.role.value == "admin" %}
+      <span class="badge" title="Admins can see and manage every team">All teams</span>
     {% else %}
-      <span class="badge">{{ user.role.value }}</span>
+      {% set admin_team_ids = user.memberships | selectattr("is_team_admin") | map(attribute="team_id") | list %}
+      <div class="badge-list">
+        {% for m in user.memberships | sort(attribute="team.name") %}
+          {{ team_badge(m.team, "md", crown=m.team_id in admin_team_ids) }}
+        {% else %}
+          <span class="text-muted">No teams</span>
+        {% endfor %}
+      </div>
     {% endif %}
   </td>
-  {% if current_user.role.value == "admin" %}
-  <td>
-    {% if email_enabled() %}
-    <button type="button" class="secondary"
-      hx-post="/users/{{ user.id }}/resend-welcome"
-      hx-target="#resend-status-{{ user.id }}" hx-swap="innerHTML"
-      hx-confirm="Email {{ user.name }} a new link to set their password?">Resend welcome email</button>
-    <span id="resend-status-{{ user.id }}" class="field-hint" role="status"></span>
-    {% endif %}
-    <form class="inline-form"
-      hx-post="/users/{{ user.id }}/password"
-      hx-target="#password-status-{{ user.id }}" hx-swap="innerHTML"
-      hx-on::after-request="if (event.detail.successful) this.reset()">
-      <input type="password" name="password" minlength="8" required
-        autocomplete="new-password" placeholder="New password" aria-label="New password for {{ user.name }}">
-      <button type="submit" class="secondary">Set password</button>
-      <span id="password-status-{{ user.id }}" class="field-hint" role="status"></span>
-    </form>
+  {% if is_admin %}
+  <td class="row-actions">
+    <button
+      class="icon-button row-icon" aria-label="Edit {{ user.name }}" title="Edit"
+      hx-get="/users/{{ user.id }}/edit"
+      hx-target="#edit-user-body"
+      hx-swap="innerHTML"
+      hx-on::after-request="if(event.detail.successful) document.getElementById('edit-user-drawer').showModal()"
+    >
+      {{ icon_pencil | safe }}
+    </button>
     {% if user.id != current_user.id %}
     <button
-      class="icon-button row-icon danger" aria-label="Delete" title="Delete"
+      class="icon-button row-icon danger" aria-label="Delete {{ user.name }}" title="Delete"
       hx-delete="/users/{{ user.id }}"
       hx-target="#user-row-{{ user.id }}"
       hx-swap="delete"
@@ -49,6 +46,12 @@
     >
       {{ icon_trash | safe }}
     </button>
+    {% else %}
+    <span class="icon-disabled-wrap" title="You can't delete your own account">
+      <button class="icon-button row-icon danger" type="button" disabled aria-label="Delete {{ user.name }} (unavailable)">
+        {{ icon_trash | safe }}
+      </button>
+    </span>
     {% endif %}
   </td>
   {% endif %}

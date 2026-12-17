@@ -103,9 +103,13 @@
 {%- else -%}{{- team.name[:1] | upper -}}{%- endif -%}
 {%- endmacro %}
 
-{% macro team_badge(team, size="md") %}
-<span class="team-badge team-badge-{{ size }}" role="img" tabindex="0" aria-label="{{ team.name }}" data-name="{{ team.name }}"
+{# `crown` pins a small crown to the badge (a team admin of that team). #}
+{% set icon_crown %}<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5L3 7z"/></svg>{% endset %}
+{% macro team_badge(team, size="md", crown=false) %}
+{%- if crown %}<span class="team-badge-wrap">{% endif -%}
+<span class="team-badge team-badge-{{ size }}" role="img" tabindex="0" aria-label="{{ team.name }}{% if crown %} (team admin){% endif %}" data-name="{{ team.name }}"{% if crown %} data-role="Team admin"{% endif %}
       style="background:{{ team.color or '#546e7a' }}">{{ team_initials(team) }}</span>
+{%- if crown %}<span class="member-crown on static" aria-hidden="true">{{ icon_crown | safe }}</span></span>{% endif -%}
 {% endmacro %}
 
 {# A team <select> limited to the user's teams, defaulting to `selected_id`.

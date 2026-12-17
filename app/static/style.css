@@ -893,7 +893,14 @@ select.status-select {
 .member-crown.on { opacity: 1; color: #b7791f; background: #fff3c4; border-color: #e0b24a; }
 .member-crown:hover:not(:disabled):not(.static) { color: #b7791f; border-color: #e0b24a; }
 .member-crown:disabled { cursor: not-allowed; opacity: 0.3; }
-.member-crown.static { cursor: default; }
+.member-crown.static { cursor: default; pointer-events: none; }
+
+/* A team badge with a crown pinned to it (team_badge(..., crown=true)); lists of them (Users page). */
+.team-badge-wrap { position: relative; display: inline-flex; margin: 0.3rem 0.35rem 0.1rem 0; }
+.user-cell { display: flex; align-items: center; gap: 0.6rem; }
+.user-cell-name { font-weight: 600; }
+.user-cell-email { font-size: 0.8125rem; }
+.badge-list { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
 
 .seat-tree { display: flex; flex-direction: column; gap: 0.5rem; }
 

@@ -120,6 +120,24 @@ def create_user(
     )
 
 
+@router.get("/{user_id}/edit")
+def edit_user_form(
+    request: Request,
+    user_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_web),
+):
+    _require_admin(current_user)
+    user = db.get(User, user_id)
+    if user is None or user.org_id != current_user.org_id:
+        raise HTTPException(status_code=404)
+    return templates.TemplateResponse(
+        request,
+        "users/_edit.html",
+        {"current_user": current_user, "user": user, "UserRole": UserRole},
+    )
+
+
 @router.patch("/{user_id}/role")
 def update_user_role(
     request: Request,

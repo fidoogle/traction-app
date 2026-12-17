@@ -1,0 +1,48 @@
+{# Body of the Edit user drawer. The role select and password box save on their own
+   (htmx, not a <form>) so the drawer stays open for their confirmation. #}
+<p><strong>{{ user.name }}</strong><br><span class="text-muted">{{ user.email }}</span></p>
+
+<div class="field">
+  <label for="eu-role">Role</label>
+  <select id="eu-role" name="role"
+    hx-patch="/users/{{ user.id }}/role"
+    hx-target="#user-row-{{ user.id }}"
+    hx-swap="outerHTML"
+    hx-trigger="change">
+    {% for choice in UserRole %}
+    <option value="{{ choice.value }}" {% if choice == user.role %}selected{% endif %}>{{ choice.value }}</option>
+    {% endfor %}
+  </select>
+  <p class="field-hint">Changes save immediately. Team admin rights are set on the Teams page.</p>
+</div>
+
+<div class="field">
+  <label for="eu-password">Set password</label>
+  <input type="password" id="eu-password" name="password" minlength="8"
+    autocomplete="new-password" placeholder="New password">
+  <div class="modal-actions">
+    <span id="password-status-{{ user.id }}" class="field-hint" role="status"></span>
+    <button type="button" class="secondary"
+      hx-post="/users/{{ user.id }}/password"
+      hx-include="#eu-password"
+      hx-target="#password-status-{{ user.id }}" hx-swap="innerHTML"
+      hx-on::after-request="if (event.detail.successful) document.getElementById('eu-password').value = ''">Set password</button>
+  </div>
+</div>
+
+{% if email_enabled() %}
+<div class="field">
+  <label>Welcome email</label>
+  <div class="modal-actions">
+    <span id="resend-status-{{ user.id }}" class="field-hint" role="status"></span>
+    <button type="button" class="secondary"
+      hx-post="/users/{{ user.id }}/resend-welcome"
+      hx-target="#resend-status-{{ user.id }}" hx-swap="innerHTML"
+      hx-confirm="Email {{ user.name }} a new link to set their password?">Resend welcome email</button>
+  </div>
+</div>
+{% endif %}
+
+<div class="modal-actions">
+  <button type="button" class="secondary" data-modal-close>Close</button>
+</div>
