@@ -59,7 +59,11 @@ def test_team_admin_rock_buttons_only_on_their_team(world, mia_admin_of_bravo):
     html = mia.get("/rocks").text
     assert "alpha rock" in html  # listed...
     assert f"/rocks/{world['rock_alpha']}/edit" not in html  # ...but no admin controls
-    assert "add-rock-drawer" in html  # the + is there: she can add on Bravo
+    # The Rock option is in the global add drawer: she can add on Bravo.
+    assert 'data-qa-tab="rock"' in html
+    form = mia.get("/quick-add").text
+    assert 'data-qa-panel="rock"' in form
+    assert "Bravo" in form.split('data-qa-panel="rock"')[1]
     mia.switch_team(world["team_bravo"])
     assert f"/rocks/{world['rock_bravo']}/edit" in mia.get("/rocks").text
 
