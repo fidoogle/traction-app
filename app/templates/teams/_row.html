@@ -1,4 +1,4 @@
-{% from "_macros.html" import icon_pencil, icon_trash %}
+{% from "_macros.html" import icon_pencil, icon_trash, avatar %}
 {% set is_admin = current_user.role.value == "admin" %}
 {% set can_manage = request.state.team_ctx.can_admin(team.id) %}
 {% set admin_ids = team.memberships | selectattr("is_team_admin") | map(attribute="user_id") | list %}
@@ -12,21 +12,24 @@
       {% set is_team_admin = member.id in admin_ids %}
       {# A team admin can't remove themselves, a fellow team admin or an admin. #}
       {% set can_remove = can_manage and not only_team and (is_admin or (member.id != current_user.id and member.role.value != "admin" and not is_team_admin)) %}
-      <span class="member-chip"{% if only_team and can_manage %} title="{{ member.name }}'s only team - add them to another team before removing them from this one"{% endif %}>
-        {{ member.name }}
-        {% if is_team_admin %}<span class="member-badge">team admin</span>{% endif %}
+      {% set crown_svg %}<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5L3 7z"/></svg>{% endset %}
+      <span class="member-tile"{% if only_team and can_manage %} title="{{ member.name }}'s only team - add them to another team before removing them from this one"{% endif %}>
+        {{ avatar(member) }}
         {% if is_admin and member.role.value == "member" %}
           {% set elsewhere = member.memberships | selectattr("is_team_admin") | rejectattr("team_id", "equalto", team.id) | list %}
           <button
             type="button"
-            class="member-admin"
-            {% if elsewhere and not is_team_admin %}disabled title="{{ member.name }} is already admin of another team"{% else %}
+            class="member-crown{% if is_team_admin %} on{% endif %}"
+            {% if elsewhere and not is_team_admin %}disabled aria-label="Make {{ member.name }} team admin (unavailable)" title="{{ member.name }} is already admin of another team"{% else %}
             hx-patch="/teams/{{ team.id }}/members/{{ member.id }}/admin"
             hx-vals='{"is_team_admin": "{{ 'false' if is_team_admin else 'true' }}"}'
             hx-target="#team-row-{{ team.id }}"
             hx-swap="outerHTML"
-            title="{{ 'Take back' if is_team_admin else 'Give' }} admin rights on {{ team.name }}"{% endif %}
-          >{{ "remove admin" if is_team_admin else "make admin" }}</button>
+            aria-label="{{ 'Remove' if is_team_admin else 'Make' }} {{ member.name }} {{ 'as' if is_team_admin else '' }} team admin"
+            title="{{ 'Remove admin rights from ' ~ member.name if is_team_admin else 'Make ' ~ member.name ~ ' admin of ' ~ team.name }}"{% endif %}
+          >{{ crown_svg | safe }}</button>
+        {% elif is_team_admin %}
+          <span class="member-crown on static" title="{{ member.name }} is a team admin of {{ team.name }}">{{ crown_svg | safe }}</span>
         {% endif %}
         {% if can_remove %}
           <button
@@ -37,7 +40,7 @@
             hx-swap="outerHTML"
             hx-confirm="Remove {{ member.name }} from {{ team.name }}?"
             aria-label="Remove {{ member.name }} from {{ team.name }}"
-            title="Remove from team"
+            title="Remove {{ member.name }} from team"
           >&times;</button>
         {% endif %}
       </span>

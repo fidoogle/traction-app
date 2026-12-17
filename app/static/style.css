@@ -856,47 +856,44 @@ select.status-select {
   gap: 0.35rem;
 }
 
-.member-chip {
+.member-tile {
+  position: relative;
+  display: inline-flex;
+  margin: 0.3rem 0.35rem 0.1rem 0;
+}
+
+/* Small round badges pinned to the avatar: x (remove) top-left, crown (team admin) top-right. */
+.member-remove,
+.member-crown {
+  position: absolute;
+  top: -0.35rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  padding: 0;
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  background: var(--neutral-bg);
-}
-
-.member-remove {
-  background: none;
-  border: none;
-  padding: 0 0.1rem;
-  font-size: 1rem;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
   line-height: 1;
-  color: var(--text-muted);
-  cursor: pointer;
 }
 
-.member-remove:hover { color: var(--off-track); }
+.member-remove { left: -0.35rem; font-size: 0.8rem; opacity: 0; }
+.member-tile:hover .member-remove,
+.member-remove:focus-visible { opacity: 1; }
+.member-remove:hover { color: #fff; background: var(--off-track); border-color: var(--off-track); }
 
-.member-badge {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--text-muted);
-}
-
-.member-admin {
-  background: none;
-  border: none;
-  padding: 0;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.member-admin:hover:not(:disabled) { color: var(--text); }
-.member-admin:disabled { cursor: not-allowed; opacity: 0.5; text-decoration: none; }
+.member-crown { right: -0.35rem; opacity: 0.55; }
+.member-crown svg { width: 0.7rem; height: 0.7rem; }
+.member-tile:hover .member-crown,
+.member-crown:focus-visible { opacity: 1; }
+.member-crown.on { opacity: 1; color: #b7791f; background: #fff3c4; border-color: #e0b24a; }
+.member-crown:hover:not(:disabled):not(.static) { color: #b7791f; border-color: #e0b24a; }
+.member-crown:disabled { cursor: not-allowed; opacity: 0.3; }
+.member-crown.static { cursor: default; }
 
 .seat-tree { display: flex; flex-direction: column; gap: 0.5rem; }
 
