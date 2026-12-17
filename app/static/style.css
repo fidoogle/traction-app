@@ -1481,6 +1481,9 @@ tr.row-dropped > td:not(.status-cell):not(.row-actions) {
 .icon-button.row-icon svg { width: 1rem; height: 1rem; }
 .icon-button.row-icon:hover { color: var(--brand); border-color: var(--border); }
 .icon-button.row-icon.danger:hover { color: var(--off-track); }
+.icon-button:disabled,
+.icon-button:disabled:hover { opacity: 0.4; cursor: not-allowed; color: var(--text-muted); border-color: var(--border); }
+.icon-disabled-wrap { display: inline-block; cursor: not-allowed; }
 .row-actions .icon-button + .icon-button { margin-left: 0.25rem; }
 
 /* Click a header to sort by it (see tablesort.js). */

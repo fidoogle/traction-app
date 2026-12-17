@@ -69,12 +69,24 @@
     </div>
   </td>
   {% if is_admin %}
-  <td>
+  <td class="row-actions">
+    <button
+      class="icon-button row-icon" aria-label="Edit {{ team.name }}" title="Edit"
+      hx-get="/teams/{{ team.id }}/edit"
+      hx-target="#team-row-{{ team.id }}"
+      hx-swap="outerHTML"
+    >
+      {{ icon_pencil | safe }}
+    </button>
     {% if team.id in in_use %}
-    <span class="text-muted" title="Only a team with no members and no rocks, issues, to-dos, meetings, seats, scorecards or VTO can be deleted">In use</span>
+    <span class="icon-disabled-wrap" title="{% if team.members %}All members must first be removed before this team can be deleted{% else %}Only a team with no members and no rocks, issues, to-dos, meetings, seats, scorecards or VTO can be deleted{% endif %}">
+      <button class="icon-button row-icon danger" type="button" disabled aria-label="Delete {{ team.name }} (unavailable)">
+        {{ icon_trash | safe }}
+      </button>
+    </span>
     {% else %}
     <button
-      class="icon-button row-icon danger" aria-label="Delete" title="Delete"
+      class="icon-button row-icon danger" aria-label="Delete {{ team.name }}" title="Delete"
       hx-delete="/teams/{{ team.id }}"
       hx-target="#team-row-{{ team.id }}"
       hx-swap="delete"

@@ -121,6 +121,53 @@ def create_team(
     return _row_response(request, db, current_user, team.id)
 
 
+@router.get("/{team_id}")
+def team_row(
+    request: Request,
+    team_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_web),
+):
+    """The plain row - what Cancel returns to after editing."""
+    _require_admin(current_user)
+    return _row_response(request, db, current_user, team_id)
+
+
+@router.get("/{team_id}/edit")
+def edit_team_row(
+    request: Request,
+    team_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_web),
+):
+    _require_admin(current_user)
+    return templates.TemplateResponse(
+        request,
+        "teams/_edit_row.html",
+        {"team": _get_team(db, team_id, current_user.org_id), "current_user": current_user},
+    )
+
+
+@router.put("/{team_id}")
+def update_team(
+    request: Request,
+    team_id: uuid.UUID,
+    name: str = Form(...),
+    meeting_day: str = Form(default=""),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_web),
+):
+    _require_admin(current_user)
+    team = _get_team(db, team_id, current_user.org_id)
+    name = name.strip()
+    if not name:
+        raise HTTPException(status_code=422, detail="A team needs a name")
+    team.name = name[:255]
+    team.meeting_day = meeting_day.strip()[:20] or None
+    db.commit()
+    return _row_response(request, db, current_user, team_id)
+
+
 def _section_url(request: Request) -> str:
     """The list page of whatever section the user was on, e.g. /scorecards.
 

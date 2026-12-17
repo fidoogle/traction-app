@@ -1,0 +1,20 @@
+<tr id="team-row-{{ team.id }}" class="row-edit">
+  <td><input type="text" name="name" value="{{ team.name }}" maxlength="255" required aria-label="Team name"></td>
+  <td><input type="text" name="meeting_day" value="{{ team.meeting_day or '' }}" maxlength="20" placeholder="e.g. Monday" aria-label="Meeting day"></td>
+  <td class="text-muted">{{ team.members | length }} member{{ "" if team.members | length == 1 else "s" }} - change them after saving</td>
+  <td class="row-actions">
+    <button
+      class="link"
+      hx-put="/teams/{{ team.id }}"
+      hx-include="closest tr"
+      hx-target="#team-row-{{ team.id }}"
+      hx-swap="outerHTML"
+    >Save</button>
+    <button
+      class="link-muted"
+      hx-get="/teams/{{ team.id }}"
+      hx-target="#team-row-{{ team.id }}"
+      hx-swap="outerHTML"
+    >Cancel</button>
+  </td>
+</tr>

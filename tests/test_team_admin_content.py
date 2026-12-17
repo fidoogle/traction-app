@@ -301,3 +301,17 @@ def test_changing_the_role_clears_team_admin(world, login, mia_admin_of_bravo):
     assert not _is_team_admin(world["mia"], world["team_bravo"])
     assert admin.patch(f"/users/{world['mia']}/role", data={"role": "member"}).status_code == 200
     assert not _is_team_admin(world["mia"], world["team_bravo"])
+
+
+def test_admin_edits_a_team_and_delete_is_disabled_while_in_use(world, login, mia_admin_of_bravo):
+    admin = login("admin")
+    team = world["team_alpha"]
+    assert "row-edit" in admin.get(f"/teams/{team}/edit").text
+    row = admin.put(f"/teams/{team}", data={"name": "Alpha Renamed", "meeting_day": "Friday"}).text
+    assert "Alpha Renamed" in row and "Friday" in row
+    assert "All members must first be removed" in row and "disabled" in row  # has members: delete unavailable
+    assert admin.put(f"/teams/{team}", data={"name": "  ", "meeting_day": ""}).status_code == 422
+    # A team admin can't edit teams.
+    mia = mia_admin_of_bravo
+    assert mia.get(f"/teams/{world['team_bravo']}/edit").status_code == 403
+    assert mia.put(f"/teams/{world['team_bravo']}", data={"name": "x"}).status_code == 403
