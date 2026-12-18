@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Meetings - Traction/EOS{% endblock %}
 {% block content %}
-{% from "_macros.html" import icon_plus %}
+{% from "_macros.html" import icon_plus, drawer %}
 {% set team = request.state.team_ctx.current %}
 {% set can_start = request.state.team_ctx.can_admin_any %}
 <div class="page-header">
@@ -22,6 +22,10 @@
 </div>
 
 {% if admin_teams %}
+{% call drawer("edit-meeting-drawer", "Edit meeting") %}
+<div id="edit-meeting-body"></div>
+{% endcall %}
+
 <div class="card">
   <h2>Schedule a meeting</h2>
   <form hx-post="/meetings" hx-target="#meetings-table-body" hx-swap="afterbegin"

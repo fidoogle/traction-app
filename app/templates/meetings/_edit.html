@@ -1,0 +1,25 @@
+{# Body of the Edit meeting drawer. Saving swaps the updated row into the table. #}
+{% set local = to_local(meeting.scheduled_start, tz) %}
+<form hx-put="/meetings/{{ meeting.id }}" hx-target="#meeting-row-{{ meeting.id }}" hx-swap="outerHTML">
+  <div class="field">
+    <label for="em-day">Date</label>
+    <input type="date" id="em-day" name="day" value="{{ local.strftime('%Y-%m-%d') }}" required>
+  </div>
+  <div class="field">
+    <label for="em-at">Time</label>
+    <input type="time" id="em-at" name="at" value="{{ local.strftime('%H:%M') }}" required>
+    <div class="field-hint">Times are in {{ tz.key }}.</div>
+  </div>
+  <div class="field">
+    <label for="em-length">Length (minutes)</label>
+    <input type="number" id="em-length" name="duration_minutes" value="{{ meeting.duration_minutes }}" min="15" max="480" required>
+  </div>
+  <div class="field">
+    <label for="em-location">Location (optional)</label>
+    <input type="text" id="em-location" name="location" value="{{ meeting.location or '' }}" maxlength="255" placeholder="Room or video link">
+  </div>
+  <div class="modal-actions">
+    <button type="button" class="secondary" data-modal-close>Cancel</button>
+    <button type="submit" class="primary">Save</button>
+  </div>
+</form>

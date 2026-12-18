@@ -124,7 +124,7 @@ def get_meeting_row(
 
 
 @router.get("/{meeting_id}/edit")
-def edit_meeting_row(
+def edit_meeting_form(
     request: Request,
     meeting_id: uuid.UUID,
     db: Session = Depends(get_db),
@@ -135,7 +135,7 @@ def edit_meeting_row(
     team_ctx.require_admin(meeting.team_id)
     if meeting.status != MeetingStatus.SCHEDULED:
         raise HTTPException(status_code=409, detail="Only a scheduled meeting can be changed.")
-    return _row_response(request, current_user, meeting, "meetings/_edit_row.html")
+    return _row_response(request, current_user, meeting, "meetings/_edit.html")
 
 
 @router.put("/{meeting_id}")
