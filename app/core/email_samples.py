@@ -21,6 +21,7 @@ _DIGEST = Digest(
     ],
     todos_more=4,
     rocks=[{"title": "Raise reading scores", "team": "Operations"}],
+    milestones=[{"title": "Pilot in two schools", "rock": "Raise reading scores", "team": "Operations", "when": "overdue by 3 days"}],
     off_goal=[{"name": "Attendance rate", "actual": "91%", "goal": "≥ 95%"}],
     teams=[
         TeamSummary(

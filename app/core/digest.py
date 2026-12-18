@@ -2,7 +2,8 @@
 
 By role (the system decides; nobody configures it):
   viewer      a read-only summary of each team they are on (they own nothing)
-  member      what they own: open To-Dos, Rocks that are off track, measurables off goal
+  member      what they own: open To-Dos, Rocks that are off track, overdue Rock
+              milestones, measurables off goal
   team admin  the same, plus the summary of each team they administer
   admin       what they own (an admin is not mailed the summary of every team)
 
@@ -25,6 +26,7 @@ from app.models import (
     IssueStatus,
     Measurable,
     Rock,
+    RockMilestone,
     RockStatus,
     Scorecard,
     Team,
@@ -65,12 +67,14 @@ class Digest:
     todos: list[dict] = field(default_factory=list)
     todos_more: int = 0
     rocks: list[dict] = field(default_factory=list)
+    milestones: list[dict] = field(default_factory=list)
+    milestones_more: int = 0
     off_goal: list[dict] = field(default_factory=list)
     teams: list[TeamSummary] = field(default_factory=list)
 
     @property
     def is_empty(self) -> bool:
-        return not (self.todos or self.rocks or self.off_goal or any(t.has_content for t in self.teams))
+        return not (self.todos or self.rocks or self.milestones or self.off_goal or any(t.has_content for t in self.teams))
 
 
 def _latest_results(db: Session, team_ids: list, today: date) -> list[dict]:
@@ -159,6 +163,26 @@ def build_digest(db: Session, user: User, today: date) -> Digest:
             .order_by(Rock.title)
         ).unique().all()
         digest.rocks = [{"title": r.title, "team": r.team.name} for r in rocks]
+
+        # Open milestones past their due date, on this quarter's unfinished Rocks.
+        late = db.execute(
+            select(RockMilestone, Rock)
+            .join(Rock, RockMilestone.rock_id == Rock.id)
+            .where(
+                Rock.owner_id == user.id,
+                Rock.quarter == quarter,
+                Rock.status != RockStatus.DONE,
+                RockMilestone.completed_at.is_(None),
+                RockMilestone.due_date < today,
+            )
+            .options(joinedload(Rock.team))
+            .order_by(RockMilestone.due_date, RockMilestone.title)
+        ).unique().all()
+        digest.milestones = [
+            {"title": m.title, "rock": r.title, "team": r.team.name, "when": due_label(m.due_date, today)}
+            for m, r in late[:MAX_ITEMS]
+        ]
+        digest.milestones_more = max(0, len(late) - MAX_ITEMS)
 
         digest.off_goal = [
             {"name": r["name"], "actual": r["actual"], "goal": r["goal"]}

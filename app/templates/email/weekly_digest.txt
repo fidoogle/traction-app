@@ -10,6 +10,11 @@ YOUR OPEN TO-DOS
 YOUR ROCKS THAT ARE OFF TRACK
 {% for r in digest.rocks %}  - {{ r.title }} ({{ r.team }})
 {% endfor %}  All of them: {{ rocks_link }}
+{% endif %}{% if digest.milestones %}
+YOUR OVERDUE ROCK MILESTONES
+{% for m in digest.milestones %}  - {{ m.title }} ({{ m.rock }}, {{ m.team }}) - {{ m.when }}
+{% endfor %}{% if digest.milestones_more %}  ...and {{ digest.milestones_more }} more.
+{% endif %}  Rocks: {{ rocks_link }}
 {% endif %}{% if digest.off_goal %}
 YOUR SCORECARD NUMBERS BELOW GOAL
 {% for m in digest.off_goal %}  - {{ m.name }}: {{ m.actual }} (goal {{ m.goal }})

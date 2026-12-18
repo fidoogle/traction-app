@@ -15,6 +15,7 @@ from app.models import (
     NotificationLog,
     Organization,
     Rock,
+    RockMilestone,
     RockStatus,
     ScorecardEntry,
     TeamMembership,
@@ -455,3 +456,50 @@ def test_send_now_when_email_is_off(world, login, smtp):
     assert "not configured" in resp.text and sent(smtp) == []
     with SessionLocal() as db:
         assert db.scalar(select(func.count()).select_from(NotificationLog)) == 0
+
+
+def add_milestones(world, *rows, team="alpha"):
+    """rows: (title, due_date or None, done)"""
+    with SessionLocal() as db:
+        for i, (title, due, done) in enumerate(rows):
+            db.add(
+                RockMilestone(
+                    rock_id=world[f"rock_{team}"], title=title, position=i, due_date=due,
+                    completed_at=datetime.now(timezone.utc) if done else None,
+                )
+            )
+        db.commit()
+
+
+def test_overdue_open_milestones_are_listed_for_the_rock_owner(world):
+    add_milestones(
+        world,
+        ("Late", TODAY - timedelta(days=2), False),
+        ("Ticked", TODAY - timedelta(days=5), True),
+        ("Today", TODAY, False),
+        ("Later", TODAY + timedelta(days=3), False),
+        ("Undated", None, False),
+    )
+    mia = digest_for(world, "mia")
+    assert mia.milestones == [
+        {"title": "Late", "rock": "alpha rock", "team": "Alpha", "when": "overdue by 2 days"}
+    ]
+    assert not digest_for(world, "max").milestones and not mia.is_empty
+
+
+def test_milestones_on_done_or_old_rocks_are_not_listed(world):
+    add_milestones(world, ("Late", TODAY - timedelta(days=2), False))
+    set_rock(world, "alpha", status=RockStatus.DONE)
+    assert digest_for(world, "mia").milestones == []
+    set_rock(world, "alpha", status=RockStatus.ON_TRACK, quarter="2026-Q3")
+    assert digest_for(world, "mia").milestones == []
+
+
+def test_overdue_milestones_are_in_the_email_text(world, smtp, configured):
+    add_milestones(world, ("Pilot it", TODAY - timedelta(days=1), False))
+    with SessionLocal() as db:
+        send_digests(db, db.get(User, world["admin"]).org_id, TODAY, "2026-W43")
+    mia = next(m for m in sent(smtp) if m["To"] == "mia@example.com")
+    body = text(mia)
+    assert "YOUR OVERDUE ROCK MILESTONES" in body and "Pilot it (alpha rock, Alpha) - overdue by 1 day" in body
+    assert "Pilot it" in mia.get_body(("html",)).get_content()
