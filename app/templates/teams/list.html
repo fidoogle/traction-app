@@ -1,7 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Teams - Traction/EOS{% endblock %}
 {% block content %}
+{% from "_macros.html" import drawer %}
 <h1>Teams</h1>
+
+{% call drawer("edit-team-drawer", "Edit team") %}
+<div id="edit-team-body"></div>
+{% endcall %}
 
 <div class="card">
   <div class="table-scroll">
@@ -9,7 +14,7 @@
     <thead>
       <tr>
         <th>Team</th><th>Meeting day</th><th>Members</th>
-        {% if current_user.role.value == "admin" %}<th></th>{% endif %}
+        <th data-nosort></th>
       </tr>
     </thead>
     <tbody id="teams-table-body">

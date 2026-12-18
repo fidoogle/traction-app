@@ -136,23 +136,29 @@ def team_row(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user_web),
 ):
-    """The plain row - what Cancel returns to after editing."""
+    """The plain row."""
     _require_admin(current_user)
     return _row_response(request, db, current_user, team_id)
 
 
 @router.get("/{team_id}/edit")
-def edit_team_row(
+def edit_team_form(
     request: Request,
     team_id: uuid.UUID,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user_web),
+    team_ctx: TeamContext = Depends(get_team_context),
 ):
-    _require_admin(current_user)
+    """Body of the Edit team drawer (admin, or that team's own admin)."""
+    team_ctx.require_admin(team_id)
     return templates.TemplateResponse(
         request,
-        "teams/_edit_row.html",
-        {"team": _get_team(db, team_id, current_user.org_id), "current_user": current_user},
+        "teams/_edit.html",
+        {
+            "team": _get_team(db, team_id, current_user.org_id),
+            "current_user": current_user,
+            "org_users": _org_users(db, current_user.org_id),
+        },
     )
 
 

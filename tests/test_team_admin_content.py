@@ -246,10 +246,18 @@ def test_team_admin_cannot_remove_themselves_a_peer_or_an_admin(world, login, mi
 
 
 def test_teams_page_shows_roster_controls_only_where_allowed(world, mia_admin_of_bravo):
-    html = mia_admin_of_bravo.get("/teams").text
-    assert f'hx-post="/teams/{world["team_bravo"]}/members"' in html
-    assert f'hx-post="/teams/{world["team_alpha"]}/members"' not in html
+    mia = mia_admin_of_bravo
+    html = mia.get("/teams").text
+    assert f'hx-get="/teams/{world["team_bravo"]}/edit"' in html
+    assert f'hx-get="/teams/{world["team_alpha"]}/edit"' not in html
+    assert "member-remove" not in html  # members are managed in the drawer
     assert "make admin" not in html  # only an admin hands out the role
+    # The drawer: members are checkboxes; only an admin may rename the team.
+    drawer = mia.get(f"/teams/{world['team_bravo']}/edit")
+    assert drawer.status_code == 200
+    assert f'hx-post="/teams/{world["team_bravo"]}/members"' in drawer.text
+    assert 'name="name"' in drawer.text and "disabled" in drawer.text
+    assert mia.get(f"/teams/{world['team_alpha']}/edit").status_code == 403
 
 
 # --- Users page ----------------------------------------------------------------
@@ -306,12 +314,12 @@ def test_changing_the_role_clears_team_admin(world, login, mia_admin_of_bravo):
 def test_admin_edits_a_team_and_delete_is_disabled_while_in_use(world, login, mia_admin_of_bravo):
     admin = login("admin")
     team = world["team_alpha"]
-    assert "row-edit" in admin.get(f"/teams/{team}/edit").text
+    assert 'id="et-name"' in admin.get(f"/teams/{team}/edit").text
     row = admin.put(f"/teams/{team}", data={"name": "Alpha Renamed", "meeting_day": "Friday"}).text
     assert "Alpha Renamed" in row and "Friday" in row
     assert "All members must first be removed" in row and "disabled" in row  # has members: delete unavailable
     assert admin.put(f"/teams/{team}", data={"name": "  ", "meeting_day": ""}).status_code == 422
-    # A team admin can't edit teams.
+    # A team admin can open their team's drawer (for the roster) but can't rename it.
     mia = mia_admin_of_bravo
-    assert mia.get(f"/teams/{world['team_bravo']}/edit").status_code == 403
+    assert mia.get(f"/teams/{world['team_bravo']}/edit").status_code == 200
     assert mia.put(f"/teams/{world['team_bravo']}", data={"name": "x"}).status_code == 403

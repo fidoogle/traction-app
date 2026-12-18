@@ -885,8 +885,8 @@ select.status-select {
 }
 
 /* Team picker: a <details> dropdown holding the checkboxes. */
-.team-dropdown { position: relative; }
-.team-dropdown > summary {
+.team-dropdown, .member-dropdown { position: relative; }
+.team-dropdown > summary, .member-dropdown > summary {
   list-style: none;
   cursor: pointer;
   display: flex;
@@ -898,11 +898,11 @@ select.status-select {
   border: 1px solid var(--input-border);
   border-radius: 6px;
 }
-.team-dropdown > summary::-webkit-details-marker { display: none; }
-.team-dropdown > summary::after { content: "\25BE"; color: var(--text-muted); }
-.team-dropdown[open] > summary::after { content: "\25B4"; }
+.team-dropdown > summary::-webkit-details-marker, .member-dropdown > summary::-webkit-details-marker { display: none; }
+.team-dropdown > summary::after, .member-dropdown > summary::after { content: "\25BE"; color: var(--text-muted); }
+.team-dropdown[open] > summary::after, .member-dropdown[open] > summary::after { content: "\25B4"; }
 .team-dropdown-text.placeholder { color: var(--text-muted); }
-.team-dropdown-menu {
+.team-dropdown-menu, .member-dropdown-menu {
   position: absolute;
   z-index: 20;
   left: 0;
@@ -916,12 +916,12 @@ select.status-select {
   border-radius: 6px;
   box-shadow: var(--shadow);
 }
-.team-dropdown-menu label.checkbox-field { padding: 0.4rem 0.5rem; border-radius: 4px; cursor: pointer; }
-.team-dropdown-menu label.checkbox-field:hover { background: var(--surface-2); }
+.team-dropdown-menu label.checkbox-field, .member-dropdown-menu label.checkbox-field { padding: 0.4rem 0.5rem; border-radius: 4px; cursor: pointer; }
+.team-dropdown-menu label.checkbox-field:hover, .member-dropdown-menu label.checkbox-field:hover { background: var(--surface-2); }
 
 /* Beats `.field label` / `.field input`, which assume one stacked input. */
-.team-checkboxes label.checkbox-field { display: flex; color: var(--text); margin: 0; }
-.team-checkboxes input[type="checkbox"] { width: auto; }
+.team-checkboxes label.checkbox-field, .member-dropdown-menu label.checkbox-field { display: flex; color: var(--text); margin: 0; }
+.team-checkboxes input[type="checkbox"], .member-dropdown-menu input[type="checkbox"] { width: auto; }
 
 /* Teams page: members as removable chips plus an "add member" picker. */
 .member-list {
@@ -937,8 +937,7 @@ select.status-select {
   margin: 0.3rem 0.35rem 0.1rem 0;
 }
 
-/* Small round badges pinned to the avatar: x (remove) top-left, crown (team admin) top-right. */
-.member-remove,
+/* Small round badge pinned to the avatar: crown (team admin) top-right. */
 .member-crown {
   position: absolute;
   top: -0.35rem;
@@ -955,11 +954,6 @@ select.status-select {
   cursor: pointer;
   line-height: 1;
 }
-
-.member-remove { left: -0.35rem; font-size: 0.8rem; opacity: 0; }
-.member-tile:hover .member-remove,
-.member-remove:focus-visible { opacity: 1; }
-.member-remove:hover { color: #fff; background: var(--off-track); border-color: var(--off-track); }
 
 .member-crown { right: -0.35rem; opacity: 0.55; }
 .member-crown svg { width: 0.7rem; height: 0.7rem; }

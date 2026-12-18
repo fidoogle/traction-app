@@ -1,0 +1,50 @@
+{# Body of the Edit team drawer. Name and meeting day save with the form; each
+   member checkbox saves on its own (htmx) so the drawer stays open. #}
+{% from "_macros.html" import team_color_marker %}
+{% set is_admin = current_user.role.value == "admin" %}
+{% set admin_ids = team.memberships | selectattr("is_team_admin") | map(attribute="user_id") | list %}
+{% set member_ids = team.members | map(attribute="id") | list %}
+{{ team_color_marker(team) }}
+
+<form hx-put="/teams/{{ team.id }}" hx-target="#team-row-{{ team.id }}" hx-swap="outerHTML">
+  <div class="field">
+    <label for="et-name">Name</label>
+    <input type="text" id="et-name" name="name" value="{{ team.name }}" maxlength="255" required{% if not is_admin %} disabled{% endif %}>
+  </div>
+  <div class="field">
+    <label for="et-day">Meeting day</label>
+    <input type="text" id="et-day" name="meeting_day" value="{{ team.meeting_day or '' }}" maxlength="20" placeholder="e.g. Monday"{% if not is_admin %} disabled{% endif %}>
+  </div>
+  <div class="error" data-modal-error hidden>Couldn't save. Check the fields and try again.</div>
+  <div class="modal-actions">
+    <button type="button" class="secondary" data-modal-close>Close</button>
+    {% if is_admin %}<button type="submit">Save</button>{% endif %}
+  </div>
+</form>
+
+<div class="field team-checkboxes">
+  <label>Members</label>
+  <details class="member-dropdown" id="et-members">
+    <summary><span>{{ team.members | length }} member{{ "" if team.members | length == 1 else "s" }}</span></summary>
+    <div class="member-dropdown-menu">
+      {% for user in org_users %}
+      {% set is_member = user.id in member_ids %}
+      {# Can't drop someone's only team; a team admin can't drop themselves, a fellow team admin or an admin. #}
+      {% set locked = is_member and (user.teams | length == 1 or (not is_admin and (user.id == current_user.id or user.role.value == "admin" or user.id in admin_ids))) %}
+      <label class="checkbox-field"{% if locked and user.teams | length == 1 %} title="{{ user.name }}'s only team - add them to another team before removing them from this one"{% endif %}>
+        <input type="checkbox" name="user_id" value="{{ user.id }}"
+          {% if is_member %}checked{% endif %}{% if locked %} disabled{% endif %}
+          hx-post="/teams/{{ team.id }}/members"
+          hx-trigger="change"
+          hx-target="#team-row-{{ team.id }}"
+          hx-swap="outerHTML"
+          hx-on::config-request="if (!this.checked) { event.detail.verb = 'delete'; event.detail.path = '/teams/{{ team.id }}/members/{{ user.id }}'; }"
+          hx-on::after-request="if (event.detail.successful) document.getElementById('et-status').textContent = 'Saved.'"
+          hx-on::response-error="var d = ''; try { d = JSON.parse(event.detail.xhr.responseText).detail || ''; } catch (e) {} htmx.ajax('GET', '/teams/{{ team.id }}/edit', {target: '#edit-team-body', swap: 'innerHTML'}).then(function () { var s = document.getElementById('et-status'); s.textContent = d || 'That change could not be saved.'; document.getElementById('et-members').open = true; })">
+        {{ user.name }}
+      </label>
+      {% endfor %}
+    </div>
+  </details>
+  <p id="et-status" class="field-hint" role="status">Changes save immediately.</p>
+</div>

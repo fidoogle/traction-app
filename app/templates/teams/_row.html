@@ -8,12 +8,9 @@
   <td data-sort="{{ team.members | length }}">
     <div class="member-list">
       {% for member in team.members %}
-      {% set only_team = member.teams | length == 1 %}
       {% set is_team_admin = member.id in admin_ids %}
-      {# A team admin can't remove themselves, a fellow team admin or an admin. #}
-      {% set can_remove = can_manage and not only_team and (is_admin or (member.id != current_user.id and member.role.value != "admin" and not is_team_admin)) %}
       {% set crown_svg %}<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5L3 7z"/></svg>{% endset %}
-      <span class="member-tile"{% if only_team and can_manage %} title="{{ member.name }}'s only team - add them to another team before removing them from this one"{% endif %}>
+      <span class="member-tile">
         {{ avatar(member) }}
         {% if is_admin and member.role.value == "member" %}
           {% set elsewhere = member.memberships | selectattr("is_team_admin") | rejectattr("team_id", "equalto", team.id) | list %}
@@ -31,54 +28,26 @@
         {% elif is_team_admin %}
           <span class="member-crown on static" title="{{ member.name }} is a team admin of {{ team.name }}">{{ crown_svg | safe }}</span>
         {% endif %}
-        {% if can_remove %}
-          <button
-            type="button"
-            class="member-remove"
-            hx-delete="/teams/{{ team.id }}/members/{{ member.id }}"
-            hx-target="#team-row-{{ team.id }}"
-            hx-swap="outerHTML"
-            hx-confirm="Remove {{ member.name }} from {{ team.name }}?"
-            aria-label="Remove {{ member.name }} from {{ team.name }}"
-            title="Remove {{ member.name }} from team"
-          >&times;</button>
-        {% endif %}
       </span>
       {% else %}
       <span class="text-muted">No members</span>
       {% endfor %}
-      {% if can_manage %}
-        {% set addable = org_users | rejectattr("id", "in", team.members | map(attribute="id") | list) | list %}
-        {% if addable %}
-        <select
-          class="status-select"
-          name="user_id"
-          aria-label="Add a member to {{ team.name }}"
-          hx-post="/teams/{{ team.id }}/members"
-          hx-target="#team-row-{{ team.id }}"
-          hx-swap="outerHTML"
-          hx-trigger="change"
-        >
-          <option value="" selected disabled>+ Add member</option>
-          {% for user in addable %}
-          <option value="{{ user.id }}">{{ user.name }}</option>
-          {% endfor %}
-        </select>
-        {% endif %}
-      {% endif %}
     </div>
   </td>
-  {% if is_admin %}
   <td class="row-actions">
+    {% if can_manage %}
     <button
       class="icon-button row-icon" aria-label="Edit {{ team.name }}" title="Edit"
       hx-get="/teams/{{ team.id }}/edit"
-      hx-target="#team-row-{{ team.id }}"
-      hx-swap="outerHTML"
+      hx-target="#edit-team-body"
+      hx-swap="innerHTML"
+      hx-on::after-request="if(event.detail.successful) document.getElementById('edit-team-drawer').showModal()"
     >
       {{ icon_pencil | safe }}
     </button>
-    {% if team.id in in_use %}
+    {% endif %}
+    {% if not is_admin %}
+    {% elif team.id in in_use %}
     <span class="icon-disabled-wrap" title="{% if team.members %}All members must first be removed before this team can be deleted{% else %}Only a team with no members and no rocks, issues, to-dos, meetings, seats, scorecards or VTO can be deleted{% endif %}">
       <button class="icon-button row-icon danger" type="button" disabled aria-label="Delete {{ team.name }} (unavailable)">
         {{ icon_trash | safe }}
@@ -96,5 +65,4 @@
     </button>
     {% endif %}
   </td>
-  {% endif %}
 </tr>
