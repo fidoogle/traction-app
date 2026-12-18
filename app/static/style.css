@@ -592,8 +592,7 @@ dialog.drawer {
   max-width: calc(100vw - 1.5rem);
   max-height: none;
   padding: 0;
-  border: 1px solid var(--border);
-  border-top: 4px solid var(--team-color, var(--brand));
+  border: 4px solid var(--team-color, var(--brand));
   border-radius: 14px;
   background: var(--surface);
   color: var(--text);
