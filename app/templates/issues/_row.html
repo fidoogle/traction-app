@@ -30,8 +30,9 @@
     <button
       class="icon-button row-icon" aria-label="Edit" title="Edit"
       hx-get="/issues/{{ issue.id }}/edit"
-      hx-target="#issue-row-{{ issue.id }}"
-      hx-swap="outerHTML"
+      hx-target="#edit-issue-body"
+      hx-swap="innerHTML"
+      hx-on::after-request="if(event.detail.successful) document.getElementById('edit-issue-drawer').showModal()"
     >
       {{ icon_pencil | safe }}
     </button>

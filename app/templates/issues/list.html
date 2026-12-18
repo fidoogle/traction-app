@@ -1,10 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Issues - Traction/EOS{% endblock %}
 {% block content %}
-{% from "_macros.html" import page_header, notes_drawer %}
+{% from "_macros.html" import page_header, notes_drawer, drawer %}
 {{ page_header("Issues") }}
 
 {{ notes_drawer() }}
+
+{% if request.state.team_ctx.can_admin_any %}
+{% call drawer("edit-issue-drawer", "Edit issue") %}
+<div id="edit-issue-body"></div>
+{% endcall %}
+{% endif %}
 
 <div class="card">
   <div class="table-scroll">

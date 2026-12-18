@@ -126,7 +126,7 @@ def get_issue_row(
 
 
 @router.get("/{issue_id}/edit")
-def edit_issue_row(
+def edit_issue_form(
     request: Request,
     issue_id: uuid.UUID,
     db: Session = Depends(get_db),
@@ -137,7 +137,7 @@ def edit_issue_row(
     team_ctx.require_admin(issue.team_id)
     return templates.TemplateResponse(
         request,
-        "issues/_edit_row.html",
+        "issues/_edit.html",
         {
             "current_user": current_user,
             "issue": issue,
