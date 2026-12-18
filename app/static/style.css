@@ -519,20 +519,21 @@ button.secondary:focus-visible {
    scrolls when the content is long. */
 dialog.drawer {
   /* Reset the UA's centering and sizing, then dock to the right edge. */
-  margin: 0 0 0 auto;
-  inset: 0 0 0 auto;
-  width: min(480px, 100vw);
-  height: 100vh;
-  height: 100dvh;
-  max-width: 100vw;
+  /* Floats just inside the viewport edge: rounded, shadowed, brand rule on top. */
+  margin: 0;
+  inset: 0.75rem 0.75rem 0.75rem auto;
+  width: min(480px, calc(100vw - 1.5rem));
+  height: calc(100vh - 1.5rem);
+  height: calc(100dvh - 1.5rem);
+  max-width: calc(100vw - 1.5rem);
   max-height: none;
   padding: 0;
-  border: none;
-  border-left: 1px solid var(--border);
-  border-radius: 0;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--brand);
+  border-radius: 14px;
   background: var(--surface);
   color: var(--text);
-  box-shadow: var(--shadow);
+  box-shadow: 0 18px 48px rgba(10, 12, 18, 0.28), 0 4px 12px rgba(10, 12, 18, 0.12);
   overflow: hidden;
 }
 
@@ -546,13 +547,20 @@ dialog.drawer::backdrop { background: rgba(10, 12, 18, 0.55); }
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.9rem 1.25rem;
-  padding-top: max(0.9rem, env(safe-area-inset-top));
+  padding: 1rem 1.25rem 0.9rem 1.5rem;
+  background: linear-gradient(to bottom, var(--surface-2), var(--surface));
   border-bottom: 1px solid var(--border);
 }
 
-.drawer-header h2 { margin: 0; }
-.drawer-header .icon-button { border-color: transparent; background: none; }
+.drawer-header h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: capitalize;
+}
+.drawer-header .icon-button { border-color: transparent; background: none; border-radius: 50%; }
+.drawer-header .icon-button:hover { background: var(--surface-2); }
 
 .drawer-body {
   flex: 1 1 auto;
@@ -579,11 +587,11 @@ body:has(dialog.drawer[open], dialog.modal[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: no-preference) {
   dialog.drawer {
-    transform: translateX(100%);
+    transform: translateX(calc(100% + 1.5rem));
     transition: transform 0.2s ease, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
   }
   dialog.drawer[open] { transform: translateX(0); }
-  @starting-style { dialog.drawer[open] { transform: translateX(100%); } }
+  @starting-style { dialog.drawer[open] { transform: translateX(calc(100% + 1.5rem)); } }
 
   dialog.drawer::backdrop {
     opacity: 0;
@@ -598,6 +606,7 @@ body:has(dialog.drawer[open], dialog.modal[open]) { overflow: hidden; }
   dialog.drawer .field select,
   dialog.drawer .field input,
   dialog.drawer .field textarea { font-size: 1rem; }
+  dialog.drawer { inset: 0.5rem 0.5rem 0.5rem auto; width: calc(100vw - 1rem); max-width: calc(100vw - 1rem); height: calc(100dvh - 1rem); }
   .drawer-body { padding: 1rem 1rem 0; }
   .drawer .modal-actions { margin: 1rem -1rem 0; padding: 0.8rem 1rem; padding-bottom: max(0.8rem, env(safe-area-inset-bottom)); }
 }
