@@ -1,11 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Rocks - Traction/EOS{% endblock %}
 {% block content %}
-{% from "_macros.html" import page_header, notes_drawer %}
+{% from "_macros.html" import page_header, notes_drawer, drawer %}
 {% set is_admin = request.state.team_ctx.can_admin_any %}
 {{ page_header("Rocks") }}
 
 {{ notes_drawer() }}
+
+{% if request.state.team_ctx.can_admin_any %}
+{% call drawer("edit-rock-drawer", "Edit rock") %}
+<div id="edit-rock-body"></div>
+{% endcall %}
+{% endif %}
 
 <div class="card">
   <div class="table-scroll">

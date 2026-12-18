@@ -1,0 +1,35 @@
+{# Body of the Edit rock drawer. Saving swaps the updated row into the table. #}
+{% from "_macros.html" import people_options, team_select %}
+<form hx-put="/rocks/{{ rock.id }}" hx-target="#rock-row-{{ rock.id }}" hx-swap="outerHTML">
+  <div class="field">
+    <label for="er-title">Title</label>
+    <input type="text" id="er-title" name="title" value="{{ rock.title }}" maxlength="255" required>
+  </div>
+  <div class="field">
+    <label for="er-status">Status</label>
+    <select id="er-status" name="status">
+      {% for choice in RockStatus %}
+      <option value="{{ choice.value }}" {% if choice == rock.status %}selected{% endif %}>{{ choice.value.replace("_", " ") }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="er-team">Team</label>
+    {{ team_select(teams, rock.team_id, id="er-team", filters="#er-owner") }}
+  </div>
+  <div class="field">
+    <label for="er-owner">Owner</label>
+    <select id="er-owner" name="owner_id">
+      {{ people_options(users, selected=rock.owner_id, keep=rock.owner_id, keep_team=rock.team_id) }}
+    </select>
+  </div>
+  <div class="field">
+    <label for="er-quarter">Quarter</label>
+    <input type="text" id="er-quarter" name="quarter" value="{{ rock.quarter }}" maxlength="10" required>
+  </div>
+  {% with milestones = rock.milestones %}{% include "rocks/_milestone_fields.html" %}{% endwith %}
+  <div class="modal-actions">
+    <button type="button" class="secondary" data-modal-close>Cancel</button>
+    <button type="submit" class="primary">Save</button>
+  </div>
+</form>

@@ -137,7 +137,7 @@ def get_rock_row(
 
 
 @router.get("/{rock_id}/edit")
-def edit_rock_row(
+def edit_rock_form(
     request: Request,
     rock_id: uuid.UUID,
     db: Session = Depends(get_db),
@@ -148,7 +148,7 @@ def edit_rock_row(
     team_ctx.require_admin(rock.team_id)
     return templates.TemplateResponse(
         request,
-        "rocks/_edit_row.html",
+        "rocks/_edit.html",
         {
             "current_user": current_user,
             "rock": rock,
