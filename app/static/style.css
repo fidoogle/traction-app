@@ -275,6 +275,8 @@ textarea:focus-visible {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   padding: 0.75rem 1.5rem;
+  /* Rule in the viewed team's colour (neutral when viewing all teams). */
+  box-shadow: inset 0 4px 0 var(--team-color, var(--text-muted));
 }
 
 .topbar-left {
@@ -365,6 +367,17 @@ textarea:focus-visible {
 }
 .team-picker-item:hover, .team-picker-item:focus { background: var(--surface-2); outline: none; }
 .team-picker-item.selected { font-weight: 700; }
+.team-context {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--team-color, var(--border));
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.team-context strong { color: var(--text); }
 .team-badge-all { background: var(--text-muted); color: var(--surface); font-size: 0.55rem; }
 
 .team-switcher-name {
@@ -580,7 +593,7 @@ dialog.drawer {
   max-height: none;
   padding: 0;
   border: 1px solid var(--border);
-  border-top: 4px solid var(--brand);
+  border-top: 4px solid var(--team-color, var(--brand));
   border-radius: 14px;
   background: var(--surface);
   color: var(--text);

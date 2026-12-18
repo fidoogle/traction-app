@@ -199,6 +199,15 @@
       }
     }
 
+    // A drawer showing one record takes that record's team colour (a
+    // [data-team-color] marker in the loaded fragment); otherwise the page's.
+    document.addEventListener('htmx:afterSwap', function (evt) {
+      var t = evt.detail.target, dlg = t && t.closest && t.closest('dialog.drawer');
+      if (!dlg) return;
+      var m = t.querySelector('[data-team-color]');
+      if (m) dlg.style.setProperty('--team-color', m.getAttribute('data-team-color'));
+      else dlg.style.removeProperty('--team-color');
+    });
     // An htmx form inside a drawer/modal: close on success, show its error
     // banner on failure. Closing (any way) resets the form for next time.
     document.addEventListener('htmx:afterRequest', function (evt) {
@@ -322,7 +331,8 @@
     if (window.htmx) htmx.onLoad(initMemberFilters);
   </script>
 </head>
-<body>
+{% from "_macros.html" import team_initials %}
+<body{% if current_user and request.state.team_ctx.current %} style="--team-color:{{ request.state.team_ctx.current.color or '#4A5568' }}"{% endif %}>
   {% if current_user %}
   <div class="app-shell">
     <aside class="sidebar" id="site-sidebar">
@@ -351,7 +361,6 @@
           <div class="team-switcher">
             <span class="team-switcher-label">Team</span>
             {% if team_ctx.can_view_all or team_ctx.teams | length > 1 %}
-            {% from "_macros.html" import team_initials %}
             {# Custom dropdown (a native <select> can't show badges in its options). #}
             <div class="team-picker" id="team-picker">
               <button type="button" class="team-picker-btn" id="team-picker-btn"
@@ -452,6 +461,17 @@
         </div>
       </div>
       <main>
+        {# Which team's data this page shows (colour matches the top-bar rule and drawers). #}
+        {% set ctx_team = request.state.team_ctx.current %}
+        <div class="team-context" role="note">
+          {% if ctx_team %}
+          <span class="team-badge team-badge-sm" aria-hidden="true" style="background:{{ ctx_team.color or '#4A5568' }};color:{{ ctx_team.color_text or '#FFFFFF' }}">{{ team_initials(ctx_team) }}</span>
+          <span>Viewing <strong>{{ ctx_team.name }}</strong></span>
+          {% else %}
+          <span class="team-badge team-badge-sm team-badge-all" aria-hidden="true">All</span>
+          <span>Viewing <strong>all teams</strong></span>
+          {% endif %}
+        </div>
         {% block content %}{% endblock %}
       </main>
     </div>

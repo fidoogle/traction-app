@@ -1,5 +1,6 @@
 {# Body of the Edit rock drawer. Saving swaps the updated row into the table. #}
-{% from "_macros.html" import people_options, team_select %}
+{% from "_macros.html" import people_options, team_select, team_color_marker %}
+{{ team_color_marker(rock.team) }}
 <form hx-put="/rocks/{{ rock.id }}" hx-target="#rock-row-{{ rock.id }}" hx-swap="outerHTML">
   <div class="field">
     <label for="er-title">Title</label>
