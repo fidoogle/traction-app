@@ -7,7 +7,7 @@ is untouched, and an admin can always set the status by hand (off track is
 only ever a person's call).
 """
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from fastapi import HTTPException
 
@@ -23,23 +23,30 @@ def can_check_milestones(rock: Rock, user: User, can_admin: bool) -> bool:
     return can_admin or rock.owner_id == user.id
 
 
-def apply_milestone_form(rock: Rock, ids: list[str], titles: list[str]) -> bool:
+def apply_milestone_form(rock: Rock, ids: list[str], titles: list[str], dues: list[str]) -> bool:
     """Make rock.milestones match the submitted list. Returns True if anything
-    changed (a title, the order, or a milestone added or removed).
+    changed (a title, a due date, the order, or a milestone added or removed).
 
+    dues[i] is an ISO date or empty (no due date).
     ids[i] is the existing milestone's id, or empty for a new one. A blank
     title drops that milestone. Done/not-done state is never changed here.
     """
-    if len(ids) != len(titles):
+    if not dues:  # a client that doesn't send due dates at all
+        dues = [""] * len(titles)
+    if not (len(ids) == len(titles) == len(dues)):
         raise HTTPException(status_code=422)
     rows = []
-    for raw_id, raw_title in zip(ids, titles):
+    for raw_id, raw_title, raw_due in zip(ids, titles, dues):
         title = raw_title.strip()
         if not title:
             continue
         if len(title) > TITLE_MAX:
             raise HTTPException(status_code=422)
-        rows.append((raw_id.strip(), title))
+        try:
+            due = date.fromisoformat(raw_due.strip()) if raw_due.strip() else None
+        except ValueError:
+            raise HTTPException(status_code=422, detail="Invalid milestone due date.")
+        rows.append((raw_id.strip(), title, due))
     if len(rows) > MAX_MILESTONES:
         raise HTTPException(
             status_code=422,
@@ -47,23 +54,24 @@ def apply_milestone_form(rock: Rock, ids: list[str], titles: list[str]) -> bool:
         )
 
     existing = {str(m.id): m for m in rock.milestones}
-    before = [(str(m.id), m.title) for m in rock.milestones]
+    before = [(str(m.id), m.title, m.due_date) for m in rock.milestones]
     kept: list[RockMilestone] = []
     seen: set[str] = set()
-    for position, (raw_id, title) in enumerate(rows):
+    for position, (raw_id, title, due) in enumerate(rows):
         if raw_id:
             milestone = existing.get(raw_id)
             if milestone is None or raw_id in seen:
                 raise HTTPException(status_code=422)
             seen.add(raw_id)
             milestone.title = title
+            milestone.due_date = due
         else:
-            milestone = RockMilestone(title=title)
+            milestone = RockMilestone(title=title, due_date=due)
         milestone.position = position
         kept.append(milestone)
 
     rock.milestones[:] = kept  # anything left out is deleted (delete-orphan)
-    after = [(str(m.id) if m.id else "", m.title) for m in kept]
+    after = [(str(m.id) if m.id else "", m.title, m.due_date) for m in kept]
     return before != after
 
 

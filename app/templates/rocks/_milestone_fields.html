@@ -9,6 +9,7 @@
     <div class="milestone-item">
       <input type="hidden" name="milestone_id" value="{{ m.id }}">
       <input type="text" name="milestone_title" value="{{ m.title }}" maxlength="255" aria-label="Milestone">
+      <input type="date" name="milestone_due" value="{{ m.due_date or '' }}" aria-label="Due date (optional)" title="Due date (optional)">
       <button type="button" class="icon-button" data-milestone-remove aria-label="Remove milestone" title="Remove">&times;</button>
     </div>
     {% endfor %}
@@ -17,6 +18,7 @@
     <div class="milestone-item">
       <input type="hidden" name="milestone_id" value="">
       <input type="text" name="milestone_title" value="" maxlength="255" aria-label="Milestone" placeholder="What gets done?">
+      <input type="date" name="milestone_due" value="" aria-label="Due date (optional)" title="Due date (optional)">
       <button type="button" class="icon-button" data-milestone-remove aria-label="Remove milestone" title="Remove">&times;</button>
     </div>
   </template>

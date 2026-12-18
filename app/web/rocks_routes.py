@@ -107,6 +107,7 @@ def create_rock(
     status: RockStatus = Form(RockStatus.ON_TRACK),
     milestone_id: list[str] = Form(default=[]),
     milestone_title: list[str] = Form(default=[]),
+    milestone_due: list[str] = Form(default=[]),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user_web),
     team_ctx: TeamContext = Depends(get_team_context),
@@ -115,7 +116,7 @@ def create_rock(
     team, title, quarter = _validate_fields(team_ctx, team_id, owner_id, title, quarter)
 
     rock = Rock(team_id=team.id, owner_id=owner_id, title=title, quarter=quarter, status=status)
-    rock_milestones.apply_milestone_form(rock, milestone_id, milestone_title)
+    rock_milestones.apply_milestone_form(rock, milestone_id, milestone_title, milestone_due)
     db.add(rock)
     db.commit()
     if should_notify(None, owner_id):
@@ -171,6 +172,7 @@ def update_rock(
     status: RockStatus = Form(...),
     milestone_id: list[str] = Form(default=[]),
     milestone_title: list[str] = Form(default=[]),
+    milestone_due: list[str] = Form(default=[]),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user_web),
     team_ctx: TeamContext = Depends(get_team_context),
@@ -195,7 +197,7 @@ def update_rock(
     rock.title = title
     rock.quarter = quarter
     rock.status = status
-    milestones_changed = rock_milestones.apply_milestone_form(rock, milestone_id, milestone_title)
+    milestones_changed = rock_milestones.apply_milestone_form(rock, milestone_id, milestone_title, milestone_due)
     # Editing the list moves the status along with it - unless the admin just
     # chose a status themselves.
     if milestones_changed and status == previous_status:

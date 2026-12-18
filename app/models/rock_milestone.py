@@ -1,8 +1,8 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Optional
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Date, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -27,6 +27,8 @@ class RockMilestone(UUIDPKMixin, Base):
     )
 
     notes: Mapped[Optional[str]] = mapped_column(Text)
+    # Optional target date (NULL = none). Open milestones past it count as overdue.
+    due_date: Mapped[Optional[date]] = mapped_column(Date)
 
     rock: Mapped["Rock"] = relationship(back_populates="milestones")
     completed_by: Mapped[Optional["User"]] = relationship()
@@ -34,3 +36,6 @@ class RockMilestone(UUIDPKMixin, Base):
     @property
     def is_done(self) -> bool:
         return self.completed_at is not None
+
+    def is_overdue(self, today: date) -> bool:
+        return self.due_date is not None and not self.is_done and self.due_date < today

@@ -41,3 +41,6 @@ class Rock(UUIDPKMixin, Base):
     @property
     def milestones_done(self) -> int:
         return sum(1 for m in self.milestones if m.is_done)
+
+    def milestones_overdue(self, today) -> int:
+        return sum(1 for m in self.milestones if m.is_overdue(today))

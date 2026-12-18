@@ -267,3 +267,90 @@ def test_milestone_notes_admin_edits_others_read(world, login):
     with SessionLocal() as db:
         assert db.get(RockMilestone, __import__("uuid").UUID(one)).notes is None
     assert admin.get(f"/rocks/{rock_id}/milestones/{__import__('uuid').uuid4()}/notes").status_code == 404
+
+
+def _dues(rock_id):
+    with SessionLocal() as db:
+        rows = db.scalars(
+            select(RockMilestone).where(RockMilestone.rock_id == rock_id).order_by(RockMilestone.position)
+        ).all()
+        return [m.due_date.isoformat() if m.due_date else None for m in rows]
+
+
+def test_milestone_due_dates_are_optional_and_editable(world, login):
+    admin = login("admin")
+    resp = admin.post(
+        "/rocks",
+        data=_form(
+            world,
+            milestone_id=["", ""],
+            milestone_title=["One", "Two"],
+            milestone_due=["2030-01-05", ""],
+        ),
+    )
+    assert resp.status_code == 200, resp.text
+    with SessionLocal() as db:
+        rock_id = db.scalars(select(Rock).where(Rock.title == "Launch the thing")).one().id
+    assert _dues(rock_id) == ["2030-01-05", None]
+    one, two = (m[0] for m in _milestones(rock_id))
+    admin.patch(f"/rocks/{rock_id}/milestones/{one}", data={"done": "true"})
+
+    # Change one date, clear the other; done state and ids survive.
+    resp = admin.put(
+        f"/rocks/{rock_id}",
+        data=_form(world, milestone_id=[one, two], milestone_title=["One", "Two"], milestone_due=["", "2030-02-01"], status="on_track"),
+    )
+    assert resp.status_code == 200, resp.text
+    assert _dues(rock_id) == [None, "2030-02-01"]
+    assert [m[2] for m in _milestones(rock_id)] == [True, False]
+
+
+def test_bad_milestone_due_date_is_refused(world, login):
+    admin = login("admin")
+    resp = admin.post(
+        "/rocks",
+        data=_form(world, milestone_id=[""], milestone_title=["One"], milestone_due=["soon"]),
+    )
+    assert resp.status_code == 422
+    resp = admin.post(
+        "/rocks",
+        data=_form(world, milestone_id=["", ""], milestone_title=["One", "Two"], milestone_due=["2030-01-01"]),
+    )
+    assert resp.status_code == 422
+
+
+def test_overdue_open_milestones_are_flagged(world, login):
+    admin = login("admin")
+    resp = admin.post(
+        "/rocks",
+        data=_form(
+            world,
+            milestone_id=["", "", ""],
+            milestone_title=["Late", "Ticked", "Later"],
+            milestone_due=["2000-01-01", "2000-01-01", "2999-01-01"],
+        ),
+    )
+    assert resp.status_code == 200, resp.text
+    with SessionLocal() as db:
+        rock_id = db.scalars(select(Rock).where(Rock.title == "Launch the thing")).one().id
+    ticked = _milestones(rock_id)[1][0]
+    admin.patch(f"/rocks/{rock_id}/milestones/{ticked}", data={"done": "true"})
+    html = admin.get("/rocks").text
+    assert html.count("overdue, was due") == 1
+    assert "1 overdue" in html
+    assert "due Jan 1" in html and "due Jan 1" in html
+
+
+def test_milestone_due_date_change_is_logged(world, login):
+    admin = login("admin")
+    rock_id = _new_rock(world, admin, ["One"])
+    one = _milestones(rock_id)[0][0]
+    admin.put(
+        f"/rocks/{rock_id}",
+        data=_form(world, milestone_id=[one], milestone_title=["One"], milestone_due=["2030-03-03"], status="on_track"),
+    )
+    with SessionLocal() as db:
+        entries = db.scalars(
+            select(ActivityLog).where(ActivityLog.entity_type == "rock_milestone", ActivityLog.action == "updated")
+        ).all()
+        assert entries and entries[0].changes == ["Due date: none → Mar 3, 2030"]

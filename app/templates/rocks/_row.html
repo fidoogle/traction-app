@@ -30,11 +30,12 @@
     <details class="milestones"{% if expanded %} open{% endif %}>
       <summary>
         <span class="milestone-count">{{ done }} / {{ total }} milestones</span>
+        {% set late = rock.milestones_overdue(today()) %}{% if late %}<span class="milestone-late">{{ late }} overdue</span>{% endif %}
         <progress value="{{ done }}" max="{{ total }}" aria-hidden="true"></progress>
       </summary>
       <ul>
         {% for m in rock.milestones %}
-        <li class="{{ 'done' if m.is_done }}">
+        <li class="{{ 'done' if m.is_done }}{{ ' overdue' if m.is_overdue(today()) }}">
           <label>
             <input type="checkbox" name="done" value="true"
                    {% if m.is_done %}checked{% endif %}
@@ -46,6 +47,7 @@
                    {% else %}disabled{% endif %}>
             <span>{{ m.title }}</span>
           </label>
+          {% if m.due_date %}<span class="milestone-due">{{ 'overdue, was due' if m.is_overdue(today()) else 'due' }} {{ m.due_date.strftime('%b %d').replace(' 0', ' ') }}</span>{% endif %}
           {{ notes_indicator("/rocks/" ~ rock.id ~ "/milestones/" ~ m.id ~ "/notes", m.notes, can_edit_notes) }}
         </li>
         {% endfor %}

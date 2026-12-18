@@ -1,4 +1,5 @@
 import os
+from datetime import date
 from pathlib import Path
 
 from fastapi.templating import Jinja2Templates
@@ -36,6 +37,8 @@ templates.env.globals["raw_value"] = raw_value
 templates.env.globals["status_rank"] = status_rank
 templates.env.globals["status_state"] = status_state
 templates.env.globals["MAX_MILESTONES"] = MAX_MILESTONES
+# A function, not a value, so it's the date at render time (flags overdue milestones).
+templates.env.globals["today"] = date.today
 # A function, not a value, so it reflects the settings at render time.
 templates.env.globals["tz_of"] = tz_of
 templates.env.globals["to_local"] = to_local
