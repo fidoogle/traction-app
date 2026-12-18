@@ -5,6 +5,7 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.team_colors import pick_user_color
 from app.api.deps import get_db
 from app.config import settings
 from app.core.account_emails import send_welcome_email
@@ -92,8 +93,11 @@ def create_user(
             status_code=422, detail=f"Password must be at least {MIN_PASSWORD_LENGTH} characters"
         )
 
+    swatch = pick_user_color(db, current_user.org_id, team_ids[0])
     user = User(
         org_id=current_user.org_id,
+        color=swatch.bg,
+        color_text=swatch.text,
         # Home team: the first one ticked (the form lists teams by name).
         team_id=team_ids[0],
         name=name,

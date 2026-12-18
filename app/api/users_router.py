@@ -3,6 +3,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.core.team_colors import pick_user_color
 from app.api.deps import get_current_user, get_db, require_roles
 from app.api.scoping import check_refs, team_ids_for, visible
 from app.core.security import hash_password
@@ -32,8 +33,11 @@ def create_user(
 ):
     data = payload.model_dump(exclude={"password"})
     check_refs(db, current_user, team_ids_for(db, current_user), data)
+    swatch = pick_user_color(db, current_user.org_id, payload.team_id)
     user = User(
         **data,
+        color=swatch.bg,
+        color_text=swatch.text,
         hashed_password=hash_password(payload.password),
         memberships=[TeamMembership(team_id=payload.team_id)],
     )

@@ -215,3 +215,10 @@ Postgres), with migrations applied automatically on container start.
       (avatar.js builds that card as plain text). Native <select> dropdowns
       (team switcher, team pickers) can't render badges; a custom picker
       would be needed.
+
+## UI
+
+- [ ] Collision ring for avatars/team badges. When a team or person's colour
+      matches a visible neighbour (only possible once all 20 palette colours are
+      in use nearby), add a 2px ring (#FFFFFF on dark, #1A1A1A on light
+      backgrounds) instead of recolouring.

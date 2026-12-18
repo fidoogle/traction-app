@@ -1143,7 +1143,7 @@ tr:hover .note-btn.empty,
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
-  color: #fff;
+  color: #fff; /* fallback; the stored text colour is set inline */
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.02em;

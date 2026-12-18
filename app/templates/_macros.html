@@ -59,7 +59,7 @@
 {% endfor %}
 {% endmacro %}
 
-{# A round avatar: the person's initials on a colour that is stable per person.
+{# A round avatar: the person's initials on the colour stored on the person (User.color/color_text).
    Hovering/focusing it shows a card (name, email, role, teams) - see avatar.js.
    Pass a User, or none for an empty cell. #}
 {% macro initials_of(user) -%}
@@ -67,24 +67,18 @@
 {{- ((parts[0][0] ~ parts[-1][0]) if parts | length > 1 else user.name[:2]) | upper -}}
 {%- endmacro %}
 
-{# Avatar background: a fixed, widely spaced palette (white initials stay legible), picked by user id. #}
-{% macro avatar_color(user) -%}
-{%- set palette = ["#c62828", "#d84315", "#b26a00", "#7a8b00", "#2e7d32", "#00796b", "#0277bd", "#1a4fb5", "#4527a0", "#8e24aa", "#ad1457", "#6d4c41", "#546e7a", "#00838f", "#558b2f", "#e64a19"] -%}
-{{ palette[user.id.int % palette | length] }}
-{%- endmacro %}
-
 {# The signed-in user's avatar as a button that opens the topbar account menu. #}
 {% macro avatar_button(user) %}
 <button type="button" class="avatar avatar-btn" id="user-menu-btn" aria-haspopup="true" aria-expanded="false"
         aria-controls="user-menu" aria-label="Account menu for {{ user.name }}"
-        style="background:{{ avatar_color(user) }}">{{ initials_of(user) }}</button>
+        style="background:{{ user.color or '#4A5568' }};color:{{ user.color_text or '#FFFFFF' }}">{{ initials_of(user) }}</button>
 {% endmacro %}
 
 {% macro avatar(user) %}
 {%- if user -%}
 {%- set parts = user.name.split() -%}
 {%- set initials = ((parts[0][0] ~ parts[-1][0]) if parts | length > 1 else user.name[:2]) | upper -%}
-<span class="avatar" role="img" tabindex="0" style="background:{{ avatar_color(user) }}"
+<span class="avatar" role="img" tabindex="0" style="background:{{ user.color or '#4A5568' }};color:{{ user.color_text or '#FFFFFF' }}"
       aria-label="{{ user.name }}"
       data-name="{{ user.name }}" data-email="{{ user.email }}"
       data-role="{{ user.role.value | capitalize }}"
@@ -93,7 +87,7 @@
 {% endmacro %}
 
 {# A rounded-square team badge: the team's initials on the colour stored on the
-   team (Team.color, unique per team - see app/core/team_colors.py). The full
+   team (Team.color/color_text, unique per team - see app/core/team_colors.py). The full
    name shows in the instant hover card (avatar.js) and the accessible label. `size` is "sm", "md" (default) or "lg".
    Pass a Team. #}
 {% macro team_initials(team) -%}
@@ -108,7 +102,7 @@
 {% macro team_badge(team, size="md", crown=false) %}
 {%- if crown %}<span class="team-badge-wrap">{% endif -%}
 <span class="team-badge team-badge-{{ size }}" role="img" tabindex="0" aria-label="{{ team.name }}{% if crown %} (team admin){% endif %}" data-name="{{ team.name }}"{% if crown %} data-role="Team admin"{% endif %}
-      style="background:{{ team.color or '#546e7a' }}">{{ team_initials(team) }}</span>
+      style="background:{{ team.color or '#4A5568' }};color:{{ team.color_text or '#FFFFFF' }}">{{ team_initials(team) }}</span>
 {%- if crown %}<span class="member-crown on static" aria-hidden="true">{{ icon_crown | safe }}</span></span>{% endif -%}
 {% endmacro %}
 

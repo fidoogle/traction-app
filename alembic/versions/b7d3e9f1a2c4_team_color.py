@@ -10,7 +10,12 @@ from typing import Sequence, Union
 from alembic import op
 import sqlalchemy as sa
 
-from app.core.team_colors import PALETTE
+# Snapshot of the palette at the time; a later migration replaces these colours.
+PALETTE = [
+    "#1a4fb5", "#c62828", "#2e7d32", "#8e24aa", "#d84315", "#00838f",
+    "#b26a00", "#ad1457", "#4527a0", "#558b2f", "#0277bd", "#6d4c41",
+    "#00796b", "#e64a19", "#546e7a", "#7a8b00",
+]
 
 revision: str = 'b7d3e9f1a2c4'
 down_revision: Union[str, Sequence[str], None] = 'a4f7c2e9d1b6'

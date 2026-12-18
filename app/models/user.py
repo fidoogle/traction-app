@@ -25,6 +25,9 @@ class User(UUIDPKMixin, Base):
     )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     email: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
+    # Avatar colours (see app/core/team_colors.py), picked once when the account is created.
+    color: Mapped[Optional[str]] = mapped_column(String(7))
+    color_text: Mapped[Optional[str]] = mapped_column(String(7))
     auth_provider: Mapped[Optional[str]] = mapped_column(String(50))
     hashed_password: Mapped[Optional[str]] = mapped_column(String(255))
     role: Mapped[UserRole] = mapped_column(
