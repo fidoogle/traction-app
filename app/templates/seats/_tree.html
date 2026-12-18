@@ -1,4 +1,4 @@
-{% from "_macros.html" import team_badge %}
+{% from "_macros.html" import team_badge, user_badge_attrs %}
 {% macro render_seat(seat, tree, current_user, occupant_choices) %}
 <div class="seat-node">
   <div class="seat-box">
@@ -16,7 +16,7 @@
       >
         <option value="" {% if not seat.user_id %}selected{% endif %}>— vacant —</option>
         {% for u in occupant_choices[seat.id] %}
-        <option value="{{ u.id }}" {% if seat.user_id == u.id %}selected{% endif %}>{{ u.name }}</option>
+        <option value="{{ u.id }}" {{ user_badge_attrs(u) }} {% if seat.user_id == u.id %}selected{% endif %}>{{ u.name }}</option>
         {% endfor %}
       </select>
     {% else %}

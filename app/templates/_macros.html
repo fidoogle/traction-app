@@ -55,7 +55,7 @@
    being edited; they stay choosable on `keep_team` even if they've left it. #}
 {% macro people_options(people, selected=none, keep=none, keep_team=none) %}
 {% for u in people %}
-<option value="{{ u.id }}" data-teams="{{ (u.teams | map(attribute='id') | list + ([keep_team] if keep and u.id == keep else [])) | join(' ') }}"{% if u.id == selected %} selected{% endif %}>{{ u.name }}</option>
+<option value="{{ u.id }}" {{ user_badge_attrs(u) }} data-teams="{{ (u.teams | map(attribute='id') | list + ([keep_team] if keep and u.id == keep else [])) | join(' ') }}"{% if u.id == selected %} selected{% endif %}>{{ u.name }}</option>
 {% endfor %}
 {% endmacro %}
 
@@ -97,6 +97,14 @@
 {%- else -%}{{- team.name[:1] | upper -}}{%- endif -%}
 {%- endmacro %}
 
+{# data-* attributes that make an <option> show a badge in richselect.js dropdowns. #}
+{% macro user_badge_attrs(u) -%}
+data-badge="user" data-initials="{{ initials_of(u) }}" data-color="{{ u.color or '#4A5568' }}" data-color-text="{{ u.color_text or '#FFFFFF' }}"
+{%- endmacro %}
+{% macro team_badge_attrs(t) -%}
+data-badge="team" data-initials="{{ team_initials(t) }}" data-color="{{ t.color or '#4A5568' }}" data-color-text="{{ t.color_text or '#FFFFFF' }}"
+{%- endmacro %}
+
 {# `crown` pins a small crown to the badge (a team admin of that team). #}
 {% set icon_crown %}<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5L3 7z"/></svg>{% endset %}
 {% macro team_badge(team, size="md", crown=false) %}
@@ -116,7 +124,7 @@
 {% macro team_select(teams, selected_id, id="team_id", filters=none, label="Team") %}
 <select id="{{ id }}" name="team_id" aria-label="{{ label }}" required{% if filters %} data-member-filter="{{ filters }}"{% endif %}>
   {% for team in teams %}
-  <option value="{{ team.id }}"{% if team.id == selected_id %} selected{% endif %}>{{ team.name }}</option>
+  <option value="{{ team.id }}" {{ team_badge_attrs(team) }}{% if team.id == selected_id %} selected{% endif %}>{{ team.name }}</option>
   {% endfor %}
 </select>
 {% endmacro %}

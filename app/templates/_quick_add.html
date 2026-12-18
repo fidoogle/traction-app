@@ -1,7 +1,7 @@
 {# Body of the global add drawer (see base.html). The drawer title is a menu
    (Issue / To-Do / Rock) that shows one of these forms. Ids are prefixed qa-
    so they can't collide with anything on the page underneath. #}
-{% from "_macros.html" import people_options %}
+{% from "_macros.html" import people_options, team_badge_attrs %}
 
 {# The starter-template option groups, shared by Add Scorecard and Add Measurable.
    The "Suggested" group is filled for the picked team by base.html. #}
@@ -23,7 +23,7 @@
     <label for="qa-issue-team">Team</label>
     <select id="qa-issue-team" name="team_id" required>
       {% for team in teams %}
-      <option value="{{ team.id }}" {% if team.id == default_team_id %}selected{% endif %}>{{ team.name }}</option>
+      <option value="{{ team.id }}" {{ team_badge_attrs(team) }} {% if team.id == default_team_id %}selected{% endif %}>{{ team.name }}</option>
       {% endfor %}
     </select>
   </div>
@@ -46,7 +46,7 @@
     <label for="qa-todo-team">Team</label>
     <select id="qa-todo-team" name="team_id" required data-member-filter="#qa-todo-owner, #qa-todo-issue">
       {% for team in teams %}
-      <option value="{{ team.id }}" {% if team.id == default_team_id %}selected{% endif %}>{{ team.name }}</option>
+      <option value="{{ team.id }}" {{ team_badge_attrs(team) }} {% if team.id == default_team_id %}selected{% endif %}>{{ team.name }}</option>
       {% endfor %}
     </select>
   </div>
@@ -85,7 +85,7 @@
     <label for="qa-rock-team">Team</label>
     <select id="qa-rock-team" name="team_id" required data-member-filter="#qa-rock-owner">
       {% for team in admin_teams %}
-      <option value="{{ team.id }}" {% if team.id == admin_default_team_id %}selected{% endif %}>{{ team.name }}</option>
+      <option value="{{ team.id }}" {{ team_badge_attrs(team) }} {% if team.id == admin_default_team_id %}selected{% endif %}>{{ team.name }}</option>
       {% endfor %}
     </select>
   </div>
@@ -114,7 +114,7 @@
     <label for="qa-sc-team">Team</label>
     <select id="qa-sc-team" name="team_id" required data-suggest-templates="#qa-sc-copy">
       {% for team in admin_teams %}
-      <option value="{{ team.id }}" data-team-key="{{ team_key(team.name) }}" {% if team.id == admin_default_team_id %}selected{% endif %}>{{ team.name }}</option>
+      <option value="{{ team.id }}" {{ team_badge_attrs(team) }} data-team-key="{{ team_key(team.name) }}" {% if team.id == admin_default_team_id %}selected{% endif %}>{{ team.name }}</option>
       {% endfor %}
     </select>
   </div>

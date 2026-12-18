@@ -1239,6 +1239,7 @@ tr:hover .note-btn.empty,
 }
 .team-badge-sm { width: 1.5rem; height: 1.5rem; border-radius: 0.375rem; font-size: 0.625rem; }
 .team-badge-lg { width: 2.75rem; height: 2.75rem; border-radius: 0.625rem; font-size: 1rem; }
+.avatar-sm { width: 1.5rem; height: 1.5rem; font-size: 0.625rem; flex: none; }
 .avatar-btn { border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border); padding: 0; cursor: pointer; width: 2.25rem; height: 2.25rem; }
 .avatar-btn:hover { box-shadow: 0 0 0 2px var(--accent); }
 .avatar:focus-visible, .team-badge:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
@@ -1681,3 +1682,32 @@ tr[class*=" st-"] select.status-select option { color: var(--text); background: 
 .user-menu .menu-item svg { width: 18px; height: 18px; flex: 0 0 auto; color: var(--text-muted); }
 .user-menu .theme-toggle svg { width: 18px; height: 18px; }
 .user-menu .logout-form { display: block; }
+
+/* Badge dropdowns (richselect.js): a <select> replaced by a button + list so options can show
+   the user's avatar circle or the team's rounded square. The real <select> stays, visually hidden. */
+.rich-select { position: relative; }
+.rich-select-native { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.rich-select-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  width: 100%; padding: 0.35rem 0.65rem; text-align: left; font: inherit; cursor: pointer;
+  color: var(--text); background: var(--surface);
+  border: 1px solid var(--input-border); border-radius: 6px;
+}
+.rich-select-btn::after { content: "\25BE"; color: var(--text-muted); flex: none; }
+.rich-select-btn[aria-expanded="true"]::after { content: "\25B4"; }
+.rich-select-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.rich-select-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.rich-select-btn.invalid { border-color: var(--danger, #c0392b); }
+.rich-select-compact .rich-select-btn { padding: 0.15rem 0.5rem; font-size: 0.85rem; }
+.rich-select-value, .rich-select-item { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.rich-select-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rich-select-menu {
+  position: absolute; z-index: 30; left: 0; right: 0; margin: 0.25rem 0 0; padding: 0.35rem;
+  list-style: none; max-height: 14rem; overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 6px; box-shadow: var(--shadow);
+}
+.rich-select-menu[hidden] { display: none; }
+.rich-select-item { padding: 0.3rem 0.5rem; border-radius: 4px; cursor: pointer; }
+.rich-select-item.active { background: var(--surface-2); }
+.rich-select-item[aria-selected="true"] { font-weight: 600; }
+.rich-select-empty { color: var(--text-muted); }

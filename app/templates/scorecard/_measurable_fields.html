@@ -1,3 +1,4 @@
+{% from "_macros.html" import user_badge_attrs %}
 {# Shared fields for the add / edit measurable forms. `m` is the measurable
    being edited, or undefined when adding; `fid` prefixes element ids. #}
 <div class="field">
@@ -9,7 +10,7 @@
   <select id="{{ fid }}-owner" name="owner_id" required>
     {% if m and not m.owner_id %}<option value="" selected disabled>— choose an owner —</option>{% endif %}
     {% for user in owner_choices %}
-    <option value="{{ user.id }}"{% if owner_filter %} data-teams="{{ user.teams | map(attribute='id') | join(' ') }}"{% endif %} {% if m and m.owner_id == user.id %}selected{% endif %}>{{ user.name }}</option>
+    <option value="{{ user.id }}" {{ user_badge_attrs(user) }}{% if owner_filter %} data-teams="{{ user.teams | map(attribute='id') | join(' ') }}"{% endif %} {% if m and m.owner_id == user.id %}selected{% endif %}>{{ user.name }}</option>
     {% endfor %}
   </select>
   <div class="field-hint">Owners are members of this scorecard's team{% if not owner_choices %} - it has none yet; add some on the <a href="/teams">Teams</a> page{% endif %}.</div>

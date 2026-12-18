@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Meetings - Traction/EOS{% endblock %}
 {% block content %}
-{% from "_macros.html" import icon_plus, drawer %}
+{% from "_macros.html" import icon_plus, drawer, team_badge_attrs %}
 {% set team = request.state.team_ctx.current %}
 {% set can_start = request.state.team_ctx.can_admin_any %}
 <div class="page-header">
@@ -35,7 +35,7 @@
         <label for="meeting-team">Team</label>
         <select id="meeting-team" name="team_id" required>
           {% for t in admin_teams %}
-          <option value="{{ t.id }}" {% if t.id == default_team_id %}selected{% endif %}>{{ t.name }}</option>
+          <option value="{{ t.id }}" {{ team_badge_attrs(t) }} {% if t.id == default_team_id %}selected{% endif %}>{{ t.name }}</option>
           {% endfor %}
         </select>
       </div>
