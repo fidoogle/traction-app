@@ -351,15 +351,67 @@
           <div class="team-switcher">
             <span class="team-switcher-label">Team</span>
             {% if team_ctx.can_view_all or team_ctx.teams | length > 1 %}
-            <select name="team_id" aria-label="Current team"
-                    hx-post="/teams/current" hx-trigger="change" hx-swap="none">
-              {% if team_ctx.can_view_all %}
-              <option value="all" {% if team_ctx.current is none %}selected{% endif %}>All teams</option>
-              {% endif %}
-              {% for team in team_ctx.teams %}
-              <option value="{{ team.id }}" {% if team_ctx.current and team_ctx.current.id == team.id %}selected{% endif %}>{{ team.name }}</option>
-              {% endfor %}
-            </select>
+            {% from "_macros.html" import team_initials %}
+            {# Custom dropdown (a native <select> can't show badges in its options). #}
+            <div class="team-picker" id="team-picker">
+              <button type="button" class="team-picker-btn" id="team-picker-btn"
+                      aria-haspopup="listbox" aria-expanded="false" aria-label="Current team">
+                {% if team_ctx.current %}
+                <span class="team-badge team-badge-sm" aria-hidden="true" style="background:{{ team_ctx.current.color or '#4A5568' }};color:{{ team_ctx.current.color_text or '#FFFFFF' }}">{{ team_initials(team_ctx.current) }}</span>
+                <span class="team-picker-name">{{ team_ctx.current.name }}</span>
+                {% else %}
+                <span class="team-badge team-badge-sm team-badge-all" aria-hidden="true">All</span>
+                <span class="team-picker-name">All teams</span>
+                {% endif %}
+                <svg class="team-picker-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <ul class="team-picker-list" id="team-picker-list" role="listbox" aria-label="Teams" hidden>
+                {% if team_ctx.can_view_all %}
+                <li role="option" tabindex="-1" data-team-id="all" class="team-picker-item{% if team_ctx.current is none %} selected{% endif %}" aria-selected="{{ 'true' if team_ctx.current is none else 'false' }}">
+                  <span class="team-badge team-badge-sm team-badge-all" aria-hidden="true">All</span>
+                  <span class="team-picker-name">All teams</span>
+                </li>
+                {% endif %}
+                {% for team in team_ctx.teams %}
+                {% set sel = team_ctx.current and team_ctx.current.id == team.id %}
+                <li role="option" tabindex="-1" data-team-id="{{ team.id }}" class="team-picker-item{% if sel %} selected{% endif %}" aria-selected="{{ 'true' if sel else 'false' }}">
+                  <span class="team-badge team-badge-sm" aria-hidden="true" style="background:{{ team.color or '#4A5568' }};color:{{ team.color_text or '#FFFFFF' }}">{{ team_initials(team) }}</span>
+                  <span class="team-picker-name">{{ team.name }}</span>
+                </li>
+                {% endfor %}
+              </ul>
+            </div>
+            <script>
+            (function () {
+              var btn = document.getElementById('team-picker-btn'),
+                  list = document.getElementById('team-picker-list');
+              if (!btn || !list) return;
+              function setOpen(open) {
+                list.hidden = !open;
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                if (open) { var s = list.querySelector('.selected') || list.firstElementChild; if (s) s.focus(); }
+              }
+              function pick(li) {
+                if (!li || li.classList.contains('selected')) { setOpen(false); return; }
+                setOpen(false);
+                htmx.ajax('POST', '/teams/current', { values: { team_id: li.getAttribute('data-team-id') }, swap: 'none' });
+              }
+              btn.addEventListener('click', function () { setOpen(list.hidden); });
+              list.addEventListener('click', function (e) { pick(e.target.closest('[data-team-id]')); });
+              list.addEventListener('keydown', function (e) {
+                var li = e.target.closest('[data-team-id]');
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(li); }
+                else if (e.key === 'ArrowDown' && li && li.nextElementSibling) { e.preventDefault(); li.nextElementSibling.focus(); }
+                else if (e.key === 'ArrowUp' && li && li.previousElementSibling) { e.preventDefault(); li.previousElementSibling.focus(); }
+              });
+              document.addEventListener('click', function (e) {
+                if (!list.hidden && !e.target.closest('#team-picker')) setOpen(false);
+              });
+              document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !list.hidden) { setOpen(false); btn.focus(); }
+              });
+            })();
+            </script>
             {% else %}
             <strong class="team-switcher-name">{{ team_ctx.current.name if team_ctx.current else "No team" }}</strong>
             {% endif %}

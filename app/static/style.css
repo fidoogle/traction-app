@@ -316,6 +316,57 @@ textarea:focus-visible {
   text-overflow: ellipsis;
 }
 
+.team-picker { position: relative; min-width: 0; }
+.team-picker-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 16rem;
+  padding: 0.2rem 0.5rem 0.2rem 0.3rem;
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.team-picker-btn:hover { background: var(--surface-2); }
+.team-picker-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.team-picker-caret { width: 14px; height: 14px; flex: none; color: var(--text-muted); margin-left: auto; }
+.team-picker-list {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  min-width: 100%;
+  max-width: calc(100vw - 1.5rem);
+  max-height: 70vh;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.3rem;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+.team-picker-list[hidden] { display: none; }
+.team-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.team-picker-item:hover, .team-picker-item:focus { background: var(--surface-2); outline: none; }
+.team-picker-item.selected { font-weight: 700; }
+.team-badge-all { background: var(--text-muted); color: var(--surface); font-size: 0.55rem; }
+
 .team-switcher-name {
   font-size: 0.9rem;
   white-space: nowrap;
@@ -331,7 +382,7 @@ textarea:focus-visible {
   .topbar-left { flex: 1 1 0; min-width: 0; gap: 0.5rem; }
   .topbar-left .nav-toggle { flex-shrink: 0; }
   .team-switcher { flex: 1 1 0; }
-  .team-switcher select { width: 100%; max-width: none; min-width: 0; }
+  .team-picker, .team-picker-btn { width: 100%; max-width: none; }
   .topbar > * { flex-shrink: 0; }
   .topbar > .topbar-left { flex-shrink: 1; }
 }
