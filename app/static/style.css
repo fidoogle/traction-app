@@ -928,6 +928,9 @@ select.status-select {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.35rem;
+  /* Three tiles (2rem avatar + 0.35rem margin each) plus gaps, so a narrow
+     table cell on phones wraps after 3 circles instead of stacking one per row. */
+  min-width: 8rem;
 }
 
 .member-tile {
