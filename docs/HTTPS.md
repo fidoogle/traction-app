@@ -1,7 +1,7 @@
 # Serving the app over HTTPS
 
 By default the app serves plain HTTP on port 8000. An optional Caddy proxy adds
-HTTPS with a free certificate that renews itself. If your district already has a
+HTTPS with a free certificate that renews itself. If your church already has a
 reverse proxy, use that instead and leave this off.
 
 ## Before you start

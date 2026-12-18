@@ -71,7 +71,7 @@ def test_team_admins_hear_when_a_rock_goes_off_track(world, login, smtp, configu
     assert msg["To"] == "mia@example.com" and msg["Subject"] == "Rock off track: alpha rock"
     body = text(msg)
     assert "Ada Admin" in body and "alpha rock" in body and "Alpha" in body and "Owner: Mia Member" in body
-    assert "https://traction.district.test/rocks" in body
+    assert "https://traction.church.test/rocks" in body
 
 
 def test_the_person_who_made_the_change_is_not_emailed(world, login, smtp, configured):
@@ -259,7 +259,7 @@ def test_a_new_issue_is_announced_after_a_quiet_spell(world, smtp, configured):
     (msg,) = sent(smtp)
     assert msg["To"] == "mia@example.com" and msg["Subject"] == "Alpha: new issue: Bus route 12 is late"
     assert "A new issue was added to the Alpha list" in text(msg)
-    assert "https://traction.district.test/issues" in text(msg)
+    assert "https://traction.church.test/issues" in text(msg)
 
 
 def test_issues_added_together_are_one_email(world, smtp, configured):
@@ -413,7 +413,7 @@ def test_finishing_a_meeting_sends_a_recap_to_opted_in_team_members(world, login
     for left_out in ("Before the meeting", "Dropped idea", "Next week's thing"):
         assert left_out not in body
     assert "ISSUES STILL OPEN (1)" in body and "alpha issue" in body
-    assert "https://traction.district.test/meetings" in body
+    assert "https://traction.church.test/meetings" in body
 
 
 def test_a_recap_with_nothing_new_says_so(world, login, smtp, configured, clock):
@@ -506,7 +506,7 @@ def test_only_the_teams_own_admins_hear_and_org_admins_must_opt_in(world, smtp, 
     with SessionLocal() as db:
         send_quarter_reminders(db, org_of(world), date(2027, 1, 1))
     admin_subjects = [m["Subject"] for m in sent(smtp) if m["To"] == "admin@example.com"]
-    assert len(admin_subjects) == 3   # an opted-in org admin hears for each of the district's three teams
+    assert len(admin_subjects) == 3   # an opted-in org admin hears for each of the church's three teams
 
 
 def test_people_can_turn_quarter_reminders_off(world, smtp, configured):
@@ -617,12 +617,12 @@ def test_repeated_delivery_failures_are_reported_once_a_day(world, smtp, configu
     assert "todo_assigned (4)" in body and "weekly_digest (2)" in body and "Connection refused" in body
 
 
-def test_old_failures_other_districts_and_our_own_notices_do_not_count(world, smtp, configured):
+def test_old_failures_other_churches_and_our_own_notices_do_not_count(world, smtp, configured):
     opt_in(world, "admin", "admin_system")
     now = datetime.now(timezone.utc)
     with SessionLocal() as db:
         add_failures(db, world, 5, hours_ago=30)                      # outside the last day
-        add_failures(db, world, 5, who="other")                       # the other district
+        add_failures(db, world, 5, who="other")                       # the other church
         add_failures(db, world, 5, key="admin_system")                # failures of these notices themselves
         assert alert_delivery_failures(db, org_id(world), now, now.date()) is False
     assert sent(smtp) == []

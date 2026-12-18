@@ -4,7 +4,7 @@ All API write routes require authentication, so there is no unauthenticated
 signup endpoint to create the first account. Run this once, directly against
 the database, to bootstrap access:
 
-    python scripts/bootstrap_admin.py --org "Riverside School District" \
+    python scripts/bootstrap_admin.py --org "Southwest Baptist Church" \
         --team "Leadership Team" --name "Admin User" \
         --email admin@example.com --password "change-me-now"
 """

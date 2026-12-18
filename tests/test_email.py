@@ -28,14 +28,14 @@ def test_sends_text_and_html_with_starttls(smtp, configured):
     result = mailer.send_email("ada@example.com", "Hello", text, html)
     assert result.ok
     (conn,) = smtp.instances
-    assert (conn.host, conn.port, conn.started_tls) == ("mail.district.test", 587, True)
+    assert (conn.host, conn.port, conn.started_tls) == ("mail.church.test", 587, True)
     (msg,) = conn.sent
     assert msg["To"] == "ada@example.com"
-    assert parseaddr(msg["From"]) == ("Traction", "traction@district.test")
+    assert parseaddr(msg["From"]) == ("Traction", "traction@church.test")
     assert msg["Subject"] == "Hello"
     assert msg["Message-ID"] and msg["Date"]
     assert msg.get_body(("plain",)).get_content().startswith("Test email")
-    assert "https://traction.district.test" in msg.get_body(("html",)).get_content()
+    assert "https://traction.church.test" in msg.get_body(("html",)).get_content()
 
 
 def test_login_only_when_username_set(smtp, configured, monkeypatch):

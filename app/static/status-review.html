@@ -341,12 +341,12 @@ h2 {
   </div>
 
   <p class="lede">
-    The core app is feature-complete: every EOS tool a district or church would run a weekly Level&nbsp;10
+    The core app is feature-complete: every EOS tool a church would run a weekly Level&nbsp;10
     meeting on — Rocks, Scorecard, Issues, To-Dos, Meetings, Accountability Chart, VTO, People Analyzer —
     is built, mobile-friendly, and running in Docker. What's left falls into two buckets: <strong>backlog
     items already tracked</strong> in the project's TODO file, and <strong>Microsoft/Google integration</strong>,
     which hasn't been started. Below is both, with an honest effort read and a flag on anything that needs
-    an answer from the districts or churches actually using this before it can be built.
+    an answer from the churches actually using this before it can be built.
   </p>
 
   <div class="stats">
@@ -361,12 +361,12 @@ h2 {
       <h2>Authorization &amp; Access Control</h2>
       <span class="count">6 open</span>
     </div>
-    <p class="block-note">Mostly engineering work with no district/church decision attached — the exceptions are called out.</p>
+    <p class="block-note">Mostly engineering work with no church decision attached — the exceptions are called out.</p>
 
     <div class="item">
       <div class="item-head"><span class="item-title">Team-scoped data access</span><span class="badges"><span class="badge med">Medium</span><span class="badge decision">Input needed</span></span></div>
       <p>Members and viewers can currently read and write any team's Rocks, Issues, Scorecard, etc., not just their own. Mechanical to fix — row-level scoping on existing queries — but touches every route.</p>
-      <div class="ask"><strong>Ask districts/churches:</strong> do they want strict team isolation, or is org-wide visibility actually preferred for a small staff (common for a single-campus church)?</div>
+      <div class="ask"><strong>Ask churches:</strong> do they want strict team isolation, or is org-wide visibility actually preferred for a small staff (common for a single-campus church)?</div>
     </div>
 
     <div class="item">
@@ -382,7 +382,7 @@ h2 {
     <div class="item">
       <div class="item-head"><span class="item-title">Audit log</span><span class="badges"><span class="badge low">Low–Medium</span><span class="badge decision">Input needed</span></span></div>
       <p>Log role changes and deletes. Simple once scoped.</p>
-      <div class="ask"><strong>Ask:</strong> how long should logs be retained? A district's records-retention policy and a church's may differ, and neither has been specified yet.</div>
+      <div class="ask"><strong>Ask:</strong> how long should logs be retained? The church's records-retention needs have not been specified yet.</div>
     </div>
 
     <div class="item">
@@ -405,7 +405,7 @@ h2 {
     <div class="item">
       <div class="item-head"><span class="item-title">People Analyzer: 3-state core-values rating</span><span class="badges"><span class="badge low">Low</span><span class="badge decision">Input needed</span></span></div>
       <p>Ratings are currently a simple yes/no per value; standard EOS practice often uses a +/&plusmn;/&minus; scale. Small schema and UI change either way.</p>
-      <div class="ask"><strong>Ask:</strong> confirm this actually matters to how districts/churches run People Analyzer sessions before building it — worth a quick check with a real user first.</div>
+      <div class="ask"><strong>Ask:</strong> confirm this actually matters to how churches run People Analyzer sessions before building it — worth a quick check with a real user first.</div>
     </div>
 
     <div class="item">
@@ -430,12 +430,12 @@ h2 {
       <h2>Ops &amp; Deployment Readiness</h2>
       <span class="count">4 open</span>
     </div>
-    <p class="block-note">This is the category to read carefully — two of these are genuinely required before real district or church data goes anywhere near this app.</p>
+    <p class="block-note">This is the category to read carefully — two of these are genuinely required before real church data goes anywhere near this app.</p>
 
     <div class="item">
       <div class="item-head"><span class="item-title">TLS + secure cookies</span><span class="badges"><span class="badge low">Low–Medium</span><span class="badge decision">Input needed</span></span></div>
       <p><strong style="color:var(--high)">Blocking for real use.</strong> The app currently serves plain HTTP; login cookies aren't marked Secure to match. Fine for a private demo, not acceptable once real staff credentials or student-adjacent data are involved. Fix is a reverse proxy (nginx/Caddy) with a certificate — well-understood, not a big lift.</p>
-      <div class="ask"><strong>Ask:</strong> will the hosting org (district IT, or whoever hosts it for a church) provide a domain name they can point at the server for a real certificate, or does this run entirely inside a private network on a self-signed/internal cert instead?</div>
+      <div class="ask"><strong>Ask:</strong> will the hosting org (the church's IT volunteer, or whoever hosts it for the church) provide a domain name they can point at the server for a real certificate, or does this run entirely inside a private network on a self-signed/internal cert instead?</div>
     </div>
 
     <div class="item">
@@ -468,8 +468,8 @@ h2 {
       <div class="item-head"><span class="item-title">Sign-in with Microsoft / Google (SSO)</span><span class="badges"><span class="badge med">Medium</span><span class="badge decision">Input needed</span></span></div>
       <p>Lets staff log in with the Microsoft 365 / Google Workspace account they already use, instead of a separate app password. The data model already anticipates this (a provider field on the user record sits unused). Well-documented OAuth2/OIDC pattern — the effort is real but not exotic.</p>
       <ul>
-        <li><strong>Which platform(s)?</strong> Districts likely run Microsoft 365 or Google Workspace org-wide; many churches don't have a managed tenant at all and rely on personal Gmail accounts — that changes what's even possible here.</li>
-        <li><strong>Who approves the OAuth app?</strong> District IT security review, or whoever administers the church's Workspace/365 subscription, needs to register the app and grant consent. This is often the slowest step, not the code.</li>
+        <li><strong>Which platform(s)?</strong> The church may not have a managed Microsoft 365 or Google Workspace tenant at all and rely on personal Gmail accounts — that changes what's even possible here.</li>
+        <li><strong>Who approves the OAuth app?</strong> Whoever administers the church's Workspace/365 subscription needs to register the app and grant consent. This is often the slowest step, not the code.</li>
         <li><strong>Auto-create accounts on first login, or require pre-provisioning by an admin?</strong></li>
         <li><strong>Keep local password login as a fallback,</strong> or replace it once SSO works? (CLAUDE.md's on-prem rule means local login stays available regardless — this is about default behavior, not a hard requirement to drop it.)</li>
       </ul>
@@ -487,7 +487,7 @@ h2 {
 
     <div class="integration">
       <div class="item-head"><span class="item-title">Email notifications</span><span class="badges"><span class="badge low">Low</span><span class="badge decision">Input needed</span></span></div>
-      <p>The app currently sends <em>no</em> email at all, by any method — this is the actual gap, not "Microsoft/Google" specifically. Plain SMTP (works against a district or church's existing mail server, or a Microsoft 365 / Google Workspace account with an app password) unlocks password reset, meeting reminders, and scorecard-due nudges, with no OAuth required. This is the cheapest, highest-leverage item on this whole page.</p>
+      <p>The app currently sends <em>no</em> email at all, by any method — this is the actual gap, not "Microsoft/Google" specifically. Plain SMTP (works against a church's existing mail server, or a Microsoft 365 / Google Workspace account with an app password) unlocks password reset, meeting reminders, and scorecard-due nudges, with no OAuth required. This is the cheapest, highest-leverage item on this whole page.</p>
       <ul>
         <li><strong>Whose mail server?</strong> Their own relay, or an app password on an existing Microsoft/Google account.</li>
         <li><strong>Which events should actually send email</strong> — just password reset, or also reminders and weekly digests? Over-notifying is a fast way to get an EOS tool ignored.</li>
@@ -506,7 +506,7 @@ h2 {
       <li><strong>TLS + secure cookies, production secrets</strong> — <span class="why">required before any real staff data touches this, regardless of what else ships.</span></li>
       <li><strong>Meeting date/time + agenda model</strong> — <span class="why">hard prerequisite for calendar sync later.</span></li>
       <li><strong>Automated tests</strong> — <span class="why">de-risks everything above before real orgs depend on it.</span></li>
-      <li><strong>Sign-in with Microsoft / Google</strong> — <span class="why">the single biggest quality-of-life win for real deployments, but needs district/church IT coordination started early since approval is often the slow part.</span></li>
+      <li><strong>Sign-in with Microsoft / Google</strong> — <span class="why">the single biggest quality-of-life win for real deployments, but needs church IT coordination started early since approval is often the slow part.</span></li>
       <li><strong>Calendar sync</strong> — <span class="why">builds on #4 and reuses #6's OAuth plumbing; the largest remaining project.</span></li>
     </ol>
   </section>
@@ -515,7 +515,7 @@ h2 {
     <strong>Bottom line:</strong> nothing left is architecturally risky — every item above fits the
     on-prem, no-required-external-dependency approach this app was built around from the start (SSO,
     calendar, and email are all additive, not load-bearing). The fastest path to a trustworthy pilot
-    with a real district or church is items&nbsp;1–5: cheap, no external decisions blocking them, and
+    with a real church is items&nbsp;1–5: cheap, no external decisions blocking them, and
     they close the gap between "demo" and "safe to hold real data." Items&nbsp;6–7 are worth starting
     the IT-approval conversation on now, even before the code, since that approval step is usually
     slower than the engineering.

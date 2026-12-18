@@ -62,14 +62,14 @@ def _mailer_reset(monkeypatch):
 @pytest.fixture()
 def configured(monkeypatch):
     for name, value in {
-        "smtp_host": "mail.district.test",
+        "smtp_host": "mail.church.test",
         "smtp_port": 587,
         "smtp_security": "starttls",
         "smtp_username": "",
         "smtp_password": "",
-        "smtp_from_address": "traction@district.test",
+        "smtp_from_address": "traction@church.test",
         "smtp_from_name": "Traction",
-        "base_url": "https://traction.district.test/",
+        "base_url": "https://traction.church.test/",
     }.items():
         monkeypatch.setattr(settings, name, value)
 

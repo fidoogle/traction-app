@@ -2,7 +2,7 @@
 
 The app can email people (assignments, reminders, a weekly summary, meeting
 invitations and more). **It is off until you set it up, and everything else
-works without it.** Mail goes through your district's own mail server; nothing
+works without it.** Mail goes through your church's own mail server; nothing
 is sent through, or to, any outside service.
 
 ## Turn it on
@@ -17,7 +17,7 @@ works), then restart:
 | `SMTP_SECURITY` | `starttls` (port 587), `ssl` (port 465) or `none` (a plain internal relay, often port 25). | `starttls` |
 | `SMTP_USERNAME`, `SMTP_PASSWORD` | Only if the relay needs a login. | empty |
 | `SMTP_FROM_ADDRESS`, `SMTP_FROM_NAME` | Who the mail comes from. | `Traction` |
-| `BASE_URL` | The address people use to reach the app, e.g. `https://traction.district.org`. Links in emails are built from it. | empty |
+| `BASE_URL` | The address people use to reach the app, e.g. `https://traction.church.org`. Links in emails are built from it. | empty |
 | `DEFAULT_TIMEZONE` | Fallback only; the real time zone is set on the Settings page. | `America/Chicago` |
 | `EMAIL_MAX_PER_USER_PER_HOUR` | Safety net: most non-account emails one person can get in an hour. | `20` |
 | `SMTP_RETRIES`, `SMTP_RETRY_DELAY_SECONDS`, `SMTP_DOWN_COOLDOWN_SECONDS`, `SMTP_TIMEOUT_SECONDS` | How hard to retry (see Reliability). | `2`, `2`, `60`, `10` |
@@ -95,7 +95,7 @@ never emailed about it.
 - **Calendar subscription.** On My notifications a person can subscribe their
   calendar app to a private address that lists their teams' upcoming meetings.
   The address is secret: they can replace it or switch it off. Outlook on the
-  district network can usually reach it. Google Calendar fetches subscriptions
+  church network can usually reach it. Google Calendar fetches subscriptions
   from the internet, so it cannot reach a private address, and it refreshes only
   every few hours.
 - **"Add to Google / Outlook" links** in invitations are **off by default**,
@@ -149,6 +149,6 @@ never emailed about it.
    person's role and choices, sends each (person, type, subject, period) only once,
    and records the result.
 5. `python -m scripts.preview_emails` writes every email to `email-preview/` for a
-   look; add `--send you@district.org` to see them in Outlook or Gmail.
+   look; add `--send you@church.org` to see them in Outlook or Gmail.
 
 The tests that need a database run against the Postgres in `docker-compose.yml`.

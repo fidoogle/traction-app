@@ -2,7 +2,7 @@
 
 > **Status (2026-10-23): all eight phases are built, tested and deployed.** CI ran the whole suite on Postgres and
 > deployed commit `82e8ebc` (run 38). One item is left for a person: look at the emails in Outlook, Gmail and a phone
-> (`python -m scripts.preview_emails --send you@district.org`). Email itself stays off until `SMTP_HOST`,
+> (`python -m scripts.preview_emails --send you@church.org`). Email itself stays off until `SMTP_HOST`,
 > `SMTP_FROM_ADDRESS` and `BASE_URL` are set (see `docs/EMAIL.md`).
 
 Status legend: `[ ]` not started, `[x]` done (committed and verified).
@@ -21,7 +21,7 @@ Work one phase at a time. Each phase ends with tests passing and a commit
 
 - **Off by default.** The app must boot and work with no SMTP configured.
   The UI shows a clear "Email is not configured" state.
-- **On-prem.** Mail goes through the district's own SMTP relay. No hosted
+- **On-prem.** Mail goes through the church's own SMTP relay. No hosted
   email APIs (SendGrid, SES, etc.) and no third-party calendar APIs.
 - **Data stays local.** Email bodies are short and link back to the app
   rather than repeating issue or personnel text. No tracking pixels, no
@@ -272,7 +272,7 @@ This phase includes the calendar feature and the scheduling change already liste
       Token is random, revocable and regenerable from "My notifications".
       Google refreshes subscribed calendars slowly (hours), so say that in the UI.
 - [x] Only for sites where the app URL is reachable from the user's calendar client
-      (Outlook desktop on the district network is the usual case). Note that Google
+      (Outlook desktop on the church network is the usual case). Note that Google
       Calendar's servers fetch the URL themselves, so this will not work on a private
       network; document that rather than hiding it.
 - [x] Tests: token auth, revoke, no data from teams the user isn't in.
@@ -378,7 +378,7 @@ unless email is configured, and the person who caused it is never emailed:
 - [x] Admin view of recent failures from `notification_log`.
 - [ ] Check emails render in Outlook, Gmail and a plain-text client (text version
       reads fine on its own). Automated checks are done (see below); looking at them in real mail programs
-      is a manual step: `python -m scripts.preview_emails --send you@district.org`.
+      is a manual step: `python -m scripts.preview_emails --send you@church.org`.
 - [x] Privacy pass: confirm no email includes personnel evaluations, People Analyzer
       content, or full issue text.
 - [x] Docs: README or deployment section covering SMTP settings, `BASE_URL`, the

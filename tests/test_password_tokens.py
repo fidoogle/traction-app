@@ -16,7 +16,7 @@ from app.models import NotificationLog, PasswordToken, User
 from app.web.password_routes import forgot_email_limiter, forgot_ip_limiter
 from conftest import PASSWORD
 
-LINK = re.compile(r"https://traction\.district\.test/set-password/(\S+)")
+LINK = re.compile(r"https://traction\.church\.test/set-password/(\S+)")
 
 
 @pytest.fixture(autouse=True)

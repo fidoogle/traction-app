@@ -222,7 +222,7 @@ def test_everyone_with_something_to_say_gets_one(world, smtp, configured):
     assert "YOUR OPEN TO-DOS" in body and "alpha todo" in body and "bravo todo" in body
     vic = text(next(m for m in sent(smtp) if m["To"] == "vic@example.com"))
     assert "ALPHA" in vic and "Rocks this quarter: 1" in vic and "YOUR OPEN TO-DOS" not in vic
-    assert "https://traction.district.test" in mia.get_body(("html",)).get_content()
+    assert "https://traction.church.test" in mia.get_body(("html",)).get_content()
 
 
 def test_a_week_is_sent_only_once_however_often_it_runs(world, smtp, configured):
@@ -240,7 +240,7 @@ def test_people_can_opt_out_and_other_organizations_are_left_alone(world, smtp, 
         n.set_preference(db, db.get(User, world["vic"]), "weekly_digest", False)
         org = db.get(User, world["admin"]).org_id
         send_digests(db, org, TODAY, "2026-W43")
-    assert recipients(smtp) == ["max@example.com", "mia@example.com"]  # not vic (opted out), not the other district
+    assert recipients(smtp) == ["max@example.com", "mia@example.com"]  # not vic (opted out), not the other church
 
 
 def test_nothing_is_sent_when_there_is_nothing_to_report(world, smtp, configured):

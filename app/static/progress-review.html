@@ -238,7 +238,7 @@ h2 { font-size: 21px; font-weight: 600; }
 
   <p class="lede">
     This is the companion to the remaining-work review — the other half of the picture. It covers what
-    has actually been built and proven, why that adds up to real progress toward a district or church
+    has actually been built and proven, why that adds up to real progress toward a church
     running this on its own hardware, and what security work is already in place versus one deployment
     step away from finished.
   </p>
@@ -252,7 +252,7 @@ h2 { font-size: 21px; font-weight: 600; }
 
   <section class="block">
     <div class="block-head"><h2>The Full EOS Toolset</h2><span class="count">complete</span></div>
-    <p class="block-note">Every tool a district or church needs to run a weekly Level&nbsp;10 meeting the way EOS is actually practiced — not a partial slice of it.</p>
+    <p class="block-note">Every tool a church needs to run a weekly Level&nbsp;10 meeting the way EOS is actually practiced — not a partial slice of it.</p>
     <div class="tool-grid">
       <div class="tool"><div class="tool-title"><span class="check">&#10003;</span>Rocks</div><p>Quarterly goals with on-track / off-track / complete status per owner.</p></div>
       <div class="tool"><div class="tool-title"><span class="check">&#10003;</span>Scorecard</div><p>Weekly numbers per measurable, with real trend-line charts, not just a table.</p></div>
@@ -268,7 +268,7 @@ h2 { font-size: 21px; font-weight: 600; }
 
   <section class="block">
     <div class="block-head"><h2>Getting to a Simple On-Premise Deployment</h2><span class="count">4 done</span></div>
-    <p class="block-note">The gap between "a working app" and "something district or church IT can actually stand up" is usually the hard part. That gap is closed.</p>
+    <p class="block-note">The gap between "a working app" and "something church IT can actually stand up" is usually the hard part. That gap is closed.</p>
 
     <div class="item">
       <div class="item-head"><span class="item-title">One-command startup</span><span class="badges"><span class="badge done">Done</span></span></div>
@@ -292,7 +292,7 @@ h2 { font-size: 21px; font-weight: 600; }
 
     <div class="item">
       <div class="item-head"><span class="item-title">Proven, not just claimed</span><span class="badges"><span class="badge done">Done</span></span></div>
-      <p>This isn't "the build succeeded" — it has been deployed end-to-end to a real server and walked through as a live app in a browser: login, adding a Rock, updating the scorecard, the works. The exact same container images are what would run inside a district's or church's own server room.</p>
+      <p>This isn't "the build succeeded" — it has been deployed end-to-end to a real server and walked through as a live app in a browser: login, adding a Rock, updating the scorecard, the works. The exact same container images are what would run inside a church's own server room.</p>
     </div>
   </section>
 
@@ -326,7 +326,7 @@ h2 { font-size: 21px; font-weight: 600; }
     </div>
     <div class="item">
       <div class="item-head"><span class="item-title">Zero telemetry</span><span class="badges"><span class="badge done">Active</span></span></div>
-      <p>No analytics beacons, no usage tracking, no outbound calls reporting anything about how the app is used. Nothing about a district's or church's data leaves their server, by design.</p>
+      <p>No analytics beacons, no usage tracking, no outbound calls reporting anything about how the app is used. Nothing about a church's data leaves their server, by design.</p>
     </div>
 
     <div class="item">
@@ -347,14 +347,14 @@ h2 { font-size: 21px; font-weight: 600; }
   <section class="block">
     <div class="block-head"><h2>On-Premise, Not Cloud</h2></div>
     <div class="callout">
-      <h3>This is not a hosted product districts or churches sign up for. It's software they run.</h3>
+      <h3>This is not a hosted product churches sign up for. It's software they run.</h3>
       <p>
         There is no multi-tenant cloud service behind this app, and none is planned. From the first line
         of the project's own build rules: no required external or cloud dependencies — no calls to hosted
         SaaS APIs, no cloud database, no third-party identity provider as a condition of the app working.
       </p>
       <p>
-        It runs entirely inside Docker containers on hardware the district or church owns or leases,
+        It runs entirely inside Docker containers on hardware the church owns or leases,
         sitting inside their own network, behind their own firewall — the same posture as any other
         internal administrative system they already run.
       </p>
@@ -369,7 +369,7 @@ h2 { font-size: 21px; font-weight: 600; }
 
   <div class="closing">
     <strong>Bottom line:</strong> the app itself is done — all nine tools, hardened, containerized, and
-    proven end-to-end on a live server. What separates today's demo from a real district or church
+    proven end-to-end on a live server. What separates today's demo from a real church
     deployment isn't more building, it's a short, well-understood checklist (TLS, secrets, a couple of
     decisions about calendar/email/SSO) — all covered in the companion
     <a href="/static/status-review.html">What's Left &amp; Feasibility Review</a>.

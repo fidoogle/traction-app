@@ -64,7 +64,7 @@ def test_assigning_a_todo_emails_the_new_owner(world, login, smtp, configured):
     body = text(msg)
     assert "Ada Admin" in body and "Order the buses" in body and "Alpha" in body
     assert "Due Tuesday, November 3" in body
-    assert "https://traction.district.test/todos" in body
+    assert "https://traction.church.test/todos" in body
 
 
 def test_assigning_to_yourself_sends_nothing(world, login, smtp, configured):

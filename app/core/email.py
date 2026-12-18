@@ -1,4 +1,4 @@
-"""Outgoing email over the district's own SMTP relay.
+"""Outgoing email over the church's own SMTP relay.
 
 Nothing here is required: with SMTP unset (settings.email_enabled is False)
 send_email does nothing and says so. Failures are returned, never raised, so a

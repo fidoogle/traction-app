@@ -1,26 +1,26 @@
-# Traction/EOS App for School Districts
+# Traction/EOS App for Southwest Baptist Church
 
 ## What this is
 
 A Python application implementing the Traction/EOS (Entrepreneurial Operating
-System) business process, adapted for school district administration
+System) business process, adapted for church ministry administration
 (rocks/goals, scorecards, L10 meetings, issues lists, org-chart/accountability
 charts, etc.).
 
 ## Hard constraints
 
-- **On-premise only.** The app must run fully via Docker on a district's own
+- **On-premise only.** The app must run fully via Docker on a church's own
   infrastructure. No required external/cloud dependencies — no calls to
   hosted SaaS APIs, cloud databases, or third-party auth providers as a
   condition of core functionality. Anything external must be optional and
   gracefully absent by default.
 - **Docker-first deployment.** Ship as Docker images / docker-compose, not as
   a "run pip install and hope" app. Assume the target environment is a
-  district's internal network, possibly air-gapped or heavily
+  church's internal network, possibly air-gapped or heavily
   firewall-restricted.
-- **Data stays local.** School district data (personnel, meeting notes,
+- **Data stays local.** Church data (personnel, meeting notes,
   goals, scorecards) is sensitive; do not introduce telemetry, analytics
-  beacons, or outbound calls that transmit district data off-box.
+  beacons, or outbound calls that transmit church data off-box.
 
 ## Stack
 

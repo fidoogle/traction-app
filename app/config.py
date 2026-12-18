@@ -22,7 +22,7 @@ class Settings(BaseSettings):
 
     # Outgoing email. Entirely optional: with no SMTP host (or from-address,
     # or base URL) the app runs exactly as before and sends nothing. Point it
-    # at the district's own mail relay; no hosted email service is involved.
+    # at the church's own mail relay; no hosted email service is involved.
     smtp_host: str = ""
     smtp_port: int = 587
     # "starttls" (port 587), "ssl" (implicit TLS, port 465) or "none" (a plain
@@ -45,7 +45,7 @@ class Settings(BaseSettings):
     # Fallback time zone, used only when an organization's own setting (Settings
     # page; US Central to begin with) is missing or unrecognised. An IANA name.
     default_timezone: str = "America/Chicago"
-    # Public address of this app (e.g. https://traction.district.org), used to
+    # Public address of this app (e.g. https://traction.church.org), used to
     # build links inside emails.
     base_url: str = ""
 

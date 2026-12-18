@@ -31,7 +31,7 @@ queued.
 - [ ] Long-term audit trail. The Activity log (app/core/activity.py) now
       records every add/edit/delete with who + when, including role changes
       and deletes - but it's pruned after ACTIVITY_RETENTION_DAYS (90) and
-      every role can read it. If districts need a compliance-grade audit
+      every role can read it. If churches need a compliance-grade audit
       record, keep a separate admin-only, non-pruned copy (or export).
 - [ ] Content-Security-Policy header. Not set yet - the templates rely on
       inline htmx `hx-on::` attributes and two inline scripts in base.html
@@ -51,7 +51,7 @@ queued.
 
 ## Data Model
 
-- [ ] Teams: a district-wide view. Everything is per team now (each with
+- [ ] Teams: a church-wide view. Everything is per team now (each with
       its own VTO, rocks, scorecards, ...); there's no org-level VTO or
       roll-up report across teams. EOS usually has a company-level VTO that
       department teams' VTOs hang off - consider one that isn't tied to a
@@ -118,7 +118,7 @@ queued.
 - [ ] Check the emails in real mail programs. The tests prove they render,
       load nothing from outside and read fine as plain text, but nobody has
       looked at them in Outlook, Gmail or a phone. `python -m scripts.preview_emails
-      --send you@district.org` sends one of each.
+      --send you@church.org` sends one of each.
 - [ ] Seat vacancy reporting — a quick endpoint/view listing seats with no
       current `user_id`, useful for accountability-chart gap analysis.
 - [ ] Google/Microsoft calendar integration (planned for later). Should be
@@ -194,7 +194,7 @@ Postgres), with migrations applied automatically on container start.
       fix is in `git stash`.
 - [ ] Backup follow-ups: show a missed or failed backup inside the app (or
       email admins) instead of only `docker compose ps`; encrypt backup files.
-- [ ] HTTPS with a district's own certificate. The optional Caddy proxy
+- [ ] HTTPS with a church's own certificate. The optional Caddy proxy
       (docs/HTTPS.md) gets public certificates, which an air-gapped site
       can't. Document or add settings for supplying certificate files.
 - [ ] The `db` service's Postgres credentials (docker-compose.yml) and

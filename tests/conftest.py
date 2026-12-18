@@ -105,8 +105,8 @@ def world(engine) -> World:
     db = SessionLocal()
     ids: dict = {}
     try:
-        org = Organization(name="District One")
-        org2 = Organization(name="District Two")
+        org = Organization(name="Church One")
+        org2 = Organization(name="Church Two")
         db.add_all([org, org2])
         db.flush()
         ids["org"], ids["org2"] = org.id, org2.id

@@ -188,8 +188,8 @@ def test_optional_emails_carry_an_unsubscribe_header_and_footer(world, smtp, con
     with SessionLocal() as db:
         assert send(db, world["max"], "todo_assigned").sent
     msg = sent(smtp)[0]
-    assert msg["List-Unsubscribe"] == "<https://traction.district.test/notifications>"
-    assert text(msg).rstrip().endswith("Choose which emails you get: https://traction.district.test/notifications")
+    assert msg["List-Unsubscribe"] == "<https://traction.church.test/notifications>"
+    assert text(msg).rstrip().endswith("Choose which emails you get: https://traction.church.test/notifications")
     html = msg.get_body(("html",)).get_content()
     assert "Choose which emails you get" in html and "can't be turned off" not in html
 
@@ -228,15 +228,15 @@ def test_the_settings_page_lists_recent_failures_and_the_days_counts(world, logi
         log_row(db, world, "mia", "sent", key="weekly_digest")
         log_row(db, world, "vic", "failed", error="SMTPRecipientsRefused: 550 No such user", minutes_ago=3)
         log_row(db, world, "max", "failed", error="ConnectionRefusedError: down", minutes_ago=30, key="weekly_digest")
-        log_row(db, world, "other", "failed", error="belongs to the other district")
+        log_row(db, world, "other", "failed", error="belongs to the other church")
         log_row(db, world, "mia", "failed", error="old news", minutes_ago=60 * 30)
         db.commit()
     page = login("admin").get("/settings").text
     assert "Email problems" in page
-    assert "<strong>2</strong> sent, <strong>2</strong> failed" in page   # the old failure and the other district are not in the day's counts
+    assert "<strong>2</strong> sent, <strong>2</strong> failed" in page   # the old failure and the other church are not in the day's counts
     assert 'data-name="Vic Viewer" data-email="vic@example.com"' in page and "550 No such user" in page   # the recipient is an avatar whose hover card holds name and email
     assert "Weekly summary" in page and "ConnectionRefusedError: down" in page   # shown with the friendly name
-    assert "belongs to the other district" not in page
+    assert "belongs to the other church" not in page
     assert page.index("550 No such user") < page.index("ConnectionRefusedError")   # most recent first
 
 

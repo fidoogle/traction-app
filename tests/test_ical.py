@@ -53,7 +53,7 @@ def prop(lines, name):
 def test_a_known_event_comes_out_exactly():
     data = ical.build_calendar(
         [event(location="Room 4", description="Weekly team meeting")],
-        method=ical.REQUEST, stamp=STAMP, organizer=("Traction", "traction@district.test"),
+        method=ical.REQUEST, stamp=STAMP, organizer=("Traction", "traction@church.test"),
         attendee=("Mia Member", "mia@example.com"),
     )
     # (the long ATTENDEE line is folded onto continuation lines; unfold before comparing)
@@ -62,7 +62,7 @@ def test_a_known_event_comes_out_exactly():
         "METHOD:REQUEST\r\nBEGIN:VEVENT\r\nUID:abc-123@traction-app\r\nSEQUENCE:0\r\n"
         "DTSTAMP:20261001T120000Z\r\nDTSTART:20261027T203000Z\r\nDTEND:20261027T220000Z\r\n"
         "SUMMARY:Alpha meeting\r\nDESCRIPTION:Weekly team meeting\r\nLOCATION:Room 4\r\n"
-        'ORGANIZER;CN="Traction":mailto:traction@district.test\r\n'
+        'ORGANIZER;CN="Traction":mailto:traction@church.test\r\n'
         'ATTENDEE;CN="Mia Member";ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=FALSE:mailto:mia@example.com\r\n'
         "STATUS:CONFIRMED\r\nTRANSP:OPAQUE\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Alpha meeting\r\n"
         "TRIGGER:-PT15M\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"

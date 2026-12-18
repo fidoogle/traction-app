@@ -2,7 +2,7 @@
 
   python -m scripts.preview_emails              writes email-preview/ (one .html and one .txt
                                                 per email, plus an index.html to click through)
-  python -m scripts.preview_emails --send me@district.org
+  python -m scripts.preview_emails --send me@church.org
                                                 also sends them all through the configured mail
                                                 server, to see how Outlook, Gmail or your phone
                                                 shows them (needs SMTP_HOST etc. to be set)

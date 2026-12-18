@@ -144,7 +144,7 @@ def test_notify_sends_once_and_records_it(world, smtp, configured):
     (msg,) = sent(smtp)
     assert msg["To"] == "max@example.com" and msg["Subject"] == "Hello"
     body = msg.get_body(("html",)).get_content()
-    assert "https://traction.district.test/notifications" in body  # the "choose which emails" link
+    assert "https://traction.church.test/notifications" in body  # the "choose which emails" link
 
 
 def test_a_different_subject_or_period_is_a_new_occasion(world, smtp, configured):
