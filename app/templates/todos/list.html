@@ -1,10 +1,16 @@
 {% extends "base.html" %}
 {% block title %}To-Dos - Traction/EOS{% endblock %}
 {% block content %}
-{% from "_macros.html" import page_header, notes_drawer %}
+{% from "_macros.html" import page_header, notes_drawer, drawer %}
 {{ page_header("To-Dos") }}
 
 {{ notes_drawer() }}
+
+{% if request.state.team_ctx.can_admin_any %}
+{% call drawer("edit-todo-drawer", "Edit to-do") %}
+<div id="edit-todo-body"></div>
+{% endcall %}
+{% endif %}
 
 <div class="card">
   <div class="table-scroll">

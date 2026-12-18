@@ -155,7 +155,7 @@ def get_todo_row(
 
 
 @router.get("/{todo_id}/edit")
-def edit_todo_row(
+def edit_todo_form(
     request: Request,
     todo_id: uuid.UUID,
     db: Session = Depends(get_db),
@@ -166,7 +166,7 @@ def edit_todo_row(
     team_ctx.require_admin(todo.team_id)
     return templates.TemplateResponse(
         request,
-        "todos/_edit_row.html",
+        "todos/_edit.html",
         {
             "current_user": current_user,
             "todo": todo,

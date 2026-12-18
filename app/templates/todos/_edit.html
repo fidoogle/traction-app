@@ -1,0 +1,43 @@
+{# Body of the Edit to-do drawer. Saving swaps the updated row into the table. #}
+{% from "_macros.html" import people_options, team_select %}
+<form hx-put="/todos/{{ todo.id }}" hx-target="#todo-row-{{ todo.id }}" hx-swap="outerHTML">
+  <div class="field">
+    <label for="et-title">Title</label>
+    <input type="text" id="et-title" name="title" value="{{ todo.title }}" maxlength="255" required>
+  </div>
+  <div class="field">
+    <label for="et-status">Status</label>
+    <select id="et-status" name="status">
+      {% for choice in TodoStatus %}
+      <option value="{{ choice.value }}" {% if choice == todo.status %}selected{% endif %}>{{ choice.value }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="et-team">Team</label>
+    {{ team_select(teams, todo.team_id, id="et-team", filters="#et-owner, #et-issue") }}
+  </div>
+  <div class="field">
+    <label for="et-owner">Owner</label>
+    <select id="et-owner" name="owner_id">
+      {{ people_options(people, selected=todo.owner_id, keep=todo.owner_id, keep_team=todo.team_id) }}
+    </select>
+  </div>
+  <div class="field">
+    <label for="et-issue">Related issue (optional)</label>
+    <select id="et-issue" name="issue_id">
+      <option value="">— none —</option>
+      {% for issue in org_issues %}
+      <option value="{{ issue.id }}" data-teams="{{ issue.team_id }}" {% if issue.id == todo.issue_id %}selected{% endif %}>{{ issue.title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="et-due">Due</label>
+    <input type="date" id="et-due" name="due_date" value="{{ todo.due_date or '' }}">
+  </div>
+  <div class="modal-actions">
+    <button type="button" class="secondary" data-modal-close>Cancel</button>
+    <button type="submit" class="primary">Save</button>
+  </div>
+</form>
