@@ -1,5 +1,8 @@
 # Used by the optional `caddy` service (see docs/HTTPS.md). Caddy gets and
 # renews the certificate for SITE_ADDRESS itself and redirects HTTP to HTTPS.
 {$SITE_ADDRESS:localhost} {
-	reverse_proxy app:8000
+	reverse_proxy app:8000 {
+		# Send chat answers to the browser as they are written, not in one lump.
+		flush_interval -1
+	}
 }

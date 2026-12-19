@@ -315,3 +315,38 @@ def test_titles_are_the_first_question_trimmed(world):
     long = "word " * 40
     events = run(world, "mia", long, FakeClient(says("a")))
     assert len(events[0]["title"]) <= store.TITLE_CHARS
+
+
+def test_the_worker_prunes_once_a_day_even_with_email_off(world, monkeypatch):
+    from app import worker
+
+    old = uuid.UUID(thread_of(run(world, "mia", "Old", FakeClient(says("a")))))
+    with SessionLocal() as db:
+        db.get(ChatThread, old).updated_at = datetime.now(timezone.utc) - timedelta(days=100)
+        db.commit()
+    monkeypatch.setattr(settings, "chat_retention_days", 90)
+    monkeypatch.setattr(settings, "smtp_host", "", raising=False)
+    state = worker.WorkerState()
+    now = datetime.now(timezone.utc)
+    worker.tick(state, now)
+    with SessionLocal() as db:
+        assert db.get(ChatThread, old) is None
+    assert state.chat_pruned_on == now.date()
+
+    # Already done today: a new old thread survives until tomorrow's pass.
+    again = uuid.UUID(thread_of(run(world, "mia", "Again", FakeClient(says("b")))))
+    with SessionLocal() as db:
+        db.get(ChatThread, again).updated_at = datetime.now(timezone.utc) - timedelta(days=100)
+        db.commit()
+    worker.tick(state, now)
+    with SessionLocal() as db:
+        assert db.get(ChatThread, again) is not None
+
+
+def test_retention_zero_keeps_everything(world, monkeypatch):
+    from app import worker
+
+    monkeypatch.setattr(settings, "chat_retention_days", 0)
+    state = worker.WorkerState()
+    worker.prune_chat(state, datetime.now(timezone.utc))
+    assert state.chat_pruned_on is None

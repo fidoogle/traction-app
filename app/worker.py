@@ -16,6 +16,7 @@ from typing import Optional
 
 from sqlalchemy import select
 
+from app.chat import store
 from app.config import settings
 from app.core.alert_emails import alert_delivery_failures, announce_new_issues, send_quarter_reminders
 from app.core.digest_emails import digest_due, send_digests
@@ -39,12 +40,29 @@ class WorkerState:
     digest_weeks: dict[uuid.UUID, str] = field(default_factory=dict)  # week label last sent, per organization
     quarter_dates: dict[uuid.UUID, date] = field(default_factory=dict)  # day last checked, per organization
     failure_alert_dates: dict[uuid.UUID, date] = field(default_factory=dict)  # day admins were last told, per organization
+    chat_pruned_on: Optional[date] = None  # day old chat threads were last deleted
+
+
+def prune_chat(state: WorkerState, now: datetime) -> None:
+    """Once a day, delete chat threads nobody has touched for CHAT_RETENTION_DAYS (0 keeps all)."""
+    if settings.chat_retention_days <= 0 or state.chat_pruned_on == now.date():
+        return
+    try:
+        with SessionLocal() as db:
+            removed = store.prune_old_threads(db, settings.chat_retention_days)
+            db.commit()
+        if removed:
+            logger.info("Chat: deleted %d thread(s) older than %d days", removed, settings.chat_retention_days)
+        state.chat_pruned_on = now.date()
+    except Exception:
+        logger.exception("Chat retention job failed; will retry next tick")
 
 
 def tick(state: WorkerState, now: Optional[datetime] = None) -> None:
+    now = now or datetime.now(timezone.utc)
+    prune_chat(state, now)  # needs no email settings
     if not settings.email_enabled:
         return
-    now = now or datetime.now(timezone.utc)
 
     with SessionLocal() as db:
         orgs = [

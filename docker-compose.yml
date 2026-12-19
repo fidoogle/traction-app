@@ -85,7 +85,10 @@ services:
     depends_on:
       app:
         condition: service_healthy
-    environment: *app-env
+    environment:
+      <<: *app-env
+      # Deletes old chat threads once a day (the worker never gets the API key).
+      CHAT_RETENTION_DAYS: ${CHAT_RETENTION_DAYS:-90}
     healthcheck:
       disable: true
 
