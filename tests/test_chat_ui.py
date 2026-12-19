@@ -14,8 +14,8 @@ def test_panel_is_on_signed_in_pages(world, login):
     assert 'id="chat-panel"' in html
     assert 'id="chat-open"' in html
     assert "/static/markdown.js" in html and "/static/chat.js" in html
-    # Disclosure of what leaves the app
-    assert "Anthropic" in html
+    # Fine print tells users answers are limited to their access
+    assert "limited to what you have access to" in html
 
 
 def test_panel_is_not_on_the_login_page(world):
