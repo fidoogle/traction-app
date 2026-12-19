@@ -49,6 +49,24 @@ class Settings(BaseSettings):
     # build links inside emails.
     base_url: str = ""
 
+    # Chat (see PLAN-CHAT.md). Always on, but it can only answer once an Anthropic
+    # API key is set; without one the chat drawer says it isn't configured and
+    # nothing else is affected. The key can be the church's own: swap it in .env.
+    anthropic_api_key: str = ""
+    chat_model: str = "claude-sonnet-5-5"
+    # low | medium | high | xhigh | max. Medium suits tool-heavy Q&A; tune on real questions.
+    chat_effort: str = "medium"
+    # Conversations older than this are deleted.
+    chat_retention_days: int = 90
+    # Safety nets. Per person per hour, and for the whole org per calendar month
+    # (input + output tokens; 0 = no monthly cap).
+    chat_max_messages_per_user_per_hour: int = 60
+    chat_monthly_token_budget: int = 0
+
+    @property
+    def chat_configured(self) -> bool:
+        return bool(self.anthropic_api_key)
+
     @property
     def email_enabled(self) -> bool:
         return bool(self.smtp_host and self.smtp_from_address and self.base_url)

@@ -7,20 +7,27 @@ System) business process, adapted for church ministry administration
 (rocks/goals, scorecards, L10 meetings, issues lists, org-chart/accountability
 charts, etc.).
 
-## Hard constraints
+## Deployment constraints
 
-- **On-premise only.** The app must run fully via Docker on a church's own
-  infrastructure. No required external/cloud dependencies — no calls to
-  hosted SaaS APIs, cloud databases, or third-party auth providers as a
-  condition of core functionality. Anything external must be optional and
-  gracefully absent by default.
+This app was first designed to run on a church's own infrastructure. For the
+current client that is **no longer required**: it runs on a DigitalOcean
+droplet, and calling a hosted service (the Anthropic API, for the chat
+feature) is allowed. The rest of the original posture still holds unless a
+task says otherwise:
+
 - **Docker-first deployment.** Ship as Docker images / docker-compose, not as
-  a "run pip install and hope" app. Assume the target environment is a
-  church's internal network, possibly air-gapped or heavily
-  firewall-restricted.
-- **Data stays local.** Church data (personnel, meeting notes,
-  goals, scorecards) is sensitive; do not introduce telemetry, analytics
-  beacons, or outbound calls that transmit church data off-box.
+  a "run pip install and hope" app.
+- **Core features must not depend on an outside service.** Rocks, scorecards,
+  meetings, issues, to-dos and login all work with no internet. Chat is the
+  exception: it is always on, and with no `ANTHROPIC_API_KEY` set it shows a
+  "not configured" message instead of failing. The app must still boot, and CI
+  must still pass, without a key.
+- **Data stays local, except what chat sends.** Church data (personnel,
+  meeting notes, goals, scorecards) is sensitive. No telemetry, analytics
+  beacons, or other outbound calls that transmit church data. The only
+  approved outbound path is the chat feature's calls to the Anthropic API,
+  which send the user's question and the records its read-only tools return.
+  People Analyzer data and personnel notes are never sent. See PLAN-CHAT.md.
 
 ## Stack
 
@@ -33,14 +40,18 @@ charts, etc.).
 
 - Prefer libraries that work offline / vendor their own assets (no
   CDN-loaded JS/CSS/fonts in server-rendered or bundled frontend code).
-- Config should default to sane on-prem values (local Postgres via
-  docker-compose service name, no external SMTP/OAuth required to boot).
+- Config should default to sane values that boot with nothing external
+  (local Postgres via docker-compose service name, no SMTP/OAuth/API key
+  required to start).
 - Auth should support a self-contained local mode (e.g. local
   username/password) — don't make an external IdP mandatory.
 - Migrations via Alembic (SQLAlchemy's standard companion) should be part of
   the deployment story, not manual schema edits.
 - When adding a new dependency, check whether it phones home or requires an
   internet connection at runtime; avoid it or make it optional if so.
+- Chat (see PLAN-CHAT.md): tools are read-only and must reuse the same team
+  scoping as the web UI (app/core/team_access.py); never expose People
+  Analyzer data or personnel notes; a user only ever sees their own threads.
 
 ## Workflow
 

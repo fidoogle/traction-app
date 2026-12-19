@@ -62,6 +62,14 @@ services:
       # Which proxy addresses may tell the app a visitor's real IP (used to
       # limit failed logins). See docs/HTTPS.md.
       FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
+      # Chat assistant (see PLAN-CHAT.md). Set on the app only, not the shared
+      # block, so the worker never gets the key. Blank = chat says "not configured".
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CHAT_MODEL: ${CHAT_MODEL:-claude-sonnet-5-5}
+      CHAT_EFFORT: ${CHAT_EFFORT:-medium}
+      CHAT_RETENTION_DAYS: ${CHAT_RETENTION_DAYS:-90}
+      CHAT_MAX_MESSAGES_PER_USER_PER_HOUR: ${CHAT_MAX_MESSAGES_PER_USER_PER_HOUR:-60}
+      CHAT_MONTHLY_TOKEN_BUDGET: ${CHAT_MONTHLY_TOKEN_BUDGET:-0}
     ports:
       # Set APP_BIND=127.0.0.1 when the HTTPS proxy is in front.
       - "${APP_BIND:-0.0.0.0}:8000:8000"

@@ -10,3 +10,4 @@ pyjwt
 python-multipart
 jinja2
 tzdata
+anthropic>=2,<3
