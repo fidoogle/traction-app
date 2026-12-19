@@ -32,6 +32,7 @@ from app.models import (
     Team,
     User,
 )
+from app.web.deeplinks import resolve_scope
 from app.web.deps import get_current_user_web, get_team_context
 from app.web.team_context import TeamContext, remember_team
 from app.web.templates import templates
@@ -201,6 +202,7 @@ def _scorecard_status(scorecard: Scorecard, today: date) -> str:
 @router.get("")
 def list_scorecards(
     request: Request,
+    team: Optional[str] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user_web),
     team_ctx: TeamContext = Depends(get_team_context),
@@ -213,13 +215,16 @@ def list_scorecards(
             .order_by(Scorecard.start_date.desc(), Scorecard.name)
         ).all()
 
-    scorecards = query(team_ctx.scope_ids)
+    # ?team=all | <team id> shows all of your teams, or one, for this request.
+    scope = resolve_scope(db, team_ctx, None, team, None)
+    scorecards = query(scope.team_ids)
     today = date.today()
     return templates.TemplateResponse(
         request,
         "scorecard/list.html",
         {
             "current_user": current_user,
+            "filters": scope.filters,
             "team_ctx": team_ctx,
             # Current, then upcoming, then past (the query's newest-first
             # order is kept within each group - sorted() is stable).

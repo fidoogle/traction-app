@@ -222,3 +222,17 @@ Postgres), with migrations applied automatically on container start.
       matches a visible neighbour (only possible once all 20 palette colours are
       in use nearby), add a 2px ring (#FFFFFF on dark, #1A1A1A on light
       backgrounds) instead of recolouring.
+
+## Chat assistant (see PLAN-CHAT.md)
+
+- [ ] Emails that link to the specific item. Every email links to a list page
+      (`/rocks`, `/todos`, ...). Now that lists accept `?focus=<id>`
+      (app/core/links.py `entity_url`), the assignment, off-track and reminder
+      emails can link straight to the rock, to-do or issue.
+- [ ] Deep-link gaps: `?focus=` opens the right team and highlights a row, but
+      it doesn't open that row's notes drawer, and list filters are
+      one-request-only (not remembered). Add a "Filter" control on the list pages
+      so people can build the same filters by hand, not only via links.
+- [ ] Chat later: write actions with a confirmation card; meaning-based search of
+      notes (pgvector in the existing Postgres, swap the image for
+      `pgvector/pgvector:pg16`); saved or scheduled questions.

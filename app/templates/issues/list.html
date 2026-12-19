@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Issues - Traction/EOS{% endblock %}
 {% block content %}
-{% from "_macros.html" import page_header, notes_drawer, drawer %}
+{% from "_macros.html" import page_header, notes_drawer, drawer, filter_banner %}
 {{ page_header("Issues") }}
+{{ filter_banner(filters, request.url.path) }}
 
 {{ notes_drawer() }}
 
@@ -25,7 +26,7 @@
       {% for issue in issues %}
         {% include "issues/_row.html" %}
       {% else %}
-      <tr id="issues-empty"><td colspan="5">No issues yet.</td></tr>
+      <tr id="issues-empty"><td colspan="5">{% if filters %}No issues match these filters.{% else %}No issues yet.{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

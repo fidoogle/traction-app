@@ -1,9 +1,10 @@
 import json
 import uuid
-from datetime import date, time
+from datetime import date, time, timedelta
+from typing import Optional
 from urllib.parse import urlparse
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Query, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
@@ -14,6 +15,7 @@ from app.core import ical, meeting_session
 from app.core.meeting_emails import calendar_file, send_meeting_cancelled, send_meeting_invites
 from app.core.org_time import local_to_utc, tz_of
 from app.models import Meeting, MeetingStatus, Todo, TodoStatus, User
+from app.web.deeplinks import parse_enum, resolve_scope
 from app.web.deps import get_current_user_web, get_team_context
 from app.web.team_context import TeamContext
 from app.web.templates import templates
@@ -30,27 +32,57 @@ def _meetings_query(team_ids: list[uuid.UUID]):
     )
 
 
+def _query_date(value: Optional[str]) -> Optional[date]:
+    try:
+        return date.fromisoformat(value) if value else None
+    except ValueError:
+        return None
+
+
 @router.get("")
 def list_meetings(
     request: Request,
+    status: Optional[str] = None,
+    from_: Optional[str] = Query(default=None, alias="from"),
+    to: Optional[str] = None,
+    team: Optional[str] = None,
+    focus: Optional[str] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user_web),
     team_ctx: TeamContext = Depends(get_team_context),
 ):
-    meetings = db.scalars(_meetings_query(team_ctx.scope_ids)).unique().all()
+    # ?status= ?from=YYYY-MM-DD ?to=YYYY-MM-DD (days, in the organization's time
+    # zone, both included) ?team= narrow the list; ?focus= highlights one meeting
+    # (see app/web/deeplinks.py and app/core/links.py).
+    scope = resolve_scope(db, team_ctx, Meeting, team, focus)
+    query = _meetings_query(scope.team_ids)
+    tz = tz_of(current_user.organization.timezone)
+    if (wanted := parse_enum(MeetingStatus, status)) is not None:
+        query = query.where(Meeting.status == wanted)
+        scope.filters.append(f"Status: {wanted.value.replace('_', ' ')}")
+    if (first := _query_date(from_)) is not None:
+        query = query.where(Meeting.scheduled_start >= local_to_utc(first, time.min, tz))
+        scope.filters.append(f"From: {first.isoformat()}")
+    if (last := _query_date(to)) is not None:
+        query = query.where(
+            Meeting.scheduled_start < local_to_utc(last + timedelta(days=1), time.min, tz)
+        )
+        scope.filters.append(f"To: {last.isoformat()}")
+    meetings = db.scalars(query).unique().all()
     default_team = team_ctx.default_team(current_user.team_id)
-    return templates.TemplateResponse(
+    return scope.finish(templates.TemplateResponse(
         request,
         "meetings/list.html",
         {
             "current_user": current_user,
+            "filters": scope.filters,
             "meetings": meetings,
             "teams": team_ctx.teams,
             "default_team_id": default_team.id if default_team else None,
             "admin_teams": team_ctx.admin_teams,
-            "tz": tz_of(current_user.organization.timezone),
+            "tz": tz,
         },
-    )
+    ))
 
 
 MIN_MINUTES, MAX_MINUTES = 15, 480

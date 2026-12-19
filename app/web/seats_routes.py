@@ -7,8 +7,9 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.api.deps import get_db
 from app.models import Seat, User, UserRole
+from app.web.deeplinks import follow_team_param, resolve_scope
 from app.web.deps import get_current_user_web, get_team_context
-from app.web.team_context import TeamContext, require_member, team_people
+from app.web.team_context import TeamContext, remember_team, require_member, team_people
 from app.web.templates import templates
 
 router = APIRouter(prefix="/seats")
@@ -77,13 +78,22 @@ def _seats_context(db: Session, current_user: User, team_ctx: TeamContext) -> di
 @router.get("")
 def list_seats(
     request: Request,
+    team: Optional[str] = None,
+    focus: Optional[str] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user_web),
     team_ctx: TeamContext = Depends(get_team_context),
 ):
-    return templates.TemplateResponse(
+    # ?team= shows that team's chart; ?focus= highlights one seat, switching to
+    # its team if needed (see app/web/deeplinks.py and app/core/links.py).
+    switched = follow_team_param(team_ctx, team)
+    switched = resolve_scope(db, team_ctx, Seat, None, focus).switched_team or switched
+    response = templates.TemplateResponse(
         request, "seats/list.html", _seats_context(db, current_user, team_ctx)
     )
+    if switched is not None:
+        remember_team(response, str(switched))
+    return response
 
 
 @router.post("")

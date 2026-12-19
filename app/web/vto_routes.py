@@ -6,8 +6,9 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_db
 from app.models import Team, User, UserRole, VTO
+from app.web.deeplinks import follow_team_param
 from app.web.deps import get_current_user_web, get_team_context
-from app.web.team_context import TeamContext
+from app.web.team_context import TeamContext, remember_team
 from app.web.templates import templates
 
 router = APIRouter(prefix="/vto")
@@ -59,19 +60,25 @@ def _vto_context(db: Session, current_user: User, team: Team, saved: bool = Fals
 @router.get("")
 def get_vto_page(
     request: Request,
+    team: Optional[str] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user_web),
     team_ctx: TeamContext = Depends(get_team_context),
 ):
+    # ?team=<id> opens that team's VTO (one of your teams), making it current.
+    switched = follow_team_param(team_ctx, team)
     # Each team has its own VTO, so under an admin's "All teams" there's
     # nothing to show yet - offer the teams to pick from instead.
     if team_ctx.current is None:
         return templates.TemplateResponse(
             request, "vto/choose.html", {"current_user": current_user, "teams": team_ctx.teams}
         )
-    return templates.TemplateResponse(
+    response = templates.TemplateResponse(
         request, "vto/edit.html", _vto_context(db, current_user, team_ctx.current)
     )
+    if switched is not None:
+        remember_team(response, str(switched))
+    return response
 
 
 @router.put("")

@@ -1,4 +1,5 @@
 import uuid
+from typing import Optional
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response
 from sqlalchemy import select
@@ -7,6 +8,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.api.deps import get_db
 from app.models import Issue, IssueStatus, User, UserRole
 from app.models.enums import status_order
+from app.web.deeplinks import parse_enum, resolve_scope
 from app.web.deps import get_current_user_web, get_team_context
 from app.web.notes import clean_notes, notes_form_response
 from app.web.team_context import TeamContext
@@ -27,23 +29,40 @@ def _issues_query(team_ids: list[uuid.UUID]):
 @router.get("")
 def list_issues(
     request: Request,
+    status: Optional[str] = None,
+    q: Optional[str] = None,
+    team: Optional[str] = None,
+    focus: Optional[str] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user_web),
     team_ctx: TeamContext = Depends(get_team_context),
 ):
-    issues = db.scalars(_issues_query(team_ctx.scope_ids)).unique().all()
+    # ?status= ?q= (title contains) ?team= narrow the list; ?focus= highlights one
+    # issue (see app/web/deeplinks.py and app/core/links.py).
+    scope = resolve_scope(db, team_ctx, Issue, team, focus)
+    query = _issues_query(scope.team_ids)
+    if (wanted := parse_enum(IssueStatus, status)) is not None:
+        query = query.where(Issue.status == wanted)
+        scope.filters.append(f"Status: {wanted.value}")
+    if q and q.strip():
+        text = q.strip()[:100]
+        like = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(Issue.title.ilike(f"%{like}%", escape="\\"))
+        scope.filters.append(f"Title contains: {text}")
+    issues = db.scalars(query).unique().all()
     default_team = team_ctx.default_team(current_user.team_id)
-    return templates.TemplateResponse(
+    return scope.finish(templates.TemplateResponse(
         request,
         "issues/list.html",
         {
             "current_user": current_user,
+            "filters": scope.filters,
             "issues": issues,
             "teams": team_ctx.teams,
             "default_team_id": default_team.id if default_team else None,
             "IssueStatus": IssueStatus,
         },
-    )
+    ))
 
 
 @router.post("")

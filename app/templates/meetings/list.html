@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Meetings - Traction/EOS{% endblock %}
 {% block content %}
-{% from "_macros.html" import icon_plus, drawer, team_badge_attrs %}
+{% from "_macros.html" import icon_plus, drawer, team_badge_attrs, filter_banner %}
 {% set team = request.state.team_ctx.current %}
 {% set can_start = request.state.team_ctx.can_admin_any %}
 <div class="page-header">
@@ -20,6 +20,7 @@
   </div>
   {% endif %}
 </div>
+{{ filter_banner(filters, request.url.path) }}
 
 {% if admin_teams %}
 {% call drawer("edit-meeting-drawer", "Edit meeting") %}
@@ -73,7 +74,7 @@
       {% for meeting in meetings %}
         {% include "meetings/_row.html" %}
       {% else %}
-      <tr><td colspan="7">No meetings yet.</td></tr>
+      <tr><td colspan="7">{% if filters %}No meetings match these filters.{% else %}No meetings yet.{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

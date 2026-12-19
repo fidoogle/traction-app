@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Scorecards - Traction/EOS{% endblock %}
 {% block content %}
-{% from "_macros.html" import icon_pencil, icon_trash, page_header, team_badge %}
+{% from "_macros.html" import icon_pencil, icon_trash, page_header, team_badge, filter_banner %}
 {% set is_admin = request.state.team_ctx.can_admin_any %}
 {% set current_team = team_ctx.current %}
-{% set show_team = current_team is none %}
+{% set show_team = current_team is none or filters %}
 {{ page_header("Scorecards") }}
+{{ filter_banner(filters, request.url.path) }}
 
 <div class="card">
   <div class="table-scroll">

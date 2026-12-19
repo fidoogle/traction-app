@@ -1,5 +1,5 @@
 import uuid
-from datetime import date
+from datetime import date, datetime
 from typing import Optional
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request, Response
@@ -10,6 +10,8 @@ from app.api.deps import get_db
 from app.core.assignment_emails import new_event_id, send_todo_assigned, should_notify
 from app.models import Issue, Team, Todo, TodoStatus, User, UserRole
 from app.models.enums import status_order
+from app.core.org_time import tz_of
+from app.web.deeplinks import parse_enum, parse_uuid, resolve_scope
 from app.web.deps import get_current_user_web, get_team_context
 from app.web.notes import clean_notes, notes_form_response
 from app.web.team_context import TeamContext, require_member, team_people
@@ -67,17 +69,39 @@ def _row_response(request: Request, current_user: User, todo: Todo):
 @router.get("")
 def list_todos(
     request: Request,
+    status: Optional[str] = None,
+    owner: Optional[str] = None,
+    overdue: Optional[str] = None,
+    team: Optional[str] = None,
+    focus: Optional[str] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user_web),
     team_ctx: TeamContext = Depends(get_team_context),
 ):
-    todos = db.scalars(_todos_query(team_ctx.scope_ids)).unique().all()
+    # ?status= ?owner= ?overdue=1 ?team= narrow the list; ?focus= highlights one
+    # to-do (see app/web/deeplinks.py and app/core/links.py).
+    scope = resolve_scope(db, team_ctx, Todo, team, focus)
+    query = _todos_query(scope.team_ids)
+    if (wanted := parse_enum(TodoStatus, status)) is not None:
+        query = query.where(Todo.status == wanted)
+        scope.filters.append(f"Status: {wanted.value}")
+    if (owner_id := parse_uuid(owner)) is not None:
+        person = db.scalar(select(User).where(User.id == owner_id, User.org_id == current_user.org_id))
+        if person is not None:
+            query = query.where(Todo.owner_id == owner_id)
+            scope.filters.append(f"Owner: {person.name}")
+    if overdue in ("1", "true", "yes"):
+        today = datetime.now(tz_of(current_user.organization.timezone)).date()
+        query = query.where(Todo.status == TodoStatus.OPEN, Todo.due_date < today)
+        scope.filters.append("Overdue")
+    todos = db.scalars(query).unique().all()
     default_team = team_ctx.default_team(current_user.team_id)
-    return templates.TemplateResponse(
+    return scope.finish(templates.TemplateResponse(
         request,
         "todos/list.html",
         {
             "current_user": current_user,
+            "filters": scope.filters,
             "todos": todos,
             "teams": team_ctx.teams,
             "default_team_id": default_team.id if default_team else None,
@@ -85,7 +109,7 @@ def list_todos(
             "org_issues": _team_issues(db, team_ctx),
             "TodoStatus": TodoStatus,
         },
-    )
+    ))
 
 
 @router.post("")

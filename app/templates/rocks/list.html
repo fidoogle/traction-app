@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Rocks - Traction/EOS{% endblock %}
 {% block content %}
-{% from "_macros.html" import page_header, notes_drawer, drawer %}
+{% from "_macros.html" import page_header, notes_drawer, drawer, filter_banner %}
 {% set is_admin = request.state.team_ctx.can_admin_any %}
 {{ page_header("Rocks") }}
+{{ filter_banner(filters, request.url.path) }}
 
 {{ notes_drawer() }}
 
@@ -26,7 +27,7 @@
       {% for rock in rocks %}
         {% include "rocks/_row.html" %}
       {% else %}
-      <tr id="rocks-empty"><td colspan="6">No rocks yet.</td></tr>
+      <tr id="rocks-empty"><td colspan="6">{% if filters %}No rocks match these filters.{% else %}No rocks yet.{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

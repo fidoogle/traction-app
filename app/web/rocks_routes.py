@@ -1,5 +1,6 @@
 import uuid
 from datetime import date
+from typing import Optional
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request, Response
 from sqlalchemy import select
@@ -10,6 +11,7 @@ from app.core.alert_emails import goes_off_track, send_rock_off_track
 from app.core.assignment_emails import new_event_id, send_rock_assigned, should_notify
 from app.models import Rock, RockStatus, Team, User
 from app.models.enums import status_order
+from app.web.deeplinks import parse_enum, parse_uuid, resolve_scope
 from app.web.deps import get_current_user_web, get_team_context
 from app.web import rock_milestones
 from app.web.notes import clean_notes, notes_form_response
@@ -75,17 +77,38 @@ def _row_response(request: Request, current_user: User, rock: Rock, expanded: bo
 @router.get("")
 def list_rocks(
     request: Request,
+    status: Optional[str] = None,
+    quarter: Optional[str] = None,
+    owner: Optional[str] = None,
+    team: Optional[str] = None,
+    focus: Optional[str] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user_web),
     team_ctx: TeamContext = Depends(get_team_context),
 ):
-    rocks = db.scalars(_rocks_query(team_ctx.scope_ids)).unique().all()
+    # ?status= ?quarter= ?owner= ?team= narrow the list; ?focus= highlights one
+    # rock (see app/web/deeplinks.py and app/core/links.py).
+    scope = resolve_scope(db, team_ctx, Rock, team, focus)
+    query = _rocks_query(scope.team_ids)
+    if (wanted := parse_enum(RockStatus, status)) is not None:
+        query = query.where(Rock.status == wanted)
+        scope.filters.append(f"Status: {wanted.value.replace('_', ' ')}")
+    if quarter and quarter.strip():
+        query = query.where(Rock.quarter == quarter.strip()[:10])
+        scope.filters.append(f"Quarter: {quarter.strip()[:10]}")
+    if (owner_id := parse_uuid(owner)) is not None:
+        person = db.scalar(select(User).where(User.id == owner_id, User.org_id == current_user.org_id))
+        if person is not None:
+            query = query.where(Rock.owner_id == owner_id)
+            scope.filters.append(f"Owner: {person.name}")
+    rocks = db.scalars(query).unique().all()
     default_team = team_ctx.default_team(current_user.team_id)
-    return templates.TemplateResponse(
+    return scope.finish(templates.TemplateResponse(
         request,
         "rocks/list.html",
         {
             "current_user": current_user,
+            "filters": scope.filters,
             "rocks": rocks,
             "teams": team_ctx.admin_teams,
             "default_team_id": default_team.id if default_team else None,
@@ -93,7 +116,7 @@ def list_rocks(
             "default_quarter": _current_quarter(),
             "RockStatus": RockStatus,
         },
-    )
+    ))
 
 
 @router.post("")

@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block title %}To-Dos - Traction/EOS{% endblock %}
 {% block content %}
-{% from "_macros.html" import page_header, notes_drawer, drawer %}
+{% from "_macros.html" import page_header, notes_drawer, drawer, filter_banner %}
 {{ page_header("To-Dos") }}
+{{ filter_banner(filters, request.url.path) }}
 
 {{ notes_drawer() }}
 
@@ -25,7 +26,7 @@
       {% for todo in todos %}
         {% include "todos/_row.html" %}
       {% else %}
-      <tr id="todos-empty"><td colspan="7">No to-dos yet.</td></tr>
+      <tr id="todos-empty"><td colspan="7">{% if filters %}No to-dos match these filters.{% else %}No to-dos yet.{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

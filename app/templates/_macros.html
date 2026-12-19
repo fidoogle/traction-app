@@ -14,6 +14,18 @@
 </div>
 {% endmacro %}
 
+{# "Showing a filtered list" notice, for a list opened from a link (the chat
+   assistant, an email) with ?status=, ?team=, ... Clear goes to the plain page. #}
+{% macro filter_banner(filters, clear_url) %}
+{% if filters %}
+<div class="filter-banner" role="status">
+  <span class="filter-banner-label">Filtered</span>
+  {% for f in filters %}<span class="filter-chip">{{ f }}</span>{% endfor %}
+  <a class="filter-banner-clear" href="{{ clear_url }}">Clear filters</a>
+</div>
+{% endif %}
+{% endmacro %}
+
 {# A right-side drawer (native <dialog>): fixed title bar with a close X, and
    a body that scrolls when the content is long. Wrap the body with
    {% call drawer(...) %}...{% endcall %}. Any htmx form inside resets and
