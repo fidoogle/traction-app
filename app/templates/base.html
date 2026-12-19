@@ -25,6 +25,8 @@
   <script src="/static/meeting.js?v={{ static_version('meeting.js') }}" defer></script>
   <script src="/static/tablesort.js?v={{ static_version('tablesort.js') }}" defer></script>
   <script src="/static/focus.js?v={{ static_version('focus.js') }}" defer></script>
+  <script src="/static/markdown.js?v={{ static_version('markdown.js') }}" defer></script>
+  <script src="/static/chat.js?v={{ static_version('chat.js') }}" defer></script>
   <script src="/static/avatar.js?v={{ static_version('avatar.js') }}" defer></script>
   <script src="/static/richselect.js?v={{ static_version('richselect.js') }}" defer></script>
   <script src="/static/milestones.js?v={{ static_version('milestones.js') }}" defer></script>
@@ -428,6 +430,10 @@
             {% endif %}
           </div>
         </div>
+        <button type="button" id="chat-open" class="icon-button" aria-expanded="false"
+                aria-controls="chat-panel" aria-label="Ask the assistant" title="Ask the assistant">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        </button>
         {% if current_user.role.value != "viewer" %}
         <button type="button" id="quick-add-open" class="icon-button primary-icon"
                 aria-label="Quick add issue or to-do" title="Quick add issue or to-do">
@@ -477,6 +483,7 @@
         {% block content %}{% endblock %}
       </main>
     </div>
+    {% include "_chat_panel.html" %}
   </div>
   {% if current_user.role.value != "viewer" %}
   {% from "_macros.html" import icon_close %}

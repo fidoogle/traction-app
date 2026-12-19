@@ -1,0 +1,46 @@
+{# The chat assistant: a panel docked beside the page on wide screens, a sheet over it on
+   narrow ones (app/static/chat.js; the server side is app/web/chat_routes.py). Closed
+   until the top-bar button opens it; it re-opens by itself on the next page. #}
+<aside class="chat-panel" id="chat-panel" role="complementary" aria-label="Assistant" hidden>
+  <div class="chat-header">
+    <h2>Assistant</h2>
+    <div class="chat-header-actions">
+      <button type="button" class="icon-button chat-icon" id="chat-history-btn" aria-expanded="false"
+              aria-controls="chat-history" aria-label="Past conversations" title="Past conversations">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
+      </button>
+      <button type="button" class="icon-button chat-icon" id="chat-new" aria-label="New chat" title="New chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      </button>
+      <button type="button" class="icon-button chat-icon" id="chat-close" aria-label="Close assistant" title="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="chat-history" id="chat-history" hidden>
+    <ul id="chat-history-list" class="chat-history-list"></ul>
+  </div>
+
+  <div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-label="Conversation" tabindex="0">
+    <div class="chat-empty" id="chat-empty">
+      <p class="chat-empty-title">Ask about your teams' data</p>
+      <p class="chat-empty-text">I can look up rocks, scorecards, issues, to-dos, meetings, the accountability chart and the VTO, and link you to the pages. I can only read; I can't change anything.</p>
+      <div class="chat-starters">
+        <button type="button" class="chat-starter" data-chat-starter>How are our rocks doing this quarter?</button>
+        <button type="button" class="chat-starter" data-chat-starter>Which to-dos are overdue?</button>
+        <button type="button" class="chat-starter" data-chat-starter>Which scorecard measurables missed their goal last week?</button>
+        <button type="button" class="chat-starter" data-chat-starter>What changed in the last week?</button>
+      </div>
+    </div>
+  </div>
+
+  <form class="chat-form" id="chat-form" autocomplete="off">
+    <textarea id="chat-input" rows="1" maxlength="4000" placeholder="Ask a question..." aria-label="Ask a question"></textarea>
+    <button type="submit" class="icon-button primary-icon chat-send" id="chat-send" aria-label="Send">
+      <svg class="chat-icon-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+      <svg class="chat-icon-stop" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>
+    </button>
+  </form>
+  <p class="chat-fineprint">Answers come from this app's data and can be wrong. Your question and the records needed to answer it are sent to Anthropic's AI service.</p>
+</aside>
