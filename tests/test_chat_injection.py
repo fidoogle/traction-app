@@ -2,7 +2,6 @@
 make the assistant change data or reach other people's records."""
 
 import json
-import uuid
 
 from sqlalchemy import func, select
 
