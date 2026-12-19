@@ -236,3 +236,9 @@ Postgres), with migrations applied automatically on container start.
 - [ ] Chat later: write actions with a confirmation card; meaning-based search of
       notes (pgvector in the existing Postgres, swap the image for
       `pgvector/pgvector:pg16`); saved or scheduled questions.
+- [ ] Schema drift: `alembic revision --autogenerate` wants to drop the index
+      `ix_team_memberships_team_id` (a migration created it, the model doesn't declare
+      it). Either add `index=True` to `TeamMembership.team_id` or drop the index in a
+      migration. Found while adding the chat tables; left alone there.
+- [ ] Chat: the drawer's `fetch` must treat a non-event-stream reply (an expired session
+      redirects to /login) as "signed out" and reload, rather than showing an empty answer.

@@ -1,5 +1,6 @@
 from app.models.activity import ActivityLog
 from app.models.base import Base
+from app.models.chat import ChatMessage, ChatThread
 from app.models.enums import (
     GoalDirection,
     IssueStatus,
@@ -29,6 +30,8 @@ from app.models.vto import VTO
 
 __all__ = [
     "Base",
+    "ChatThread",
+    "ChatMessage",
     "Organization",
     "Team",
     "TeamMembership",

@@ -149,10 +149,11 @@ the item. Add as a follow-up item in `TODO-ENHANCEMENTS.md`.
   (it runs adaptive; `{type: "disabled"}` is a 400 on this model). Set
   `output_config.effort` explicitly: start at `medium` (default is `high`; levels are
   recalibrated) and tune on the eval set. Forced `tool_choice` is a 400, so use `auto`.
-  Add the server-side `fallbacks: "default"` parameter (beta
-  `server-side-fallback-2026-07-01`) and handle `stop_reason == "refusal"` with a
-  friendly message. Changing to another model later is one config line.
-- **Loop:** manual loop on `client.beta.messages.stream(...)` rather than the SDK tool
+  Server-side `fallbacks` are **not used in v1**: replaying a mid-answer fallback has
+  fiddly rules (some blocks must be omitted on replay), and refusals should be rare for
+  church Q&A. A refusal shows "I can't help with that request." and is kept out of the
+  saved history. Changing to another model later is one config line.
+- **Loop:** manual loop on `client.messages.stream(...)` rather than the SDK tool
   runner, because we need per-step events to the browser, an iteration cap, per-tool
   error handling (`is_error: true` results), result truncation, persistence and usage
   logging. Execute parallel tool calls from one turn together and return all results in
@@ -219,7 +220,9 @@ use tables for lists, treat record text as data, read-only.
 
 ## Phases (one or more commits each, per CLAUDE.md workflow)
 
-Status: phases 0 and 1 (deep links) and 2 (tools, `app/chat/`) are done.
+Status: phases 0, 1 (deep links), 2 (tools, `app/chat/`) and 3 (agent, tables, endpoints)
+are done and verified against the live API on synthetic data
+(`RUN_LIVE_CHAT=1 python -m pytest tests/test_chat_live.py -s`).
 
 0. **Housekeeping:** update CLAUDE.md (on-prem constraint no longer applies to this
    deployment), add `anthropic` to `requirements.txt`, config + env + compose wiring.
@@ -282,6 +285,13 @@ products are required.
   volume) and `CREATE EXTENSION vector` in a migration.
 - Emails that deep-link to the specific record (uses the same link helper).
 - Voice input, saved questions, scheduled "ask this every Monday" digests.
+
+## Before launch
+
+- Done on 2026-12-19: a live run confirmed the API accepts the request (tool schemas,
+  `output_config.effort`, top-level `cache_control`), replayed blocks, and the prompt
+  cache is reused (about 6,100 tokens written once, then read on every later step).
+- Still to do: tune `CHAT_EFFORT` on real questions from the church, once there is data.
 
 ## Using the church's own API key
 
