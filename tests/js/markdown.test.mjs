@@ -1,4 +1,4 @@
-// Run with: node --test tests/js   (also run by tests/test_chat_markdown_js.py)
+// Run with: node --test tests/js/markdown.test.mjs   (also run by tests/test_chat_ui.py)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

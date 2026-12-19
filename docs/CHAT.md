@@ -60,7 +60,7 @@ To switch to the church's own account: create their Console account, make a key,
 ## Tests
 
 - `python -m pytest tests/test_chat_*.py`: no key or network (a scripted stand-in model).
-- `node --test tests/js`: the Markdown renderer.
+- `node --test tests/js/markdown.test.mjs`: the Markdown renderer.
 - `RUN_BROWSER=1 python -m pytest tests/test_chat_browser.py`: real Edge, needs Playwright.
 - `RUN_LIVE_CHAT=1 python -m pytest tests/test_chat_live.py -s`: calls the real API with
   your key; costs a little.

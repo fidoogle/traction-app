@@ -221,7 +221,7 @@ use tables for lists, treat record text as data, read-only.
 ## Phases (one or more commits each, per CLAUDE.md workflow)
 
 Status: phases 0, 1 (deep links), 2 (tools, `app/chat/`), 3 (agent, tables, endpoints) and
-4 (panel UI; JS checked with `node --test tests/js`, browser-checked in Edge with `RUN_BROWSER=1 pytest tests/test_chat_browser.py`)
+4 (panel UI; JS checked with `node --test tests/js/markdown.test.mjs`, browser-checked in Edge with `RUN_BROWSER=1 pytest tests/test_chat_browser.py`)
 are done and verified against the live API on synthetic data
 (`RUN_LIVE_CHAT=1 python -m pytest tests/test_chat_live.py -s`).
 

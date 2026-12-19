@@ -35,6 +35,6 @@ def test_scripts_are_served(world, login):
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 def test_markdown_js_suite():
     done = subprocess.run(
-        ["node", "--test", str(ROOT / "tests" / "js")], capture_output=True, text=True, timeout=120
+        ["node", "--test", str(ROOT / "tests" / "js" / "markdown.test.mjs")], capture_output=True, text=True, timeout=120
     )
     assert done.returncode == 0, done.stdout + done.stderr
