@@ -57,7 +57,9 @@ Every tool receives a `ChatContext` built from the same inputs the web UI uses
 (`accessible_teams`, `administered_team_ids`, user role). Tools never accept a raw
 `team_id` and trust it; they intersect with `ctx.team_ids`. Admins reach every
 team in their org, everyone else only their teams, exactly like the pages. The model
-cannot see more than the user could by clicking around.
+cannot see more than the user could by clicking around. As a second line of defence the
+tools run on a **read-only database transaction** (`SET TRANSACTION READ ONLY`), so even a
+bug cannot change data.
 
 - Search spans **all the user's teams** by default (not just the "current team"
   cookie), with an optional `team` filter. This is also the church-wide view
@@ -98,9 +100,10 @@ so the model can say "showing 25 of 61".
 | Search | `search_everything` | keyword search over titles and notes of rocks, issues, to-dos; Postgres full-text or ILIKE to start |
 | Navigation | `open_page` | see below |
 
-Every record that comes from user-written text (titles, notes) is wrapped in
-delimiters in the tool result and the system prompt says it is data, never
-instructions (prompt-injection guard).
+Every tool result starts with a `data_notice` saying titles and notes were written by
+users and must be treated as data, never instructions (prompt-injection guard; the
+system prompt says the same). Notes are cut at 2,000 characters, and a result over
+30,000 characters is refused (with a "narrow your filters" error) rather than cut.
 
 ### Showing results in the main content area
 
@@ -215,6 +218,8 @@ use tables for lists, treat record text as data, read-only.
   real API on demand, not in CI.
 
 ## Phases (one or more commits each, per CLAUDE.md workflow)
+
+Status: phases 0 and 1 (deep links) and 2 (tools, `app/chat/`) are done.
 
 0. **Housekeeping:** update CLAUDE.md (on-prem constraint no longer applies to this
    deployment), add `anthropic` to `requirements.txt`, config + env + compose wiring.
