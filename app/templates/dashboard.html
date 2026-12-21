@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Dashboard - Traction/EOS{% endblock %}
 {% block content %}
-{% from "_macros.html" import team_badge %}
+{% from "_macros.html" import team_badge, avatar %}
 <h1>Welcome, {{ current_user.name }}</h1>
 {% set team = request.state.team_ctx.current %}
 <p class="text-muted">Showing {% if team %}<strong>{{ team.name }}</strong>{% else %}<strong>all teams</strong>{% endif %}. Use the team switcher above to change.</p>
@@ -21,6 +21,148 @@
   </div>
 </div>
 
+{% set tz = tz_of(current_user.organization.timezone) %}
+{% set mw = dash.my_week %}
+{% if mw %}
+<div class="card">
+  <h2>My week</h2>
+  {% if mw.is_empty %}
+  <p class="text-muted">You are all caught up: no overdue to-dos, off-track rocks or missed measurables.</p>
+  {% endif %}
+  {% if mw.todos %}
+  <h3 class="dash-sub">My open to-dos</h3>
+  <ul class="dash-list">
+    {% for t in mw.todos %}
+    <li><span>{{ team_badge(t.team, "sm") }} <a href="{{ t.url }}">{{ t.title }}</a></span>
+      <span class="{{ 'dash-over' if t.overdue else 'text-muted' }}">{{ t.when }}</span></li>
+    {% endfor %}
+  </ul>
+  {% if mw.todos_more %}<p class="text-muted">and {{ mw.todos_more }} more on the <a href="/todos">To-Dos page</a>.</p>{% endif %}
+  {% endif %}
+  {% if mw.rocks %}
+  <h3 class="dash-sub">My rocks that are off track</h3>
+  <ul class="dash-list">
+    {% for r in mw.rocks %}<li><span>{{ team_badge(r.team, "sm") }} <a href="{{ r.url }}">{{ r.title }}</a></span></li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% if mw.milestones %}
+  <h3 class="dash-sub">Overdue rock milestones</h3>
+  <ul class="dash-list">
+    {% for m in mw.milestones %}
+    <li><span>{{ team_badge(m.team, "sm") }} <a href="{{ m.url }}">{{ m.title }}</a> <span class="text-muted">({{ m.rock }})</span></span>
+      <span class="dash-over">{{ m.when }}</span></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if mw.off_goal %}
+  <h3 class="dash-sub">My measurables off goal</h3>
+  <ul class="dash-list">
+    {% for g in mw.off_goal %}
+    <li><span>{{ team_badge(g.team, "sm") }} <a href="{{ g.url }}">{{ g.name }}</a></span>
+      <span class="dash-over">{{ g.actual }} (goal {{ g.goal }})</span></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if dash.rollup %}
+{% set ru = dash.rollup %}
+<div class="card">
+  <h2>Across the church</h2>
+  {% if ru.is_empty %}
+  <p class="text-muted">Every team has a meeting scheduled and recent activity, and nobody has overdue work.</p>
+  {% endif %}
+  {% if ru.people %}
+  <h3 class="dash-sub">Most overdue work</h3>
+  <ul class="dash-list">
+    {% for p in ru.people %}
+    <li><span>{{ avatar(p.person) }} {{ p.person.name }}</span>
+      <span>
+        {% if p.overdue %}<a class="dash-over" href="{{ p.todos_url }}">{{ p.overdue }} overdue to-do{{ '' if p.overdue == 1 else 's' }}</a>{% endif %}
+        {% if p.off_track %}<a class="dash-over" href="{{ p.rocks_url }}">{{ p.off_track }} off-track rock{{ '' if p.off_track == 1 else 's' }}</a>{% endif %}
+      </span></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if ru.no_meeting %}
+  <h3 class="dash-sub">No meeting scheduled</h3>
+  <p>{% for t in ru.no_meeting %}{{ team_badge(t, "sm") }} {{ t.name }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  {% endif %}
+  {% if ru.quiet %}
+  <h3 class="dash-sub">No changes in the last 30 days</h3>
+  <p>{% for t in ru.quiet %}{{ team_badge(t, "sm") }} {{ t.name }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  {% endif %}
+</div>
+{% endif %}
+
+{% for a in dash.attention %}
+<div class="card">
+  <h2>{{ team_badge(a.team, "sm", crown=true) }} {{ a.team.name }}: needs your attention</h2>
+  {% if a.is_empty %}<p class="text-muted">Nothing is overdue, off track or missing.</p>{% endif %}
+  {% if a.overdue_by_person %}
+  <h3 class="dash-sub">Overdue to-dos</h3>
+  <ul class="dash-list">
+    {% for o in a.overdue_by_person %}
+    <li><span>{{ avatar(o.person) }} {{ o.person.name }}</span>
+      <a class="dash-over" href="{{ o.url }}">{{ o.count }} overdue</a></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if a.off_track_rocks %}
+  <h3 class="dash-sub">Off-track rocks</h3>
+  <ul class="dash-list">
+    {% for r in a.off_track_rocks %}
+    <li><a href="{{ r.url }}">{{ r.title }}</a><span>{{ avatar(r.owner) }} {{ r.owner.name }}</span></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if a.scorecard_gaps %}
+  <h3 class="dash-sub">Scorecard not filled in for last week</h3>
+  <ul class="dash-list">
+    {% for g in a.scorecard_gaps %}
+    <li><a href="{{ g.url }}">{{ g.name }}</a><span>{% if g.owner %}{{ avatar(g.owner) }} {{ g.owner.name }}{% else %}<span class="text-muted">no owner</span>{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if a.vacant_seats %}
+  <h3 class="dash-sub">Vacant seats</h3>
+  <ul class="dash-list">
+    {% for s in a.vacant_seats %}<li><a href="{{ s.url }}">{{ s.title }}</a></li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% if a.next_meeting %}
+  <p class="text-muted">Next meeting {{ format_short(a.next_meeting.scheduled_start, tz) }}, with {{ a.open_issues }} open issue{{ '' if a.open_issues == 1 else 's' }}.</p>
+  {% endif %}
+</div>
+{% endfor %}
+
+<div class="card">
+  <h2>Team health</h2>
+  {% if dash.health %}
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Team</th><th>Rocks done</th><th>Off-track rocks</th><th>Open issues</th><th>Overdue to-dos</th><th>Off-goal measurables</th><th>Vacant seats</th></tr></thead>
+    <tbody>
+      {% for h in dash.health %}
+      <tr>
+        <td data-sort="{{ h.team.name }}">{{ team_badge(h.team) }}</td>
+        <td>{{ h.rocks_label }}</td>
+        <td>{% if h.summary.rocks_off_track %}<span class="dash-over">{{ h.summary.rocks_off_track | length }}</span>{% else %}0{% endif %}</td>
+        <td>{{ h.summary.open_issues }}</td>
+        <td>{% if h.summary.overdue_todos %}<span class="dash-over">{{ h.summary.overdue_todos }}</span>{% else %}0{% endif %}</td>
+        <td>{% if h.summary.off_goal %}<span class="dash-over">{{ h.summary.off_goal | length }}</span>{% else %}0{% endif %}</td>
+        <td>{{ h.vacant_seats }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p>You are not on a team yet.</p>
+  {% endif %}
+</div>
+
 <div class="card">
   <h2>Upcoming meetings</h2>
   {% if upcoming_meetings %}
@@ -28,7 +170,6 @@
   <table>
     <thead><tr><th>Team</th><th>Date</th></tr></thead>
     <tbody>
-      {% set tz = tz_of(current_user.organization.timezone) %}
       {% for meeting in upcoming_meetings %}
       <tr>
         <td data-sort="{{ meeting.team.name }}">{{ team_badge(meeting.team) }}</td>

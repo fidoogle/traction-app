@@ -223,6 +223,21 @@ Postgres), with migrations applied automatically on container start.
       in use nearby), add a 2px ring (#FFFFFF on dark, #1A1A1A on light
       backgrounds) instead of recolouring.
 
+## Dashboard
+
+Done (phase 1): role-aware widgets with no AI (app/core/dashboard.py): My week,
+team health, a needs-attention panel per team a person administers, and an admin
+roll-up under All teams.
+
+- [ ] Dashboard AI briefing (phase 2): on-demand, cached once a day per access scope
+      (role + team set, never shared across different access), for every role
+      including viewers. Hidden when no API key. Counts against the chat limits.
+- [ ] Meeting prep brief and pattern spotting across notes/issues (phase 3).
+- [ ] Admin ops strip (phase 4): failed emails, chat usage and spend vs budget. Needs the
+      separate chat usage table noted below.
+- [ ] Dashboard widgets could link the per-person overdue counts to a To-Dos filter
+      that the page already honours (`?owner=`); add the same for measurables.
+
 ## Chat assistant (see PLAN-CHAT.md)
 
 - [ ] Emails that link to the specific item. Every email links to a list page
