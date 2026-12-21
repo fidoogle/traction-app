@@ -55,6 +55,7 @@ def prune_chat(state: WorkerState, now: datetime) -> None:
             if settings.chat_retention_days > 0:
                 removed = store.prune_old_threads(db, settings.chat_retention_days)
             briefing.prune(db, now.date())
+            store.prune_old_usage(db)
             db.commit()
         if removed:
             logger.info("Chat: deleted %d thread(s) older than %d days", removed, settings.chat_retention_days)

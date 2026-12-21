@@ -205,6 +205,7 @@ def answer(
                     thread = store.get_thread(db, user_id, thread_id)
                     store.add_message(db, thread, "assistant", "assistant", blocks,
                                       model=final.model, **usage)
+                    store.record_usage(db, thread.org_id, user_id, "chat", final.model, usage)
                     db.commit()
                 if final.stop_reason == "max_tokens":
                     yield {"type": "notice", "text": "The answer was cut short. Ask me to continue."}
@@ -234,6 +235,7 @@ def answer(
                 store.add_message(db, thread, "assistant", "assistant", blocks,
                                   model=final.model, **usage)
                 store.add_message(db, thread, "tool_results", "user", results)
+                store.record_usage(db, thread.org_id, user_id, "chat", final.model, usage)
                 db.commit()
             messages.append({"role": "assistant", "content": blocks})
             messages.append({"role": "user", "content": results})

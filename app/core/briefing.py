@@ -373,7 +373,7 @@ def _ask_model(facts: dict[str, Any], client: Any, system: str) -> tuple[str, st
 
 def make(
     db: Session, user: User, key: str, today: date, facts: dict[str, Any], urls: dict[str, str],
-    client: Optional[Any] = None, system: str = SYSTEM_PROMPT,
+    client: Optional[Any] = None, system: str = SYSTEM_PROMPT, kind: str = "briefing",
 ) -> DashboardBriefing:
     """Write today's briefing for this view (or rewrite it) and keep it."""
     if not settings.chat_configured and client is None:
@@ -384,6 +384,10 @@ def make(
         raise BriefingError(str(limit)) from limit
 
     text, model, tokens_in, tokens_out = _ask_model(facts, client or agent.get_client(), system)
+    # The call is paid for even if saving the text fails below, so count it first.
+    store.record_usage(db, user.org_id, user.id, kind, model,
+                       {"input_tokens": tokens_in, "output_tokens": tokens_out})
+    db.commit()
     row = get_today(db, user, key, today)
     if row is None:
         row = DashboardBriefing(org_id=user.org_id, user_id=user.id, scope_key=key, for_date=today)

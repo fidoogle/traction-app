@@ -13,7 +13,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.models import ChatMessage, ChatThread, DashboardBriefing
+from app.models import AiUsage, ChatMessage, ChatThread
 
 MAX_QUESTION_CHARS = 4000
 MAX_QUESTIONS_PER_THREAD = 40
@@ -89,31 +89,42 @@ def month_start(now: Optional[datetime] = None) -> datetime:
     return now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
 
 
+def record_usage(
+    db: Session, org_id: uuid.UUID, user_id: Optional[uuid.UUID], kind: str, model: str,
+    usage: dict[str, int],
+) -> None:
+    """Remember one AI call's token counts (add to the caller's transaction)."""
+    db.add(
+        AiUsage(
+            org_id=org_id, user_id=user_id, kind=kind, model=model or "",
+            input_tokens=usage.get("input_tokens", 0), output_tokens=usage.get("output_tokens", 0),
+            cache_read_tokens=usage.get("cache_read_tokens", 0),
+            cache_write_tokens=usage.get("cache_write_tokens", 0),
+        )
+    )
+
+
+def tokens_in_month(db: Session, org_id: uuid.UUID, start: datetime, end: Optional[datetime] = None) -> int:
+    query = select(
+        func.coalesce(
+            func.sum(AiUsage.input_tokens + AiUsage.output_tokens + AiUsage.cache_read_tokens
+                     + AiUsage.cache_write_tokens),
+            0,
+        )
+    ).where(AiUsage.org_id == org_id, AiUsage.created_at >= start)
+    if end is not None:
+        query = query.where(AiUsage.created_at < end)
+    return db.scalar(query) or 0
+
+
 def tokens_this_month(db: Session, org_id: uuid.UUID) -> int:
-    """Chat plus Dashboard briefings (a rewritten briefing is counted once, as it stands)."""
-    briefings = (
-        db.scalar(
-            select(func.coalesce(func.sum(DashboardBriefing.input_tokens + DashboardBriefing.output_tokens), 0))
-            .where(DashboardBriefing.org_id == org_id, DashboardBriefing.created_at >= month_start())
-        )
-        or 0
-    )
-    return briefings + (
-        db.scalar(
-            select(
-                func.coalesce(
-                    func.sum(
-                        ChatMessage.input_tokens + ChatMessage.output_tokens
-                        + ChatMessage.cache_read_tokens + ChatMessage.cache_write_tokens
-                    ),
-                    0,
-                )
-            )
-            .join(ChatThread, ChatMessage.thread_id == ChatThread.id)
-            .where(ChatThread.org_id == org_id, ChatMessage.created_at >= month_start())
-        )
-        or 0
-    )
+    """Everything the organization has used this calendar month: chat, briefings and prep."""
+    return tokens_in_month(db, org_id, month_start())
+
+
+def prune_old_usage(db: Session, days: int = 400) -> int:
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    return db.execute(delete(AiUsage).where(AiUsage.created_at < cutoff)).rowcount
 
 
 def check_limits(

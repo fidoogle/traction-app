@@ -1,5 +1,6 @@
 from app.models.activity import ActivityLog
 from app.models.base import Base
+from app.models.ai_usage import AiUsage
 from app.models.briefing import DashboardBriefing
 from app.models.chat import ChatMessage, ChatThread
 from app.models.enums import (
@@ -46,6 +47,7 @@ __all__ = [
     "Issue",
     "Todo",
     "Meeting",
+    "AiUsage",
     "DashboardBriefing",
     "Seat",
     "VTO",

@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.core.digest import MAX_ITEMS, TeamSummary, _latest_results, _team_summary, current_quarter
 from app.core.due_emails import due_label
+from app.core.ops import build_ops
 from app.core.links import entity_url, list_url
 from app.models import (
     ActivityLog,
@@ -111,6 +112,7 @@ class Dashboard:
     health: list[TeamHealth] = field(default_factory=list)
     attention: list[TeamAttention] = field(default_factory=list)
     rollup: Optional[Rollup] = None
+    ops: Optional[object] = None  # the admin's usage and email strip (app/core/ops.py)
 
 
 # --- pieces -----------------------------------------------------------------
@@ -388,6 +390,7 @@ def build_dashboard(
     managed = [t for t in scope_teams if t.id in admin_team_ids]
     if user.role == UserRole.ADMIN and all_teams:
         dash.rollup = _rollup(db, scope_teams, today)  # the whole church, then each team below
+        dash.ops = build_ops(db, user)
     if managed:
         dash.attention = _attention(db, managed, today)
         by_team = {h.team.id: h for h in dash.health}

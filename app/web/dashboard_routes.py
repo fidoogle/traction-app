@@ -151,7 +151,7 @@ def make_prep(
         if row is None or briefing.display(row).can_refresh:
             facts, urls = briefing.build_prep_facts(db, team, today, context["briefing_tz"])
             try:
-                row = briefing.make(db, current_user, key, today, facts, urls, system=briefing.PREP_PROMPT)
+                row = briefing.make(db, current_user, key, today, facts, urls, system=briefing.PREP_PROMPT, kind="prep")
             except briefing.BriefingError as exc:
                 context["prep_error"] = str(exc)
         context["prep"] = briefing.display(row) if row else None

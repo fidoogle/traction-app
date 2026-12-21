@@ -70,6 +70,12 @@ To switch to the church's own account: create their Console account, make a key,
 
 ## Watching it
 
+- Admins see a "How the app is running" card on the Dashboard under All teams: tokens used
+  this month against `CHAT_MONTHLY_TOKEN_BUDGET` (turns to a warning at 80%), split into chat,
+  briefings and meeting prep, last month's total, and how many emails failed. Token counts are
+  kept in their own table (`ai_usage`, one row per call, counts only, kept 400 days), so
+  deleting old chats doesn't lower the total.
+
 - `docker compose logs app | grep "chat step"` shows each model call with the user, model
   and token counts (including cache reads).
 - Spend is in the Anthropic Console.

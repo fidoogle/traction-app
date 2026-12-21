@@ -771,6 +771,11 @@ button.secondary:hover { background: var(--bg); }
 .dash-over { color: var(--off-track); font-weight: 600; }
 a.dash-over { text-decoration: none; margin-left: 0.5rem; }
 
+/* Admin usage strip. */
+.ops-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; }
+.ops-bar { width: 100%; height: 0.6rem; accent-color: var(--brand); }
+.ops-bar.ops-warn { accent-color: var(--off-track); }
+
 /* Per-team sections for an admin looking at every team. */
 .team-seg { border-top: 1px solid var(--border); padding: 0.5rem 0; }
 .team-seg summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; padding: 0.25rem 0; }

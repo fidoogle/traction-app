@@ -240,8 +240,10 @@ roll-up under All teams.
       All teams gets a collapsible section per team. Still open: let members see a prep without
       people's names; last meeting's to-dos once the app records them; the Meetings page could offer the prep
       beside the meeting; themes across rocks and to-do titles too.
-- [ ] Admin ops strip (phase 4): failed emails, chat usage and spend vs budget. Needs the
-      separate chat usage table noted below.
+- [ ] Ops strip follow-ups. Done (phase 4): admin strip on Dashboard > All teams (AI tokens vs
+      the monthly limit, by kind, last month; email sent/failed). Still open: a spend estimate
+      in dollars (needs a price setting); warn admins by email when use passes 80%; show
+      backups and disk space once backups are on; per-person AI use if the church wants it.
 - [ ] Dashboard widgets could link the per-person overdue counts to a To-Dos filter
       that the page already honours (`?owner=`); add the same for measurables.
 
@@ -264,6 +266,3 @@ roll-up under All teams.
       migration. Found while adding the chat tables; left alone there.
 - [ ] Chat: the browser test does not cover the Stop button mid-answer, the "not
       configured" state, or a `navigate` link that jumps to the page by itself.
-- [ ] Chat: the monthly token budget is counted from stored messages, so with
-      `CHAT_RETENTION_DAYS` under about 31 it undercounts. Keep a separate usage table if
-      the budget is ever used with short retention.

@@ -68,6 +68,42 @@
 </div>
 {% endif %}
 
+{% if dash.ops %}
+{% set ai = dash.ops.ai %}{% set em = dash.ops.email %}
+<div class="card">
+  <h2>How the app is running</h2>
+  <div class="ops-grid">
+    <div>
+      <h3 class="dash-sub">AI use this month</h3>
+      {% if not ai.configured %}
+      <p class="text-muted">The AI assistant is not set up (no API key), so chat and briefings are off.</p>
+      {% else %}
+      <p><strong>{{ '{:,}'.format(ai.tokens) }}</strong> tokens{% if ai.budget %} of {{ '{:,}'.format(ai.budget) }} ({{ (ai.share * 100) | round | int }}%){% else %} <span class="text-muted">(no monthly limit set)</span>{% endif %}</p>
+      {% if ai.budget %}<progress class="ops-bar{{ ' ops-warn' if ai.warn }}" max="{{ ai.budget }}" value="{{ [ai.tokens, ai.budget] | min }}"></progress>{% endif %}
+      {% if ai.warn %}<p class="dash-over">{{ 'The monthly limit has been reached: chat and briefings are paused until next month or the limit is raised.' if ai.share >= 1 else 'Nearing the monthly limit.' }}</p>{% endif %}
+      <ul class="dash-list">
+        {% for label, tokens in ai.by_kind %}<li><span>{{ label }}</span><span class="text-muted">{{ '{:,}'.format(tokens) }}</span></li>{% endfor %}
+      </ul>
+      <p class="text-muted">{{ ai.calls }} call{{ '' if ai.calls == 1 else 's' }} by {{ ai.people }} {{ 'person' if ai.people == 1 else 'people' }}. Last month: {{ '{:,}'.format(ai.last_month_tokens) }} tokens.</p>
+      {% endif %}
+    </div>
+    <div>
+      <h3 class="dash-sub">Email</h3>
+      {% if not em.configured %}
+      <p class="text-muted">Email is not set up, so the app sends none. Everything else works.</p>
+      {% else %}
+      <p>{{ em.sent_24h }} sent in the last 24 hours.</p>
+      {% if em.failed_24h or em.failed_7d %}
+      <p class="dash-over">{{ em.failed_24h }} failed in the last 24 hours, {{ em.failed_7d }} in the last 7 days. <a href="/settings">See which on Settings</a>.</p>
+      {% else %}
+      <p class="text-muted">None have failed in the last 7 days.</p>
+      {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
 {% if dash.rollup %}
 {% set ru = dash.rollup %}
 <div class="card">
