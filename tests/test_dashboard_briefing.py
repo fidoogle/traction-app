@@ -332,7 +332,7 @@ def test_prep_without_a_key_offers_nothing(world, login, monkeypatch):
 
 
 def test_item_notes_are_sent_with_the_item_and_cut_short(world, login, model):
-    from app.models import Rock, RockMilestone
+    from app.models import Rock
 
     long_note = "Context " + "x" * 3000
     with SessionLocal() as db:

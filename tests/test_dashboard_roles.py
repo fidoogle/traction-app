@@ -113,7 +113,7 @@ def test_admin_under_all_teams_gets_the_church_wide_roll_up(world, login):
     # ...and below it, one section for every team in the org (and none from another org).
     by_team = html.split("By team", 1)[1]
     for name in ("Alpha", "Bravo", "Charlie"):
-        assert f'<details class="team-seg"' in by_team and f'data-name="{name}"' in by_team
+        assert '<details class="team-seg"' in by_team and f'data-name="{name}"' in by_team
     assert 'data-name="Xray"' not in html
     assert "needs your attention" not in html  # the per-team heading is for the one-team view
 
