@@ -1,0 +1,22 @@
+{# Meeting prep for one team: shown inside that team's "needs your attention" card, and
+   returned whole by the Prepare / Refresh button. #}
+{% if briefing_on %}
+<div class="prep" id="prep-{{ prep_team.id }}">
+  <h3 class="dash-sub">Meeting prep <span class="text-muted briefing-meta">AI-written{% if prep %} &middot; {{ format_short(prep.created_at, briefing_tz) }}{% endif %}</span></h3>
+  {% if prep_error %}<p class="error" role="alert">{{ prep_error }}</p>{% endif %}
+  {% if prep %}
+  <ul class="briefing-lines">
+    {% for line in prep.lines %}
+    <li>{{ line.text }}{% for url in line.links %} <a class="briefing-link" href="{{ url }}">{{ 'View' if line.links | length == 1 else 'View ' ~ loop.index }}</a>{% endfor %}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if not prep or prep.can_refresh %}
+  <button type="button" class="secondary" hx-post="/dashboard/prep/{{ prep_team.id }}" hx-target="#prep-{{ prep_team.id }}"
+          hx-swap="outerHTML" hx-disabled-elt="this" hx-indicator="#prep-{{ prep_team.id }}">
+    {{ 'Refresh' if prep else 'Prepare my meeting' }}
+  </button>
+  <span class="text-muted briefing-wait">Writing&hellip; this takes a few seconds.</span>
+  {% endif %}
+</div>
+{% endif %}

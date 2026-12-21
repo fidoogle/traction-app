@@ -133,6 +133,7 @@
     {% for s in a.vacant_seats %}<li><a href="{{ s.url }}">{{ s.title }}</a></li>{% endfor %}
   </ul>
   {% endif %}
+  {% set prep_team = a.team %}{% set prep = preps.get(a.team.id) %}{% include "_prep.html" %}
   {% if a.next_meeting %}
   <p class="text-muted">Next meeting {{ format_short(a.next_meeting.scheduled_start, tz) }}, with {{ a.open_issues }} open issue{{ '' if a.open_issues == 1 else 's' }}.</p>
   {% endif %}

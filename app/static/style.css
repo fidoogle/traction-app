@@ -778,7 +778,8 @@ a.dash-over { text-decoration: none; margin-left: 0.5rem; }
 .briefing-lines li { margin-bottom: 0.4rem; }
 .briefing-link { font-size: 0.85rem; margin-left: 0.25rem; }
 .briefing-wait { display: none; margin-left: 0.5rem; font-size: 0.85rem; }
-#briefing.htmx-request .briefing-wait { display: inline; }
+#briefing.htmx-request .briefing-wait,
+.prep.htmx-request .briefing-wait { display: inline; }
 
 table { width: 100%; border-collapse: collapse; }
 

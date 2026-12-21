@@ -26,6 +26,16 @@ overdue work, teams with no meeting). People Analyzer data, personnel notes and 
 notes are never sent. Each briefing belongs to one person and one view; nobody else sees it.
 Old ones are deleted by the worker after 7 days. Code: `app/core/briefing.py`.
 
+The briefing also gets the titles (and open/resolved/dropped status) of issues raised on the
+teams on screen in the last 90 days, so it can point out themes that keep coming back. Titles
+only: no notes.
+
+**Meeting prep.** On each team a person administers, the "needs your attention" card has a
+"Prepare my meeting" button. It writes a short brief for that one team: what to celebrate,
+scorecard misses (with streaks) and gaps, off-track rocks and overdue milestones, overdue
+to-dos by owner, and which open issues to take first. Only that team's data is sent, only
+team admins (and admins) can ask, and it is kept for the day for the person who asked.
+
 ## Turning it on
 
 1. In the Anthropic Console create an API key (its own workspace) and set a monthly spend

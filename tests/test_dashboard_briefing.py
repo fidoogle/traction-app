@@ -215,3 +215,114 @@ def test_it_counts_against_the_monthly_budget(world, login, model, monkeypatch):
     html = ask(login("vic")).text
     assert "allowance" in html
     assert client.requests == []
+
+
+# --- phase 3: themes and meeting prep -----------------------------------------------------------
+
+
+def make_team_admin(world, user, team):
+    with SessionLocal() as db:
+        m = db.scalar(select(TeamMembership).where(
+            TeamMembership.user_id == world[user], TeamMembership.team_id == world[f"team_{team}"]))
+        m.is_team_admin = True
+        db.commit()
+
+
+def prep(browser, team_id):
+    return browser.post(f"/dashboard/prep/{team_id}")
+
+
+def test_the_overview_gets_recent_issue_history_and_is_asked_to_find_themes(world, login, model):
+    with SessionLocal() as db:
+        db.add_all([Issue(team_id=world["team_alpha"], title="Not enough nursery volunteers", priority=1),
+                    Issue(team_id=world["team_bravo"], title="Volunteer shortage in AV", priority=1)])
+        db.commit()
+    client = model(says("- Volunteers are a theme across two teams."))
+    ask(login("admin"))
+    facts = facts_sent(client)
+    titles = json.dumps(facts["issues_raised_in_last_90_days"])
+    assert "nursery volunteers" in titles and "Volunteer shortage" in titles
+    assert "themes" in client.requests[0]["system"].lower()
+    assert "Xray" not in json.dumps(facts)
+
+
+def test_meeting_prep_is_for_one_team_and_only_its_admins(world, login, model):
+    make_team_admin(world, "mia", "alpha")
+    add_overdue_todo(world, "mia", "alpha", "Mia alpha late")
+    add_overdue_todo(world, "mia", "bravo", "Mia bravo late")
+    client = model(says("- Follow up on the overdue to-do. [r1]"))
+    mia = login("mia")
+    html = prep(mia, world["team_alpha"]).text
+    assert "Follow up on the overdue to-do." in html and "Prepare" not in html
+    facts = facts_sent(client)
+    blob = json.dumps(facts)
+    assert facts["team"] == "Alpha"
+    assert "Mia alpha late" in blob and "Mia bravo late" not in blob and "bravo" not in blob.lower()
+    assert "alpha issue" in blob and "charlie" not in blob.lower()
+    assert "PREP" not in client.requests[0]["system"] and "meeting-prep" in client.requests[0]["system"]
+
+
+def test_meeting_prep_is_refused_for_everyone_else(world, login, model):
+    make_team_admin(world, "mia", "alpha")
+    client = model(says("- Never asked."))
+    assert prep(login("mia"), world["team_bravo"]).status_code == 403  # a member there, not an admin
+    assert prep(login("max"), world["team_alpha"]).status_code == 403  # not on the team
+    assert prep(login("vic"), world["team_alpha"]).status_code == 403  # viewer
+    assert prep(login("other"), world["team_alpha"]).status_code == 403  # other organization
+    assert client.requests == []
+
+
+def test_an_admin_can_prepare_any_team_in_their_org_but_not_another_orgs(world, login, model):
+    client = model(says("- Alpha is steady."))
+    admin = login("admin")
+    assert prep(admin, world["team_alpha"]).status_code == 200
+    assert prep(admin, world["team_xray"]).status_code in (403, 404)
+    assert len(client.requests) == 1
+
+
+def test_the_prep_is_kept_and_shown_on_the_dashboard_next_to_the_team(world, login, model):
+    make_team_admin(world, "mia", "alpha")
+    client = model(says("- Take the nursery issue first. [r1]"))
+    mia = login("mia")
+    page = mia.get("/").text
+    assert "Prepare my meeting" in page and client.requests == []  # nothing is sent on opening
+    prep(mia, world["team_alpha"])
+    page = mia.get("/").text
+    assert "Take the nursery issue first." in page and "Prepare my meeting" not in page
+    assert len(client.requests) == 1
+    # Not shown to someone else, even another admin of the same team.
+    make_team_admin(world, "admin", "alpha")
+    assert "Take the nursery issue first." not in login("admin").get("/").text
+
+
+def test_the_prep_has_scorecard_streaks_and_gaps(world, login, model):
+    make_team_admin(world, "mia", "alpha")
+    from app.models import Measurable as M, Scorecard as S, ScorecardEntry as E
+    start = date.today() - timedelta(days=28)  # week 5 now; latest finished week is 4
+    with SessionLocal() as db:
+        card = S(org_id=world["org"], team_id=world["team_alpha"], name="Run", start_date=start)
+        db.add(card)
+        db.flush()
+        miss = M(scorecard_id=card.id, owner_id=world["mia"], name="Attendance", unit="number",
+                 goal_value=100, goal_direction="gte", position=1)
+        blank = M(scorecard_id=card.id, owner_id=None, name="Giving", unit="number",
+                  goal_value=5, goal_direction="gte", position=2)
+        db.add_all([miss, blank])
+        db.flush()
+        db.add_all([E(measurable_id=miss.id, week_number=w, actual_value=50) for w in (2, 3, 4)]
+                   + [E(measurable_id=miss.id, week_number=1, actual_value=150)])
+        db.commit()
+    client = model(says("- Attendance has slipped."))
+    prep(login("mia"), world["team_alpha"])
+    card = facts_sent(client)["scorecard_latest_week"]
+    assert card["missed_goal"][0]["name"] == "Attendance"
+    assert card["missed_goal"][0]["weeks_missed_in_a_row"] == 3
+    assert "Giving" in [b["name"] for b in card["not_filled_in"]]
+
+
+def test_prep_without_a_key_offers_nothing(world, login, monkeypatch):
+    make_team_admin(world, "mia", "alpha")
+    monkeypatch.setattr(settings, "anthropic_api_key", "")
+    mia = login("mia")
+    assert "Prepare my meeting" not in mia.get("/").text
+    assert 'class="prep"' not in prep(mia, world["team_alpha"]).text
