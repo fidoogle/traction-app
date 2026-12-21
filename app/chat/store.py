@@ -13,7 +13,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.models import ChatMessage, ChatThread
+from app.models import ChatMessage, ChatThread, DashboardBriefing
 
 MAX_QUESTION_CHARS = 4000
 MAX_QUESTIONS_PER_THREAD = 40
@@ -90,7 +90,15 @@ def month_start(now: Optional[datetime] = None) -> datetime:
 
 
 def tokens_this_month(db: Session, org_id: uuid.UUID) -> int:
-    return (
+    """Chat plus Dashboard briefings (a rewritten briefing is counted once, as it stands)."""
+    briefings = (
+        db.scalar(
+            select(func.coalesce(func.sum(DashboardBriefing.input_tokens + DashboardBriefing.output_tokens), 0))
+            .where(DashboardBriefing.org_id == org_id, DashboardBriefing.created_at >= month_start())
+        )
+        or 0
+    )
+    return briefings + (
         db.scalar(
             select(
                 func.coalesce(

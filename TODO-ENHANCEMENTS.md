@@ -229,9 +229,12 @@ Done (phase 1): role-aware widgets with no AI (app/core/dashboard.py): My week,
 team health, a needs-attention panel per team a person administers, and an admin
 roll-up under All teams.
 
-- [ ] Dashboard AI briefing (phase 2): on-demand, cached once a day per access scope
-      (role + team set, never shared across different access), for every role
-      including viewers. Hidden when no API key. Counts against the chat limits.
+- [ ] Dashboard briefing follow-ups. Done (phase 2): on-demand, kept for the day per person
+      and view, for every role, hidden without a key, counted in the monthly budget. Still
+      open: share one team-level briefing between people with identical access (today each
+      person pays for their own); pre-generate overnight in the worker if people want it
+      waiting; let the briefing use the chat's lookup tools for deeper questions (notes,
+      trends) once phase 3 needs them.
 - [ ] Meeting prep brief and pattern spotting across notes/issues (phase 3).
 - [ ] Admin ops strip (phase 4): failed emails, chat usage and spend vs budget. Needs the
       separate chat usage table noted below.

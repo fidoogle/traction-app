@@ -771,6 +771,15 @@ button.secondary:hover { background: var(--bg); }
 .dash-over { color: var(--off-track); font-weight: 600; }
 a.dash-over { text-decoration: none; margin-left: 0.5rem; }
 
+/* AI briefing card. */
+.briefing-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.briefing-meta { font-size: 0.8rem; }
+.briefing-lines { margin: 0.5rem 0 1rem; padding-left: 1.25rem; }
+.briefing-lines li { margin-bottom: 0.4rem; }
+.briefing-link { font-size: 0.85rem; margin-left: 0.25rem; }
+.briefing-wait { display: none; margin-left: 0.5rem; font-size: 0.85rem; }
+#briefing.htmx-request .briefing-wait { display: inline; }
+
 table { width: 100%; border-collapse: collapse; }
 
 /* Lets a wide table scroll horizontally within its own box instead of

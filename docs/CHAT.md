@@ -11,6 +11,21 @@ else is sent. People Analyzer data and personnel notes are never sent: no tool r
 Each person sees only their own conversations. Tools show only what that person could
 open in the app (same team rules as the web pages).
 
+## Dashboard briefing
+
+The Dashboard has a "Briefing" card: a few AI-written lines on where things stand. It is
+written only when someone clicks "Write my briefing", then kept for the rest of the day
+(Refresh works after 10 minutes). It uses the same API key and the monthly budget, and is
+hidden when no key is set.
+
+What is sent: the figures and item titles the Dashboard already shows that person, plus the
+titles of open issues on the teams on screen. So a viewer's briefing holds team totals only,
+a member's adds their own items, a team admin's adds the people on the teams they administer,
+and only an admin looking at "All teams" gets the church-wide roll-up (people with the most
+overdue work, teams with no meeting). People Analyzer data, personnel notes and issue/to-do
+notes are never sent. Each briefing belongs to one person and one view; nobody else sees it.
+Old ones are deleted by the worker after 7 days. Code: `app/core/briefing.py`.
+
 ## Turning it on
 
 1. In the Anthropic Console create an API key (its own workspace) and set a monthly spend
@@ -59,7 +74,7 @@ To switch to the church's own account: create their Console account, make a key,
 
 ## Tests
 
-- `python -m pytest tests/test_chat_*.py`: no key or network (a scripted stand-in model).
+- `python -m pytest tests/test_chat_*.py tests/test_dashboard_briefing.py`: no key or network (a scripted stand-in model).
 - `node --test tests/js/markdown.test.mjs`: the Markdown renderer.
 - `RUN_BROWSER=1 python -m pytest tests/test_chat_browser.py`: real Edge, needs Playwright.
 - `RUN_LIVE_CHAT=1 python -m pytest tests/test_chat_live.py -s`: calls the real API with

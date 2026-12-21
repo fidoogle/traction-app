@@ -61,6 +61,16 @@ class FakeClient:
         self.requests = []
         self.messages = self
 
+    def create(self, **params):
+        """The non-streaming call (the Dashboard briefing uses it)."""
+        self.requests.append(copy.deepcopy(params))
+        if not self.script:
+            raise AssertionError("the assistant was asked for more than the test scripted")
+        item = self.script.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
     def stream(self, **params):
         self.requests.append(copy.deepcopy(params))
         if not self.script:

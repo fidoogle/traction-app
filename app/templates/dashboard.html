@@ -21,6 +21,8 @@
   </div>
 </div>
 
+{% include "_briefing.html" %}
+
 {% set tz = tz_of(current_user.organization.timezone) %}
 {% set mw = dash.my_week %}
 {% if mw %}

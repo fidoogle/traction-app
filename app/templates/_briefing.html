@@ -1,0 +1,29 @@
+{# The AI briefing card. Rendered inside the Dashboard and again as the reply to the
+   Generate / Refresh button (which swaps this whole card). #}
+{% if briefing_on %}
+<div class="card" id="briefing">
+  <div class="briefing-head">
+    <h2>Briefing</h2>
+    <span class="text-muted briefing-meta">AI-written from what this page shows{% if briefing %} &middot; {{ format_short(briefing.created_at, briefing_tz) }}{% endif %}</span>
+  </div>
+  {% if briefing_error %}<p class="error" role="alert">{{ briefing_error }}</p>{% endif %}
+  {% if briefing %}
+  <ul class="briefing-lines">
+    {% for line in briefing.lines %}
+    <li>{{ line.text }}{% for url in line.links %} <a class="briefing-link" href="{{ url }}">{{ 'View' if line.links | length == 1 else 'View ' ~ loop.index }}</a>{% endfor %}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if not briefing %}
+  <p class="text-muted">A short summary of where things stand and what needs attention. It is written when you ask, then kept for the rest of the day.</p>
+  {% endif %}
+  {% if not briefing or briefing.can_refresh %}
+  <button type="button" class="secondary" hx-post="/dashboard/briefing" hx-target="#briefing" hx-swap="outerHTML"
+          hx-disabled-elt="this" hx-indicator="#briefing">
+    {{ 'Refresh' if briefing else 'Write my briefing' }}
+  </button>
+  <span class="text-muted briefing-wait">Writing&hellip; this takes a few seconds.</span>
+  {% endif %}
+  <p class="chat-fineprint">Written by AI from the figures and titles on this page. It can be wrong, so check the links. It only uses what you have access to.</p>
+</div>
+{% endif %}

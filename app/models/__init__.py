@@ -1,5 +1,6 @@
 from app.models.activity import ActivityLog
 from app.models.base import Base
+from app.models.briefing import DashboardBriefing
 from app.models.chat import ChatMessage, ChatThread
 from app.models.enums import (
     GoalDirection,
@@ -45,6 +46,7 @@ __all__ = [
     "Issue",
     "Todo",
     "Meeting",
+    "DashboardBriefing",
     "Seat",
     "VTO",
     "PeopleAnalyzerEntry",

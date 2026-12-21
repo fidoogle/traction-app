@@ -346,7 +346,11 @@ def test_the_worker_prunes_once_a_day_even_with_email_off(world, monkeypatch):
 def test_retention_zero_keeps_everything(world, monkeypatch):
     from app import worker
 
+    old = uuid.UUID(thread_of(run(world, "mia", "Old", FakeClient(says("a")))))
+    with SessionLocal() as db:
+        db.get(ChatThread, old).updated_at = datetime.now(timezone.utc) - timedelta(days=1000)
+        db.commit()
     monkeypatch.setattr(settings, "chat_retention_days", 0)
-    state = worker.WorkerState()
-    worker.prune_chat(state, datetime.now(timezone.utc))
-    assert state.chat_pruned_on is None
+    worker.prune_chat(worker.WorkerState(), datetime.now(timezone.utc))
+    with SessionLocal() as db:
+        assert db.get(ChatThread, old) is not None
