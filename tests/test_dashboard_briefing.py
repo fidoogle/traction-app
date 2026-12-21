@@ -326,3 +326,47 @@ def test_prep_without_a_key_offers_nothing(world, login, monkeypatch):
     mia = login("mia")
     assert "Prepare my meeting" not in mia.get("/").text
     assert 'class="prep"' not in prep(mia, world["team_alpha"]).text
+
+
+# --- notes travel with their items ------------------------------------------------------------
+
+
+def test_item_notes_are_sent_with_the_item_and_cut_short(world, login, model):
+    from app.models import Rock, RockMilestone
+
+    long_note = "Context " + "x" * 3000
+    with SessionLocal() as db:
+        issue = db.scalar(select(Issue).where(Issue.team_id == world["team_alpha"]))
+        issue.notes = "Started after the youth retreat  \n  budget is the real problem"
+        rock = db.scalar(select(Rock).where(Rock.team_id == world["team_alpha"]))
+        rock.status = "off_track"
+        rock.notes = long_note
+        db.commit()
+    add_overdue_todo(world, "mia", "alpha", "Mia late thing")
+    with SessionLocal() as db:
+        from app.models import Todo
+        todo = db.scalar(select(Todo).where(Todo.title == "Mia late thing"))
+        todo.notes = "Waiting on the printer quote"
+        db.commit()
+    client = model(says("- ok"))
+    ask(login("mia"))
+    facts = facts_sent(client)
+    blob = json.dumps(facts)
+    assert "budget is the real problem" in blob  # whitespace tidied, note kept
+    assert "Waiting on the printer quote" in blob
+    rock_notes = [r["notes"] for r in facts["my_week"]["off_track_rocks"]]
+    assert rock_notes and len(rock_notes[0]) < 900 and rock_notes[0].endswith("...")
+    assert "item" in client.requests[0]["system"] and "notes" in client.requests[0]["system"]
+
+
+def test_prep_includes_notes_but_never_people_analyzer(world, login, model):
+    make_team_admin(world, "mia", "alpha")
+    with SessionLocal() as db:
+        issue = db.scalar(select(Issue).where(Issue.team_id == world["team_alpha"]))
+        issue.notes = "Volunteers keep dropping out"
+        db.commit()
+    client = model(says("- ok"))
+    prep(login("mia"), world["team_alpha"])
+    blob = json.dumps(facts_sent(client))
+    assert "Volunteers keep dropping out" in blob
+    assert "gets_it" not in blob and "wants_it" not in blob and "core_values_ratings" not in blob

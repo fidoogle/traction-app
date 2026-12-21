@@ -15,25 +15,25 @@ open in the app (same team rules as the web pages).
 
 The Dashboard has a "Briefing" card: a few AI-written lines on where things stand. It is
 written only when someone clicks "Write my briefing", then kept for the rest of the day
-(Refresh works after 10 minutes). It uses the same API key and the monthly budget, and is
+(Refresh works after 10 minutes). An admin looking at "All teams" also sees one collapsible
+section per team (open where something needs attention), each with its own meeting prep. It uses the same API key and the monthly budget, and is
 hidden when no key is set.
 
 What is sent: the figures and item titles the Dashboard already shows that person, plus the
 titles of open issues on the teams on screen. So a viewer's briefing holds team totals only,
 a member's adds their own items, a team admin's adds the people on the teams they administer,
 and only an admin looking at "All teams" gets the church-wide roll-up (people with the most
-overdue work, teams with no meeting). People Analyzer data, personnel notes and issue/to-do
-notes are never sent. Each briefing belongs to one person and one view; nobody else sees it.
+overdue work, teams with no meeting). An item's notes go with it (cut to 800
+characters), since they describe or clarify that item. People Analyzer data is never sent. Each briefing belongs to one person and one view; nobody else sees it.
 Old ones are deleted by the worker after 7 days. Code: `app/core/briefing.py`.
 
-The briefing also gets the titles (and open/resolved/dropped status) of issues raised on the
-teams on screen in the last 90 days, so it can point out themes that keep coming back. Titles
-only: no notes.
+The briefing also gets the titles, status and short notes of issues raised on the teams on
+screen in the last 90 days, so it can point out themes that keep coming back.
 
 **Meeting prep.** On each team a person administers, the "needs your attention" card has a
 "Prepare my meeting" button. It writes a short brief for that one team: what to celebrate,
 scorecard misses (with streaks) and gaps, off-track rocks and overdue milestones, overdue
-to-dos by owner, and which open issues to take first. Only that team's data is sent, only
+to-dos by owner, and which open issues to take first. Only that team's data (notes included) is sent, only
 team admins (and admins) can ask, and it is kept for the day for the person who asked.
 
 ## Turning it on

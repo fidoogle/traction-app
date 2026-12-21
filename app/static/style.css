@@ -771,6 +771,11 @@ button.secondary:hover { background: var(--bg); }
 .dash-over { color: var(--off-track); font-weight: 600; }
 a.dash-over { text-decoration: none; margin-left: 0.5rem; }
 
+/* Per-team sections for an admin looking at every team. */
+.team-seg { border-top: 1px solid var(--border); padding: 0.5rem 0; }
+.team-seg summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; padding: 0.25rem 0; }
+.team-seg-body { padding: 0.25rem 0 0.5rem 1.5rem; }
+
 /* AI briefing card. */
 .briefing-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
 .briefing-meta { font-size: 0.8rem; }

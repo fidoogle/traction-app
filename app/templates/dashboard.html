@@ -98,47 +98,33 @@
 </div>
 {% endif %}
 
+{% if dash.rollup %}
+{# An admin looking at every team: one collapsible section per team, open where something needs attention. #}
+<div class="card">
+  <h2>By team</h2>
+  <p class="text-muted">Open a team to see what needs attention there and to prepare its meeting.</p>
+  {% for a in dash.attention %}
+  <details class="team-seg"{% if not a.is_empty %} open{% endif %}>
+    <summary>{{ team_badge(a.team, "sm") }} <strong>{{ a.team.name }}</strong>
+      {% if a.health %}
+      <span class="text-muted">rocks {{ a.health.rocks_label }}</span>
+      {% if a.health.summary.rocks_off_track %}<span class="dash-over">{{ a.health.summary.rocks_off_track | length }} off track</span>{% endif %}
+      {% if a.health.summary.overdue_todos %}<span class="dash-over">{{ a.health.summary.overdue_todos }} overdue</span>{% endif %}
+      <span class="text-muted">{{ a.health.summary.open_issues }} open issue{{ '' if a.health.summary.open_issues == 1 else 's' }}</span>
+      {% endif %}
+    </summary>
+    <div class="team-seg-body">{% include "_team_attention.html" %}</div>
+  </details>
+  {% endfor %}
+</div>
+{% else %}
 {% for a in dash.attention %}
 <div class="card">
   <h2>{{ team_badge(a.team, "sm", crown=true) }} {{ a.team.name }}: needs your attention</h2>
-  {% if a.is_empty %}<p class="text-muted">Nothing is overdue, off track or missing.</p>{% endif %}
-  {% if a.overdue_by_person %}
-  <h3 class="dash-sub">Overdue to-dos</h3>
-  <ul class="dash-list">
-    {% for o in a.overdue_by_person %}
-    <li><span>{{ avatar(o.person) }} {{ o.person.name }}</span>
-      <a class="dash-over" href="{{ o.url }}">{{ o.count }} overdue</a></li>
-    {% endfor %}
-  </ul>
-  {% endif %}
-  {% if a.off_track_rocks %}
-  <h3 class="dash-sub">Off-track rocks</h3>
-  <ul class="dash-list">
-    {% for r in a.off_track_rocks %}
-    <li><a href="{{ r.url }}">{{ r.title }}</a><span>{{ avatar(r.owner) }} {{ r.owner.name }}</span></li>
-    {% endfor %}
-  </ul>
-  {% endif %}
-  {% if a.scorecard_gaps %}
-  <h3 class="dash-sub">Scorecard not filled in for last week</h3>
-  <ul class="dash-list">
-    {% for g in a.scorecard_gaps %}
-    <li><a href="{{ g.url }}">{{ g.name }}</a><span>{% if g.owner %}{{ avatar(g.owner) }} {{ g.owner.name }}{% else %}<span class="text-muted">no owner</span>{% endif %}</span></li>
-    {% endfor %}
-  </ul>
-  {% endif %}
-  {% if a.vacant_seats %}
-  <h3 class="dash-sub">Vacant seats</h3>
-  <ul class="dash-list">
-    {% for s in a.vacant_seats %}<li><a href="{{ s.url }}">{{ s.title }}</a></li>{% endfor %}
-  </ul>
-  {% endif %}
-  {% set prep_team = a.team %}{% set prep = preps.get(a.team.id) %}{% include "_prep.html" %}
-  {% if a.next_meeting %}
-  <p class="text-muted">Next meeting {{ format_short(a.next_meeting.scheduled_start, tz) }}, with {{ a.open_issues }} open issue{{ '' if a.open_issues == 1 else 's' }}.</p>
-  {% endif %}
+  {% include "_team_attention.html" %}
 </div>
 {% endfor %}
+{% endif %}
 
 <div class="card">
   <h2>Team health</h2>

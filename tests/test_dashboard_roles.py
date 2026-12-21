@@ -109,8 +109,13 @@ def test_admin_under_all_teams_gets_the_church_wide_roll_up(world, login):
     assert "Across the church" in html
     assert "Mia Member" in html and "Max Member" in html
     assert "No meeting scheduled" in html
-    assert "needs your attention" not in html  # the roll-up replaces per-team panels
     assert "Olly Other" not in html  # never the other organization
+    # ...and below it, one section for every team in the org (and none from another org).
+    by_team = html.split("By team", 1)[1]
+    for name in ("Alpha", "Bravo", "Charlie"):
+        assert f'<details class="team-seg"' in by_team and f'data-name="{name}"' in by_team
+    assert 'data-name="Xray"' not in html
+    assert "needs your attention" not in html  # the per-team heading is for the one-team view
 
 
 def test_admin_on_one_team_gets_that_teams_attention_panel(world, login):
@@ -125,3 +130,12 @@ def test_admin_on_one_team_gets_that_teams_attention_panel(world, login):
 def test_people_analyzer_never_reaches_the_dashboard(world, login):
     for who in ("admin", "mia", "vic"):
         assert "gets_it" not in html_of(login(who)).lower()
+
+
+def test_the_admin_sections_are_open_only_where_something_needs_attention(world, login):
+    add_overdue_todo(world, "max", "charlie", "Max late thing")
+    html = html_of(login("admin")).split("By team", 1)[1]
+    sections = html.split('<details class="team-seg"')[1:]
+    opened = {name for sec in sections for name in ("Alpha", "Bravo", "Charlie")
+              if sec.startswith(" open") and f'data-name="{name}"' in sec.split("</summary>")[0]}
+    assert "Charlie" in opened  # has overdue work

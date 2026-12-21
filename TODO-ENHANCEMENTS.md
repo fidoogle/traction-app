@@ -236,9 +236,9 @@ roll-up under All teams.
       waiting; let the briefing use the chat's lookup tools for deeper questions (notes,
       trends) once phase 3 needs them.
 - [ ] Meeting prep follow-ups. Done (phase 3): per-team prep for team admins, and recent issue
-      titles in the overview so it can name themes. Still open: let members see a prep without
-      people's names; include notes (held back because notes may hold personnel matters) or
-      last meeting's to-dos once the app records them; the Meetings page could offer the prep
+      titles in the overview so it can name themes; notes now go with their items; an admin on
+      All teams gets a collapsible section per team. Still open: let members see a prep without
+      people's names; last meeting's to-dos once the app records them; the Meetings page could offer the prep
       beside the meeting; themes across rocks and to-do titles too.
 - [ ] Admin ops strip (phase 4): failed emails, chat usage and spend vs budget. Needs the
       separate chat usage table noted below.

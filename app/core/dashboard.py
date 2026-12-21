@@ -83,6 +83,7 @@ class TeamAttention:
     vacant_seats: list[dict] = field(default_factory=list)
     next_meeting: Optional[Meeting] = None
     open_issues: int = 0
+    health: Optional["TeamHealth"] = None
 
     @property
     def is_empty(self) -> bool:
@@ -132,6 +133,7 @@ def _my_week(db: Session, user: User, team_ids: list, today: date, results: list
             "when": due_label(t.due_date, today) if t.due_date else "no due date",
             "overdue": bool(t.due_date and t.due_date < today),
             "url": entity_url("todo", t.id),
+            "notes": t.notes,
         }
         for t in todos[:MAX_ITEMS]
     ]
@@ -148,7 +150,9 @@ def _my_week(db: Session, user: User, team_ids: list, today: date, results: list
         .options(joinedload(Rock.team))
         .order_by(Rock.title)
     ).unique().all()
-    week.rocks = [{"title": r.title, "team": r.team, "url": entity_url("rock", r.id)} for r in rocks]
+    week.rocks = [
+        {"title": r.title, "team": r.team, "url": entity_url("rock", r.id), "notes": r.notes} for r in rocks
+    ]
 
     late = db.execute(
         select(RockMilestone, Rock)
@@ -171,6 +175,7 @@ def _my_week(db: Session, user: User, team_ids: list, today: date, results: list
             "team": r.team,
             "when": due_label(m.due_date, today),
             "url": entity_url("rock", r.id),
+            "notes": m.notes,
         }
         for m, r in late[:MAX_ITEMS]
     ]
@@ -301,7 +306,7 @@ def _attention(db: Session, teams: list[Team], today: date) -> list[TeamAttentio
             team=t,
             overdue_by_person=overdue.get(t.id, []),
             off_track_rocks=[
-                {"title": r.title, "owner": r.owner, "url": entity_url("rock", r.id)}
+                {"title": r.title, "owner": r.owner, "url": entity_url("rock", r.id), "notes": r.notes}
                 for r in off_track.get(t.id, [])
             ],
             scorecard_gaps=gaps.get(t.id, []),
@@ -382,7 +387,10 @@ def build_dashboard(
 
     managed = [t for t in scope_teams if t.id in admin_team_ids]
     if user.role == UserRole.ADMIN and all_teams:
-        dash.rollup = _rollup(db, scope_teams, today)
-    elif managed:
+        dash.rollup = _rollup(db, scope_teams, today)  # the whole church, then each team below
+    if managed:
         dash.attention = _attention(db, managed, today)
+        by_team = {h.team.id: h for h in dash.health}
+        for a in dash.attention:
+            a.health = by_team.get(a.team.id)
     return dash
