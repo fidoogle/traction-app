@@ -12,7 +12,7 @@ from app.chat import store
 from app.config import settings
 from app.models import AiUsage, NotificationLog, User
 
-KIND_LABELS = {"chat": "Chat", "briefing": "Dashboard briefings", "prep": "Meeting prep"}
+KIND_LABELS = {"chat": "Chat", "briefing": "Dashboard briefings", "prep": "Meeting prep", "recap": "Meeting recaps"}
 WARN_AT = 0.8  # the budget bar turns to a warning at this share used
 
 

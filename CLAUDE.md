@@ -26,10 +26,14 @@ task says otherwise:
   meeting notes, goals, scorecards) is sensitive. No telemetry, analytics
   beacons, or other outbound calls that transmit church data. The only
   approved outbound path is the chat feature's calls to the Anthropic API,
-  which send the user's question and the records its read-only tools return, and the
+  which send the user's question and the records its read-only tools return; the
   Dashboard briefing (only when a user asks for it), which sends the figures and titles
-  that person's Dashboard already shows.
-  People Analyzer data and personnel notes are never sent. See PLAN-CHAT.md.
+  that person's Dashboard already shows; and the meeting recap (only when an admin of
+  the team uploads a transcript and confirms the preview), which sends that transcript
+  once with the team name, date and step names, and **never stores it**: only the recap
+  the AI writes is kept (app/core/meeting_recap.py).
+  People Analyzer data and personnel notes are never sent. See PLAN-CHAT.md and
+  PLAN-MEETING-AI.md.
 
 ## Stack
 

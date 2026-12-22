@@ -1,0 +1,100 @@
+{# The AI recap card on a meeting's recap page. Everyone on the team reads the saved recap;
+   admins of the team make it from an uploaded transcript (which is never stored), edit it, or delete it.
+   Rendered on its own by the endpoints in app/web/meetings_routes.py, which htmx swaps over #meeting-ai. #}
+{% set base = "/meetings/" ~ meeting.id ~ "/recap" %}
+{% if summary or (ai_on and can_admin and can_make) or preview or error %}
+<div class="card" id="meeting-ai">
+  <h2>AI recap</h2>
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+
+  {% if preview %}
+  {# Step 2 of 2: what was read, and the explicit send. Nothing has gone to the AI yet. #}
+  <p>Read a <strong>{{ preview.fmt }}</strong> transcript: {{ "{:,}".format(preview.words) }} words{% if preview.duration %}, running {{ preview.duration }}{% endif %}.</p>
+  {% if preview.timestamped and preview.has_runs %}
+  <p class="muted">Lined up with the meeting's steps by its times:</p>
+  <ul class="recap-list">
+    {% for a in preview.alignment %}
+    <li><span class="recap-title">{{ a.label }}</span><span class="muted">{{ a.lines }} line{{ "" if a.lines == 1 else "s" }}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="field-hint">If a step looks wrong (everything in one step, or nothing in Segue), go back and fix when the recording started.</p>
+  {% elif preview.timestamped %}
+  <p class="muted">This transcript has times, but no step times were recorded for this meeting, so the AI will work out the steps from what was said. The recap will be marked approximate.</p>
+  {% else %}
+  <p class="muted">This transcript has no times, so the AI will work out which step each topic belongs to from what was said. The recap will be marked approximate.</p>
+  {% endif %}
+  <form hx-post="{{ base }}/generate" hx-target="#meeting-ai" hx-swap="outerHTML"
+        hx-confirm="Send this transcript to the AI service now? This app does not keep the transcript.">
+    <textarea name="transcript" hidden>{{ preview.text }}</textarea>
+    <input type="hidden" name="starts_at" value="{{ preview.starts_at }}">
+    <p><strong>This sends the whole transcript to the Anthropic AI service, once, to write the recap.</strong>
+      This app does not keep the transcript: only the recap the AI writes is saved, and the whole team will be able to read it.
+      Remove anything that shouldn't leave the church before you send it.</p>
+    <div class="form-row">
+      <button type="button" class="secondary" hx-get="{{ base }}/ai" hx-target="#meeting-ai" hx-swap="outerHTML">Cancel</button>
+      <button class="primary" type="submit">Send to the AI</button>
+    </div>
+  </form>
+
+  {% elif editing and summary %}
+  <form hx-post="{{ base }}/ai" hx-target="#meeting-ai" hx-swap="outerHTML">
+    <div class="field"><label for="ai-summary">Summary</label>
+      <textarea id="ai-summary" name="summary" rows="5" maxlength="4000" required>{{ summary.summary }}</textarea></div>
+    <div class="field"><label for="ai-decisions">Decisions (one per line)</label>
+      <textarea id="ai-decisions" name="decisions" rows="4">{{ summary.decisions | join("\n") }}</textarea></div>
+    {% set by_step = {} %}{% for s in summary.steps %}{% set _ = by_step.update({s.step: s.summary}) %}{% endfor %}
+    {% for label in step_labels %}
+    <div class="field"><label for="ai-step-{{ loop.index0 }}">{{ label }}</label>
+      <textarea id="ai-step-{{ loop.index0 }}" name="step_{{ loop.index0 }}" rows="3" maxlength="2000">{{ by_step.get(loop.index0, "") }}</textarea></div>
+    {% endfor %}
+    <div class="form-row">
+      <button type="button" class="secondary" hx-get="{{ base }}/ai" hx-target="#meeting-ai" hx-swap="outerHTML">Cancel</button>
+      <button class="primary" type="submit">Save</button>
+    </div>
+  </form>
+
+  {% elif summary and not replacing %}
+  <p>{{ summary.summary }}</p>
+  {% if summary.decisions %}
+  <h3>Decisions</h3>
+  <ul>{% for d in summary.decisions %}<li>{{ d }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if summary.steps %}
+  <h3>By step</h3>
+  <dl class="recap-steps">
+    {% for s in summary.steps %}<dt>{{ step_labels[s.step] }}</dt><dd>{{ s.summary }}</dd>{% endfor %}
+  </dl>
+  {% endif %}
+  <p class="field-hint">Written by the AI from a transcript on {{ format_short(summary.generated_at, tz) }}{% if summary.generated_by %}, uploaded by {{ summary.generated_by.name }}{% endif %}{% if summary.edited_at %}, then edited by hand{% endif %}.
+    {% if summary.approximate %}The transcript had no usable times, so which step each topic belongs to is a best guess. {% endif %}AI can make mistakes: check it before relying on it. The transcript itself was not kept.</p>
+  {% if can_admin %}
+  <div class="form-row">
+    <button type="button" class="secondary" hx-get="{{ base }}/ai?edit=true" hx-target="#meeting-ai" hx-swap="outerHTML">Edit</button>
+    {% if ai_on and can_make %}<button type="button" class="secondary" hx-get="{{ base }}/ai?replace=true" hx-target="#meeting-ai" hx-swap="outerHTML">Replace with a new transcript</button>{% endif %}
+    <button type="button" class="link-muted" hx-post="{{ base }}/ai/delete" hx-target="#meeting-ai" hx-swap="outerHTML"
+            hx-confirm="Delete this AI recap? You can make another by uploading the transcript again.">Delete</button>
+  </div>
+  {% endif %}
+
+  {% elif ai_on %}
+  {# Step 1 of 2: choose the transcript. #}
+  {% if replacing and summary %}<p class="muted">A new transcript replaces the recap above once you send it.</p>{% endif %}
+  <p class="muted">Upload the transcript from your recording service (.txt, .vtt or .srt), or paste it. The AI writes a summary, a summary of each step, and the decisions. You will see what was read before anything is sent.</p>
+  <form hx-post="{{ base }}/preview" hx-encoding="multipart/form-data" hx-target="#meeting-ai" hx-swap="outerHTML">
+    <div class="field"><label for="ai-file">Transcript file</label>
+      <input type="file" id="ai-file" name="file" accept=".txt,.vtt,.srt,text/plain,text/vtt"></div>
+    <div class="field"><label for="ai-pasted">Or paste it here</label>
+      <textarea id="ai-pasted" name="pasted" rows="5"></textarea></div>
+    <div class="field"><label for="ai-starts">Recording started at</label>
+      <input type="time" id="ai-starts" name="starts_at" step="1" value="{{ start_default }}"></div>
+    <p class="field-hint">Used to match the transcript's times to the meeting's steps. Leave it if you started recording when you started the meeting clock. Times are in {{ tz.key }}.</p>
+    <div class="form-row">
+      {% if summary %}<button type="button" class="secondary" hx-get="{{ base }}/ai" hx-target="#meeting-ai" hx-swap="outerHTML">Cancel</button>{% endif %}
+      <button class="primary" type="submit">Read transcript</button>
+    </div>
+  </form>
+  {% endif %}
+</div>
+{% else %}
+<div id="meeting-ai"></div>
+{% endif %}

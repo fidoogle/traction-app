@@ -1,6 +1,6 @@
 # Plan: AI recap of a meeting from an uploaded transcript
 
-Status: **phases 0 and 1 done; phases 2-3 approved, not started.**
+Status: **phases 0, 1 and 2 done; phase 3 approved, not started.**
 
 ## Decisions confirmed
 
@@ -38,7 +38,7 @@ Needed so transcript text can later be tied to meeting steps, and useful by itse
   decisions/notes field the host can fill in (also closes the existing TODO item
   about meeting decisions/notes). Linked from the Meetings page row and the recap email.
 
-## Phase 2 - Upload a transcript, get a summary
+## Phase 2 - Upload a transcript, get a summary (DONE)
 
 - On the recap page (admins of the team, after the meeting is finished): upload
   .txt / .vtt / .srt or paste text. Size cap (about 1 MB). Parse timestamps when present.
@@ -80,10 +80,25 @@ Needed so transcript text can later be tied to meeting steps, and useful by itse
 - If the church ever wants in-app recording: local Whisper in a worker container, so audio
   never leaves the server. Not planned now.
 
-## Privacy checklist for phase 2
+## Privacy checklist for phase 2 (all done)
 
-- [ ] CLAUDE.md "approved outbound path" list updated: meeting transcript uploaded by an
+- [x] CLAUDE.md "approved outbound path" list updated: meeting transcript uploaded by an
       admin, sent once, not stored.
-- [ ] Confirmation text before the transcript is sent.
-- [ ] Transcript never persisted or logged; test asserts no table or log gets the text.
-- [ ] Works with no `ANTHROPIC_API_KEY` ("not configured" message), CI passes without a key.
+- [x] Confirmation text before the transcript is sent (the preview step, plus a browser confirm).
+- [x] Transcript never persisted or logged; a test scans every table and the log for it.
+- [x] Works with no `ANTHROPIC_API_KEY` (the upload is not offered), CI passes without a key.
+
+## How phase 2 works (for whoever touches it next)
+
+- `app/core/transcript.py`: parses .vtt / .srt / text with times / Otter-style / plain text,
+  and maps lines to steps with `meeting_step_runs` (a pause or time outside the meeting goes
+  to the nearest earlier step). Limits: 1 MB, 400,000 characters.
+- `app/core/meeting_recap.py`: one `messages.create` call with a single forced tool
+  (`record_recap`), no other tools, no church data besides team name, date and step names.
+  The output is validated (steps 0-5, lengths capped, junk dropped) and shown only as text.
+  Tokens go to `ai_usage` as kind `recap`, and the hourly/monthly chat limits apply.
+- Routes (admins of the team, finished meetings only): `POST /meetings/{id}/recap/preview`
+  (reads the file; nothing sent), `POST .../generate` (the preview form posts the text back
+  to the server; sent to the AI once), `GET/POST .../recap/ai` (edit), `POST .../recap/ai/delete`.
+- Table `meeting_summaries` (one per meeting; replaced by a new upload; cascades with the meeting).
+  There is no transcript column anywhere.

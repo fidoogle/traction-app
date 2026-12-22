@@ -65,6 +65,10 @@ class Meeting(UUIDPKMixin, Base):
         passive_deletes=True,
         order_by="MeetingStepRun.started_at, MeetingStepRun.id",
     )
+    # The AI recap made from an uploaded transcript, if one was made.
+    summary: Mapped[Optional["MeetingSummary"]] = relationship(
+        back_populates="meeting", cascade="all, delete-orphan", passive_deletes=True, uselist=False
+    )
 
 
 class MeetingStepRun(UUIDPKMixin, Base):

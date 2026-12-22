@@ -15,6 +15,7 @@ from app.models.enums import (
 from app.models.issue import Issue
 from app.models.measurable import Measurable
 from app.models.meeting import Meeting, MeetingStepRun
+from app.models.meeting_summary import MeetingSummary
 from app.models.notification import NotificationLog, NotificationPreference
 from app.models.organization import Organization
 from app.models.password_token import PasswordToken
@@ -48,6 +49,7 @@ __all__ = [
     "Todo",
     "Meeting",
     "MeetingStepRun",
+    "MeetingSummary",
     "AiUsage",
     "DashboardBriefing",
     "Seat",

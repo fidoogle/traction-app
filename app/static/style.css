@@ -1830,3 +1830,8 @@ tr.deep-focus > td:last-child { box-shadow: inset -2px 2px 0 var(--brand), inset
 @media (max-width: 1099px) {
   .chat-panel { position: fixed; top: 0; right: 0; bottom: 0; height: 100dvh; width: min(420px, 100vw); flex: none; z-index: 60; box-shadow: -8px 0 24px rgba(0,0,0,.25); }
 }
+
+/* The AI recap's per-step summaries on a meeting's recap page. */
+.recap-steps { margin: 0.25rem 0 0; }
+.recap-steps dt { font-weight: 600; margin-top: 0.6rem; }
+.recap-steps dd { margin: 0.15rem 0 0; }

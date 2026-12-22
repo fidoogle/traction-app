@@ -4,21 +4,21 @@ from datetime import date, time, timedelta
 from typing import Optional
 from urllib.parse import urlparse
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Query, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
 from app.api.deps import get_db
 from app.config import settings
 from app.core.alert_emails import send_meeting_recap
-from app.core import ical, meeting_session
+from app.core import ical, meeting_recap, meeting_session, transcript as transcripts
 from app.core.meeting_emails import calendar_file, send_meeting_cancelled, send_meeting_invites
 from app.core.org_time import local_to_utc, to_local, tz_of
 from app.models import Meeting, MeetingStatus, Todo, TodoStatus, User
 from app.web.deeplinks import parse_enum, resolve_scope
 from app.web.deps import get_current_user_web, get_team_context
 from app.web.team_context import TeamContext
-from app.web.templates import templates
+from app.web.templates import step_clock, templates
 
 router = APIRouter(prefix="/meetings")
 
@@ -301,8 +301,31 @@ def _notes_response(request: Request, meeting: Meeting, team_ctx: TeamContext, s
     )
 
 
+def _ai_card(
+    request: Request, meeting: Meeting, current_user: User, team_ctx: TeamContext, **extra
+):
+    """The AI recap card (#meeting-ai) on the recap page, in whatever state `extra` says."""
+    tz = tz_of(current_user.organization.timezone)
+    context = {
+        "meeting": meeting,
+        "summary": meeting.summary,
+        "can_admin": team_ctx.can_admin(meeting.team_id),
+        "ai_on": settings.chat_configured,
+        "can_make": meeting.status == MeetingStatus.COMPLETED,
+        "tz": tz,
+        "step_labels": [label for label, _url, _minutes in meeting_session.STEPS],
+        "start_default": to_local(meeting.started_at, tz).strftime("%H:%M:%S"),
+        "error": None,
+        "preview": None,
+        "editing": False,
+        "replacing": False,
+        **extra,
+    }
+    return templates.TemplateResponse(request, "meetings/_ai_recap.html", context)
+
+
 @router.get("/{meeting_id}/recap")
-def meeting_recap(
+def recap_page(
     request: Request,
     meeting_id: uuid.UUID,
     db: Session = Depends(get_db),
@@ -326,6 +349,15 @@ def meeting_recap(
             "total_allotted": meeting_session.TOTAL_SECONDS,
             "can_admin": team_ctx.can_admin(meeting.team_id),
             "saved": False,
+            "ai_on": settings.chat_configured,
+            "can_make": meeting.status == MeetingStatus.COMPLETED,
+            "summary": meeting.summary,
+            "step_labels": [label for label, _url, _minutes in meeting_session.STEPS],
+            "start_default": to_local(meeting.started_at, tz).strftime("%H:%M:%S"),
+            "error": None,
+            "preview": None,
+            "editing": False,
+            "replacing": False,
         },
     )
 
@@ -349,6 +381,144 @@ def save_meeting_notes(
     meeting.decisions = notes or None
     db.commit()
     return _notes_response(request, meeting, team_ctx, saved=True)
+
+
+# --- AI recap from an uploaded transcript (the transcript is never stored) ---------------------
+
+
+def _recap_meeting(db: Session, meeting_id: uuid.UUID, team_ctx: TeamContext) -> Meeting:
+    """A finished meeting of a team the person administers, with the AI switched on."""
+    meeting = _get_meeting(db, meeting_id, team_ctx)
+    team_ctx.require_admin(meeting.team_id)
+    if meeting.started_at is None or meeting.status != MeetingStatus.COMPLETED:
+        raise HTTPException(status_code=409, detail="Finish the meeting before making its recap.")
+    return meeting
+
+
+async def _read_text(file: Optional[UploadFile], pasted: str) -> str:
+    """The upload's text if there is one, else the pasted text. Held in memory only."""
+    if file is not None and file.filename:
+        return transcripts.decode(await file.read(transcripts.MAX_BYTES + 1))
+    return pasted
+
+
+@router.post("/{meeting_id}/recap/preview")
+async def recap_preview(
+    request: Request,
+    meeting_id: uuid.UUID,
+    file: Optional[UploadFile] = File(default=None),
+    pasted: str = Form(default=""),
+    starts_at: str = Form(default=""),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_web),
+    team_ctx: TeamContext = Depends(get_team_context),
+):
+    """Read the upload and show what will be sent. Nothing goes to the AI yet."""
+    meeting = _recap_meeting(db, meeting_id, team_ctx)
+    if not settings.chat_configured:
+        return _ai_card(request, meeting, current_user, team_ctx, error="The AI service isn't set up.")
+    tz = tz_of(current_user.organization.timezone)
+    try:
+        text = await _read_text(file, pasted)
+        parsed = transcripts.parse(text)
+        start = meeting_recap.recording_start(meeting, tz, starts_at)
+    except (transcripts.TranscriptError, meeting_recap.RecapError) as exc:
+        return _ai_card(request, meeting, current_user, team_ctx, error=str(exc), replacing=True)
+    # The text goes back to the browser in the preview form so that confirming sends it
+    # once more; the server keeps nothing.
+    preview = {
+        "fmt": parsed.fmt,
+        "words": parsed.words,
+        "lines": len(parsed.lines),
+        "timestamped": parsed.timestamped,
+        "duration": step_clock(int(parsed.duration)) if parsed.duration else None,
+        "alignment": meeting_recap.alignment(parsed, meeting, start),
+        "text": text,
+        "starts_at": starts_at,
+        "has_runs": bool(meeting.step_runs),
+    }
+    return _ai_card(request, meeting, current_user, team_ctx, preview=preview, replacing=True)
+
+
+@router.post("/{meeting_id}/recap/generate")
+def recap_generate(
+    request: Request,
+    meeting_id: uuid.UUID,
+    transcript: str = Form(...),
+    starts_at: str = Form(default=""),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_web),
+    team_ctx: TeamContext = Depends(get_team_context),
+):
+    """Send the previewed transcript to the AI, once, and keep only the recap it writes."""
+    meeting = _recap_meeting(db, meeting_id, team_ctx)
+    tz = tz_of(current_user.organization.timezone)
+    try:
+        parsed = transcripts.parse(transcript)
+        start = meeting_recap.recording_start(meeting, tz, starts_at)
+        meeting_recap.make(db, current_user, meeting, parsed, start, tz)
+    except (transcripts.TranscriptError, meeting_recap.RecapError) as exc:
+        return _ai_card(request, meeting, current_user, team_ctx, error=str(exc), replacing=True)
+    return _ai_card(request, meeting, current_user, team_ctx)
+
+
+@router.get("/{meeting_id}/recap/ai")
+def recap_ai_card(
+    request: Request,
+    meeting_id: uuid.UUID,
+    edit: bool = False,
+    replace: bool = False,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_web),
+    team_ctx: TeamContext = Depends(get_team_context),
+):
+    """The card again, in edit mode, in replace mode, or just as it is (to cancel)."""
+    meeting = _get_meeting(db, meeting_id, team_ctx)
+    if (edit or replace) and not team_ctx.can_admin(meeting.team_id):
+        raise HTTPException(status_code=403)
+    return _ai_card(request, meeting, current_user, team_ctx,
+                    editing=edit and meeting.summary is not None, replacing=replace)
+
+
+@router.post("/{meeting_id}/recap/ai")
+async def recap_ai_save(
+    request: Request,
+    meeting_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_web),
+    team_ctx: TeamContext = Depends(get_team_context),
+):
+    """Save an admin's hand edit of the recap."""
+    meeting = _get_meeting(db, meeting_id, team_ctx)
+    team_ctx.require_admin(meeting.team_id)
+    if meeting.summary is None:
+        raise HTTPException(status_code=404)
+    form = await request.form()
+    step_texts = {
+        i: str(form.get(f"step_{i}", "")) for i in range(len(meeting_session.STEPS))
+    }
+    try:
+        meeting_recap.edit(db, meeting.summary, str(form.get("summary", "")), step_texts, str(form.get("decisions", "")))
+    except meeting_recap.RecapError as exc:
+        return _ai_card(request, meeting, current_user, team_ctx, error=str(exc), editing=True)
+    return _ai_card(request, meeting, current_user, team_ctx)
+
+
+@router.post("/{meeting_id}/recap/ai/delete")
+def recap_ai_delete(
+    request: Request,
+    meeting_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_web),
+    team_ctx: TeamContext = Depends(get_team_context),
+):
+    meeting = _get_meeting(db, meeting_id, team_ctx)
+    team_ctx.require_admin(meeting.team_id)
+    if meeting.summary is not None:
+        db.delete(meeting.summary)
+        db.commit()
+        db.refresh(meeting)
+    return _ai_card(request, meeting, current_user, team_ctx)
 
 
 # --- Running a meeting from the sidebar --------------------------------------
