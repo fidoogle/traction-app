@@ -1,0 +1,87 @@
+# Plan: AI recap of a meeting from an uploaded transcript
+
+Status: **phase 0 done; phases 1-3 approved, not started.**
+
+## Decisions confirmed
+
+- Meetings are in person, in a room. The church records and transcribes with a
+  **third-party service, outside this app**. This app never records or transcribes
+  audio (no microphone code, no speech-to-text, no audio storage).
+- The host **uploads or pastes the transcript** after the meeting. The app does not
+  store it: it is used for one AI run and then discarded. Archiving transcripts is
+  done elsewhere. Only the AI's output (summary, decisions, action-item proposals)
+  is kept.
+- The whole team can see the archived recap (summary, decisions, action items).
+- Sending the transcript to the Anthropic API is an approved outbound path (a third,
+  beside chat and the Dashboard briefing). CLAUDE.md must be updated when phase 2
+  ships.
+- The AI never writes data itself. It proposes; a person accepts.
+
+## Phase 0 - Start confirmation modal (DONE)
+
+Both Start buttons (nav play button, Meetings-page "+") open a modal first:
+team name, "the timer starts immediately", which scheduled meeting it will be
+recorded as (or that it will be unscheduled), a link to schedule instead, who can
+run it. `GET /meetings/session/start-confirm`; the real start is unchanged.
+
+## Phase 1 - Step event log and a recap page (no AI)
+
+Needed so transcript text can later be tied to meeting steps, and useful by itself.
+
+- New table `meeting_step_events` `(meeting_id, step, action start|pause|stop|resume|finish, at)`.
+  `meeting_session.py` appends a row in `start`, `toggle`, `stop_step`, `stop`,
+  `resume`, `finish`. Existing `step_seconds` bookkeeping stays as it is.
+- Recap page `/meetings/{id}/recap` for a completed meeting, visible to the team
+  (same scoping as other team pages): time used per step vs allotted, and a
+  decisions/notes field the host can fill in (also closes the existing TODO item
+  about meeting decisions/notes). Linked from the Meetings page row and the recap email.
+
+## Phase 2 - Upload a transcript, get a summary
+
+- On the recap page (admins of the team, after the meeting is finished): upload
+  .txt / .vtt / .srt or paste text. Size cap (about 1 MB). Parse timestamps when present.
+- **Mapping to steps.** If the transcript has timestamps, ask "transcript starts at"
+  (default: the meeting's `started_at`; the host can nudge it) and place each line in
+  the step interval from `meeting_step_events`. With no timestamps, the model
+  assigns topics to steps from content and the result is marked "approximate".
+- The host sees a preview (length, detected format, step alignment) and confirms before
+  anything is sent. A short notice says the text goes to Anthropic and is not kept.
+- One structured-output call (model `claude-sonnet-5-5`, usage logged in `ai_usage`
+  like the briefing) returns: overall summary, a summary per step, decisions.
+- Stored in `meeting_summaries` (meeting_id, per-step JSON, decisions, model,
+  generated_at, generated_by). **No transcript column. The upload is not written to
+  disk or the database, not logged, and not included in error reports.** Regenerating
+  needs a re-upload.
+- Hosts can edit the stored summary. Re-upload replaces it.
+- Treat the transcript as untrusted text (prompt-injection safe: no tools in this call,
+  output validated against a schema).
+
+## Phase 3 - Action-item and close-out proposals
+
+- Same call (or a second one) is also given the team's open rocks, issues and to-dos
+  (the briefing already builds this context; item notes are allowed, People Analyzer
+  and personnel notes never) and returns proposals: new rock / issue / to-do,
+  close an issue or to-do, rock status change. Each has an evidence quote and its step.
+  Existing items are matched first so nothing is proposed twice.
+- `meeting_proposals` table: kind, payload, target record, evidence, step, status
+  (pending / accepted / dismissed), url of the resulting record.
+- Review cards on the recap page: Create (opens the normal create drawer prefilled, or
+  one-click accept) / Mark done (links to the record) / Dismiss. Accepting runs as the
+  acting user with the normal team-permission checks.
+
+## Later
+
+- Chat tool `search_meeting_recaps` (summaries only) so people can ask "what did we
+  decide about X?"
+- "Missed the meeting?" card on the Dashboard for the newest unread recap.
+- Per-team step lengths and a step-time report across meetings (already in TODO-ENHANCEMENTS.md).
+- If the church ever wants in-app recording: local Whisper in a worker container, so audio
+  never leaves the server. Not planned now.
+
+## Privacy checklist for phase 2
+
+- [ ] CLAUDE.md "approved outbound path" list updated: meeting transcript uploaded by an
+      admin, sent once, not stored.
+- [ ] Confirmation text before the transcript is sent.
+- [ ] Transcript never persisted or logged; test asserts no table or log gets the text.
+- [ ] Works with no `ANTHROPIC_API_KEY` ("not configured" message), CI passes without a key.
