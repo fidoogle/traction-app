@@ -112,9 +112,6 @@ queued.
       `List-Unsubscribe` link to My notifications, which needs a login. A
       signed per-email token and a `List-Unsubscribe-Post` endpoint would let
       mail programs unsubscribe someone in one click without signing in.
-- [ ] Meeting recaps list how the time went, new To-Dos and open issues, but
-      not decisions - the app has nowhere to record them. If teams want that,
-      add a decisions/notes field to a meeting and include it in the recap.
 - [ ] Check the emails in real mail programs. The tests prove they render,
       load nothing from outside and read fine as plain text, but nobody has
       looked at them in Outlook, Gmail or a phone. `python -m scripts.preview_emails

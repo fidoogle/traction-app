@@ -18,7 +18,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.org_time import local_to_utc, to_local, tz_of
-from app.models import Meeting, MeetingStatus, Team
+from app.models import Meeting, MeetingStatus, MeetingStepRun, Team
 
 # (label, page it opens, minutes allotted)
 STEPS = [
@@ -83,13 +83,28 @@ def start(db: Session, team_id: uuid.UUID, now: datetime) -> Meeting:
     meeting.stopped_at = None
     meeting.step_seconds = [0] * len(STEPS)
     meeting.current_step = 0
+    for run in list(meeting.step_runs):
+        meeting.step_runs.remove(run)
     meeting.running_step = 0
     meeting.running_since = now
+    _open_run(meeting, 0, now)
     return meeting
+
+
+def _open_run(meeting: Meeting, step: int, now: datetime) -> None:
+    """Record that a step's clock starts running at `now`."""
+    meeting.step_runs.append(MeetingStepRun(step=step, started_at=now))
+
+
+def _close_runs(meeting: Meeting, now: datetime) -> None:
+    for run in meeting.step_runs:
+        if run.ended_at is None:
+            run.ended_at = now
 
 
 def _bank(meeting: Meeting, now: datetime) -> None:
     """Pause whichever step is running, banking the time it ran."""
+    _close_runs(meeting, now)
     if meeting.running_step is not None and meeting.running_since is not None:
         seconds = list(meeting.step_seconds)
         seconds[meeting.running_step] += max(0, int((now - meeting.running_since).total_seconds()))
@@ -115,6 +130,7 @@ def toggle(meeting: Meeting, step: int, now: datetime) -> bool:
     _bank(meeting, now)
     meeting.running_step = step
     meeting.running_since = now
+    _open_run(meeting, step, now)
     return True
 
 
@@ -127,6 +143,7 @@ def stop_step(meeting: Meeting, step: int, now: datetime) -> Optional[int]:
         meeting.current_step = step + 1
         meeting.running_step = step + 1
         meeting.running_since = now
+        _open_run(meeting, step + 1, now)
         return step + 1
     return None
 
@@ -150,6 +167,7 @@ def resume(meeting: Meeting, now: datetime) -> Optional[int]:
     if meeting.running_step is None:
         return None
     meeting.running_since = now
+    _open_run(meeting, meeting.running_step, now)
     return meeting.running_step
 
 

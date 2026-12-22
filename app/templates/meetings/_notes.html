@@ -1,0 +1,22 @@
+{# Decisions and notes for a meeting. Admins of the team edit in place (htmx); everyone on the team reads. #}
+<div class="card" id="meeting-notes">
+  <h2>Decisions and notes</h2>
+  {% if can_admin %}
+  <form hx-post="/meetings/{{ meeting.id }}/notes" hx-target="#meeting-notes" hx-swap="outerHTML">
+    <div class="field">
+      <label for="meeting-notes-text" class="visually-hidden">Decisions and notes</label>
+      <textarea id="meeting-notes-text" name="notes" rows="8" maxlength="10000"
+                placeholder="What was decided, and anything the team should remember.">{{ meeting.decisions or "" }}</textarea>
+    </div>
+    <div class="form-row">
+      <button class="primary" type="submit">Save</button>
+      {% if saved %}<span class="muted" role="status">Saved.</span>{% endif %}
+    </div>
+    <p class="field-hint">Shared with everyone on the team, and included in the recap email.</p>
+  </form>
+  {% elif meeting.decisions %}
+  <p style="white-space: pre-wrap;">{{ meeting.decisions }}</p>
+  {% else %}
+  <p class="muted">No decisions or notes were recorded for this meeting.</p>
+  {% endif %}
+</div>

@@ -19,6 +19,7 @@ from app.core.alert_emails import (
 from app.db import SessionLocal
 from app.models import (
     Issue,
+    Meeting,
     NotificationLog,
     Rock,
     RockStatus,
@@ -653,3 +654,17 @@ def test_no_admin_notices_when_email_is_off(world, login, smtp, second_admin):
     opt_in(world, "admin2", "admin_system")
     login("admin").patch(f"/users/{world['mia']}/role", data={"role": "viewer"})
     assert sent(smtp) == []
+
+
+def test_the_recap_email_carries_the_notes_and_links_to_the_recap_page(world, login, smtp, configured, clock):
+    opt_in(world, "mia", "meeting_summary")
+    admin = run_meeting(world, login, clock)
+    with SessionLocal() as db:
+        meeting = db.scalar(select(Meeting).where(Meeting.team_id == world["team_alpha"], Meeting.started_at.is_not(None)))
+        db.expunge_all()
+    saved = admin.post(f"/meetings/{meeting.id}/notes", data={"notes": "Decided: buy the new projector."})
+    assert saved.status_code == 200, saved.text[:300]
+    admin.post("/meetings/session/finish")
+    body = text(sent(smtp)[0])
+    assert "DECISIONS AND NOTES" in body and "Decided: buy the new projector." in body
+    assert f"https://traction.church.test/meetings/{meeting.id}/recap" in body

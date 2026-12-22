@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import List, Optional
 
-from sqlalchemy import DateTime, Enum as SAEnum, ForeignKey, Integer, SmallInteger, String
+from sqlalchemy import DateTime, Enum as SAEnum, ForeignKey, Index, Integer, SmallInteger, String, Text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -55,3 +55,32 @@ class Meeting(UUIDPKMixin, Base):
     step_seconds: Mapped[List[int]] = mapped_column(
         JSONB, nullable=False, default=list, server_default="[]"
     )
+    # Decisions and notes the team wants kept with the meeting (shown on its recap page
+    # and in the recap email).
+    decisions: Mapped[Optional[str]] = mapped_column(Text)
+    # Every stretch a step's clock ran, oldest first (see MeetingStepRun).
+    step_runs: Mapped[List["MeetingStepRun"]] = relationship(
+        back_populates="meeting",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="MeetingStepRun.started_at, MeetingStepRun.id",
+    )
+
+
+class MeetingStepRun(UUIDPKMixin, Base):
+    """One stretch of a meeting step's clock: it ran from started_at until ended_at
+    (None while it is still running). step_seconds on the meeting is the sum of these
+    per step; this keeps *when*, so a recording or transcript can later be lined up
+    with the step that was under way."""
+
+    __tablename__ = "meeting_step_runs"
+    __table_args__ = (Index("ix_meeting_step_runs_meeting_id", "meeting_id"),)
+
+    meeting_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("meetings.id", ondelete="CASCADE"), nullable=False
+    )
+    step: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    ended_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+    meeting: Mapped["Meeting"] = relationship(back_populates="step_runs")

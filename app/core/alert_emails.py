@@ -221,8 +221,8 @@ def _clock(seconds: int) -> str:
 
 def send_meeting_recap(meeting_id: uuid.UUID) -> None:
     """After a meeting is finished: how it went, the To-Dos made during it, and
-    the issues still open, to team members who opted in. (The app does not
-    record decisions, so there is no list of them.)"""
+    the issues still open, to team members who opted in, with the decisions and
+    notes entered for the meeting (if any) and a link to its recap page."""
     with SessionLocal() as db:
         meeting = db.get(Meeting, meeting_id)
         if meeting is None or meeting.status != MeetingStatus.COMPLETED or meeting.started_at is None:
@@ -272,7 +272,8 @@ def send_meeting_recap(meeting_id: uuid.UUID) -> None:
             "issues": [i.title for i in open_issues[:MAX_LISTED]],
             "issues_more": max(0, len(open_issues) - MAX_LISTED),
             "issue_count": len(open_issues),
-            "link": settings.absolute_url("/meetings"),
+            "decisions": meeting.decisions or "",
+            "link": settings.absolute_url(f"/meetings/{meeting.id}/recap"),
         }
         user_ids = list(
             db.scalars(

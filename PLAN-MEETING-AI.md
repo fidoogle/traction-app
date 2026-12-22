@@ -1,6 +1,6 @@
 # Plan: AI recap of a meeting from an uploaded transcript
 
-Status: **phase 0 done; phases 1-3 approved, not started.**
+Status: **phases 0 and 1 done; phases 2-3 approved, not started.**
 
 ## Decisions confirmed
 
@@ -24,13 +24,15 @@ team name, "the timer starts immediately", which scheduled meeting it will be
 recorded as (or that it will be unscheduled), a link to schedule instead, who can
 run it. `GET /meetings/session/start-confirm`; the real start is unchanged.
 
-## Phase 1 - Step event log and a recap page (no AI)
+## Phase 1 - Step runs and a recap page (no AI) (DONE)
 
 Needed so transcript text can later be tied to meeting steps, and useful by itself.
 
-- New table `meeting_step_events` `(meeting_id, step, action start|pause|stop|resume|finish, at)`.
-  `meeting_session.py` appends a row in `start`, `toggle`, `stop_step`, `stop`,
-  `resume`, `finish`. Existing `step_seconds` bookkeeping stays as it is.
+- New table `meeting_step_runs` `(meeting_id, step, started_at, ended_at)`: one row per
+  stretch a step's clock ran (a pause closes it, a restart opens a new one).
+  `meeting_session.py` opens a run wherever a clock starts and closes it in `_bank`.
+  Existing `step_seconds` bookkeeping stays as it is. (Chosen over a raw event log:
+  same information, and mapping a transcript time to a step is a plain interval lookup.)
 - Recap page `/meetings/{id}/recap` for a completed meeting, visible to the team
   (same scoping as other team pages): time used per step vs allotted, and a
   decisions/notes field the host can fill in (also closes the existing TODO item
@@ -42,7 +44,7 @@ Needed so transcript text can later be tied to meeting steps, and useful by itse
   .txt / .vtt / .srt or paste text. Size cap (about 1 MB). Parse timestamps when present.
 - **Mapping to steps.** If the transcript has timestamps, ask "transcript starts at"
   (default: the meeting's `started_at`; the host can nudge it) and place each line in
-  the step interval from `meeting_step_events`. With no timestamps, the model
+  the step interval from `meeting_step_runs`. With no timestamps, the model
   assigns topics to steps from content and the result is marked "approximate".
 - The host sees a preview (length, detected format, step alignment) and confirms before
   anything is sent. A short notice says the text goes to Anthropic and is not kept.

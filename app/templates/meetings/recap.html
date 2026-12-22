@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Meeting recap - Traction/EOS{% endblock %}
+{% block content %}
+{% from "_macros.html" import team_badge %}
+<div class="page-header">
+  <h1>Meeting recap</h1>
+  <div class="page-header-action"><a class="link" href="/meetings">All meetings</a></div>
+</div>
+
+<div class="card">
+  <p>{{ team_badge(meeting.team) }}
+    <strong>{{ format_short(meeting.started_at, tz) }}</strong>
+    <span class="badge">{{ meeting.status.value.replace("_", " ") | capitalize }}</span></p>
+  <p class="muted">
+    {% if meeting.finished_at %}Finished {{ format_short(meeting.finished_at, tz) }}. {% endif %}
+    {% if meeting.location %}{{ meeting.location }}. {% endif %}
+    Time used: <strong>{{ step_clock(total_used) }}</strong> of {{ step_clock(total_allotted) }}.
+  </p>
+</div>
+
+<div class="card">
+  <h2>How the time went</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Step</th><th>Allotted</th><th>Used</th><th>Ran at</th></tr></thead>
+    <tbody>
+      {% for s in steps %}
+      <tr>
+        <td>{{ s.label }}</td>
+        <td>{{ step_clock(s.allotted) }}</td>
+        <td{% if s.over %} class="over"{% endif %}><strong>{{ step_clock(s.used) }}</strong>{% if s.over %} (over by {{ step_clock(s.used - s.allotted) }}){% endif %}</td>
+        <td class="muted">{% if s.windows %}{{ s.windows | join(", ") }}{% else %}Not reached{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+
+{% include "meetings/_notes.html" %}
+{% endblock %}

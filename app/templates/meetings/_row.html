@@ -18,6 +18,9 @@
     {% endif %}
   </td>
   <td class="row-actions">
+    {% if meeting.started_at %}
+    <a class="link" href="/meetings/{{ meeting.id }}/recap" title="How the meeting went, and its decisions and notes">Recap</a>
+    {% endif %}
     {% if meeting.status.value == "scheduled" %}
     <a class="link" href="/meetings/{{ meeting.id }}/calendar.ics" title="Download a calendar file for Outlook, Google Calendar or Apple Calendar">Add to calendar</a>
     {% endif %}

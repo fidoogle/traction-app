@@ -13,7 +13,7 @@ from app.config import settings
 from app.core.alert_emails import send_meeting_recap
 from app.core import ical, meeting_session
 from app.core.meeting_emails import calendar_file, send_meeting_cancelled, send_meeting_invites
-from app.core.org_time import local_to_utc, tz_of
+from app.core.org_time import local_to_utc, to_local, tz_of
 from app.models import Meeting, MeetingStatus, Todo, TodoStatus, User
 from app.web.deeplinks import parse_enum, resolve_scope
 from app.web.deps import get_current_user_web, get_team_context
@@ -258,6 +258,97 @@ def delete_meeting(
     db.delete(meeting)
     db.commit()
     return Response(status_code=200)
+
+
+# --- Recap page: how the meeting went, and the decisions the team kept ----------
+
+MAX_NOTES = 10_000
+
+
+def _time_of_day(moment, tz) -> str:
+    local = to_local(moment, tz)
+    return f"{local.hour % 12 or 12}:{local.minute:02d} {'AM' if local.hour < 12 else 'PM'}"
+
+
+def _recap_steps(meeting: Meeting, tz) -> list[dict]:
+    """Per step: time used against the time allotted, and the clock times it ran."""
+    now = meeting_session.now_utc()
+    steps = []
+    for i, (label, _url, minutes) in enumerate(meeting_session.STEPS):
+        used = meeting_session.elapsed(meeting, i, now)
+        windows = [
+            f"{_time_of_day(r.started_at, tz)} – {_time_of_day(r.ended_at, tz) if r.ended_at else 'now'}"
+            for r in meeting.step_runs
+            if r.step == i
+        ]
+        steps.append(
+            {
+                "label": label,
+                "allotted": minutes * 60,
+                "used": used,
+                "over": used > minutes * 60,
+                "windows": windows,
+            }
+        )
+    return steps
+
+
+def _notes_response(request: Request, meeting: Meeting, team_ctx: TeamContext, saved: bool = False):
+    return templates.TemplateResponse(
+        request,
+        "meetings/_notes.html",
+        {"meeting": meeting, "can_admin": team_ctx.can_admin(meeting.team_id), "saved": saved},
+    )
+
+
+@router.get("/{meeting_id}/recap")
+def meeting_recap(
+    request: Request,
+    meeting_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_web),
+    team_ctx: TeamContext = Depends(get_team_context),
+):
+    meeting = _get_meeting(db, meeting_id, team_ctx)
+    if meeting.started_at is None:
+        raise HTTPException(status_code=404, detail="This meeting hasn't been held.")
+    tz = tz_of(current_user.organization.timezone)
+    steps = _recap_steps(meeting, tz)
+    return templates.TemplateResponse(
+        request,
+        "meetings/recap.html",
+        {
+            "current_user": current_user,
+            "meeting": meeting,
+            "tz": tz,
+            "steps": steps,
+            "total_used": sum(s["used"] for s in steps),
+            "total_allotted": meeting_session.TOTAL_SECONDS,
+            "can_admin": team_ctx.can_admin(meeting.team_id),
+            "saved": False,
+        },
+    )
+
+
+@router.post("/{meeting_id}/notes")
+def save_meeting_notes(
+    request: Request,
+    meeting_id: uuid.UUID,
+    notes: str = Form(""),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_web),
+    team_ctx: TeamContext = Depends(get_team_context),
+):
+    meeting = _get_meeting(db, meeting_id, team_ctx)
+    team_ctx.require_admin(meeting.team_id)
+    if meeting.started_at is None:
+        raise HTTPException(status_code=404, detail="This meeting hasn't been held.")
+    notes = notes.replace("\r\n", "\n").strip()
+    if len(notes) > MAX_NOTES:
+        raise HTTPException(status_code=422, detail=f"Notes can be up to {MAX_NOTES:,} characters.")
+    meeting.decisions = notes or None
+    db.commit()
+    return _notes_response(request, meeting, team_ctx, saved=True)
 
 
 # --- Running a meeting from the sidebar --------------------------------------
