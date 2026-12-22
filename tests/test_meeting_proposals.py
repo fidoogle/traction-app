@@ -4,14 +4,13 @@ at, and that nothing changes until a team admin accepts."""
 import json
 from datetime import date
 
-import pytest
 from sqlalchemy import select
 
 from app.db import SessionLocal
 from app.models import ActivityLog, Issue, IssueStatus, MeetingProposal, Rock, RockStatus, Todo, TodoStatus
 from fixtures_chat import calls
-# Fixtures and helpers shared with the recap tests.
-from test_meeting_recap_ai import GOOD, admin, clock, generate, hold, model, summary_of  # noqa: F401
+# Helpers shared with the recap tests (the clock, model and admin fixtures come from conftest).
+from test_meeting_recap_ai import GOOD, generate, hold, summary_of
 
 
 def recap_with(*proposals):
@@ -241,7 +240,7 @@ def test_dismissing(world, admin, clock, model):
 
 
 def test_generating_also_refreshes_the_suggestions_card(world, admin, clock, model):
-    client = model(recap_with(TODO))
+    model(recap_with(TODO))
     mid = hold(admin, clock)
     html = generate(admin, mid).text
     assert 'id="meeting-proposals" hx-swap-oob="true"' in html and "Call the roofer" in html
@@ -249,7 +248,7 @@ def test_generating_also_refreshes_the_suggestions_card(world, admin, clock, mod
 
 
 def test_a_new_recap_replaces_open_suggestions_but_keeps_what_was_accepted(world, admin, clock, model):
-    client = model(recap_with(TODO, {"kind": "new_issue", "title": "Nursery needs a sitter", "reason": "r"}),
+    model(recap_with(TODO, {"kind": "new_issue", "title": "Nursery needs a sitter", "reason": "r"}),
                    recap_with({"kind": "new_issue", "title": "Choir robes are worn", "reason": "r"}))
     mid = hold(admin, clock)
     generate(admin, mid)

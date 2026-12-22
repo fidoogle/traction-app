@@ -2,21 +2,16 @@
 what is kept (the recap, never the transcript), and how it fails."""
 
 import logging
-from datetime import datetime, timedelta, timezone
 
 import anthropic
 import httpx
 import pytest
 from sqlalchemy import select, text
 
-from app.chat import agent
 from app.config import settings
-from app.core import meeting_session
 from app.db import SessionLocal
 from app.models import AiUsage, Base, Meeting, MeetingSummary
-from fixtures_chat import FakeClient, calls, says
-
-T0 = datetime(2026, 10, 12, 15, 0, 0, tzinfo=timezone.utc)   # 10:00 AM in the church's zone
+from fixtures_chat import calls, says
 
 VTT = (
     "WEBVTT\n\n"
@@ -29,37 +24,6 @@ GOOD = {
     "steps": [{"step": 0, "summary": "Good news shared."}, {"step": 1, "summary": "Roof rock is behind."}],
     "decisions": ["Move VBS to July."],
 }
-
-
-@pytest.fixture()
-def clock(monkeypatch):
-    state = {"now": T0}
-    monkeypatch.setattr(meeting_session, "now_utc", lambda: state["now"])
-
-    def advance(seconds):
-        state["now"] += timedelta(seconds=seconds)
-
-    return advance
-
-
-@pytest.fixture()
-def model(monkeypatch):
-    monkeypatch.setattr(settings, "anthropic_api_key", "test-key")
-    monkeypatch.setattr(settings, "chat_monthly_token_budget", 0)
-
-    def use(*script):
-        client = FakeClient(*script)
-        monkeypatch.setattr(agent, "get_client", lambda: client)
-        return client
-
-    return use
-
-
-@pytest.fixture()
-def admin(world, login):
-    browser = login("admin")
-    browser.switch_team(world["team_alpha"])
-    return browser
 
 
 def hold(admin, clock):
