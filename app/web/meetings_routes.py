@@ -300,6 +300,33 @@ def _admin_session(db: Session, current_user: User, team_ctx: TeamContext):
     return meeting
 
 
+@router.get("/session/start-confirm")
+def start_confirm(
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_web),
+    team_ctx: TeamContext = Depends(get_team_context),
+):
+    """The modal shown before Start: which team and meeting, and that the clock runs at once."""
+    if team_ctx.current is None:
+        raise HTTPException(status_code=400, detail="Pick a team first.")
+    team_ctx.require_admin(team_ctx.current.id)
+    if meeting_session.active_meeting(db, team_ctx.current.id) is not None:
+        raise HTTPException(status_code=409, detail="A meeting is already running.")
+    planned = meeting_session.scheduled_for_today(db, team_ctx.current.id, meeting_session.now_utc())
+    return templates.TemplateResponse(
+        request,
+        "meetings/_start_confirm.html",
+        {
+            "team": team_ctx.current,
+            "planned": planned,
+            "tz": tz_of(current_user.organization.timezone),
+            "steps": meeting_session.STEPS,
+            "total_minutes": meeting_session.TOTAL_SECONDS // 60,
+        },
+    )
+
+
 @router.post("/session/start")
 def start_session(
     request: Request,

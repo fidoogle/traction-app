@@ -52,10 +52,11 @@
   <div class="nav-row">
     {{ navlink('/meetings', 'Meetings', icon_meetings) }}
     {% if can_run_meeting and not meeting_session %}
-    <button type="button" class="nav-play" {{ session_post('start') }}
+    <button type="button" class="nav-play" hx-get="/meetings/session/start-confirm" hx-target="#start-confirm-slot" hx-swap="innerHTML"
             title="Start the meeting" aria-label="Start the meeting">{{ icon_play | safe }}</button>
     {% endif %}
   </div>
+  {% if can_run_meeting and not meeting_session %}<div id="start-confirm-slot"></div>{% endif %}
   {% if meeting_session %}
   {% set ms = meeting_session %}
   <div class="meeting-panel" data-server-now="{{ ms.now_ms }}" data-total-allotted="{{ ms.total_allotted }}"

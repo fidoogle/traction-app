@@ -234,12 +234,12 @@ def test_admins_can_delete_a_past_meeting_but_not_a_running_one(world, login, ad
         assert db.get(Meeting, running.id) is not None
 
 
-def test_meetings_page_has_a_plus_that_starts_a_meeting(world, login, admin, clock):
+def test_meetings_page_has_a_plus_that_opens_the_start_confirmation(world, login, admin, clock):
     page = admin.get("/meetings").text
     assert "Schedule a meeting" in page  # the form returned with scheduling (see tests/test_scheduling.py)
     header = page.split('class="page-header"')[1].split("</div>")[0]
-    assert 'hx-post="/meetings/session/start"' in header and "disabled" not in header
-    assert "/meetings/session/start" not in login("mia").get("/meetings").text
+    assert 'hx-get="/meetings/session/start-confirm"' in header and "disabled" not in header
+    assert "/meetings/session/start-confirm" not in login("mia").get("/meetings").text
 
     admin.post("/meetings/session/start")
     running = admin.get("/meetings").text.split('class="page-header"')[1].split("</div>")[0]
@@ -268,3 +268,41 @@ def test_finish_recap_lists_only_the_teams_open_todos(world, admin, clock):
     assert recap.status_code == 200
     assert title in recap.text and "alpha todo" not in recap.text.replace(title, "")
     assert 'hx-post="/meetings/session/finish"' in recap.text
+
+
+def test_start_confirm_names_the_team_and_warns_the_clock_starts(world, admin, clock):
+    resp = admin.get("/meetings/session/start-confirm")
+    assert resp.status_code == 200
+    assert "Starting a meeting for" in resp.text
+    assert "immediately" in resp.text
+    assert "unscheduled meeting" in resp.text  # nothing scheduled today
+    assert 'href="/meetings#schedule-meeting"' in resp.text
+    # Asking never starts anything.
+    assert meeting_of(world["team_alpha"]) is None
+
+
+def test_start_confirm_names_todays_scheduled_meeting(world, admin, clock):
+    with SessionLocal() as db:
+        db.add(Meeting(team_id=world["team_alpha"], scheduled_start=T0, location="Room 4"))
+        db.commit()
+    text = admin.get("/meetings/session/start-confirm").text
+    assert "scheduled for" in text and "Room 4" in text
+    assert "unscheduled meeting" not in text
+
+
+def test_start_confirm_is_admin_only_and_needs_a_team(world, login, admin):
+    assert login("mia").get("/meetings/session/start-confirm").status_code == 403
+    assert login("admin").get("/meetings/session/start-confirm").status_code == 400
+
+
+def test_both_start_buttons_open_the_confirmation_instead_of_starting(admin):
+    nav = admin.get("/").text
+    assert 'hx-get="/meetings/session/start-confirm"' in nav and 'id="start-confirm-slot"' in nav
+    page = admin.get("/meetings").text
+    assert 'hx-get="/meetings/session/start-confirm"' in page
+    assert 'hx-post="/meetings/session/start"' not in page
+
+
+def test_start_confirm_refuses_when_a_meeting_is_running(admin, clock):
+    admin.post("/meetings/session/start")
+    assert admin.get("/meetings/session/start-confirm").status_code == 409

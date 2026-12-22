@@ -13,7 +13,7 @@
   {% if blocked %}<span class="action-hint" role="status">{{ blocked }}{% if not team %} — select a team from the team switcher to start a meeting{% endif %}</span>{% endif %}
   <button type="button" class="icon-button primary-icon"
           {% if blocked %}disabled title="{{ blocked }}"{% else %}
-          hx-post="/meetings/session/start" hx-target="#site-nav" hx-swap="outerHTML" title="Start a meeting"{% endif %}
+          hx-get="/meetings/session/start-confirm" hx-target="#start-confirm-slot" hx-swap="innerHTML" title="Start a meeting"{% endif %}
           aria-label="Start a meeting">
     {{ icon_plus | safe }}
   </button>
@@ -27,7 +27,7 @@
 <div id="edit-meeting-body"></div>
 {% endcall %}
 
-<div class="card">
+<div class="card" id="schedule-meeting">
   <h2>Schedule a meeting</h2>
   <form hx-post="/meetings" hx-target="#meetings-table-body" hx-swap="afterbegin"
         hx-on::after-request="if(event.detail.successful) this.reset()">

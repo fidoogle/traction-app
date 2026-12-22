@@ -90,9 +90,10 @@
   document.addEventListener('htmx:afterSwap', restoreMore);
   document.addEventListener('DOMContentLoaded', restoreMore);
 
-  // The Finish recap arrives as a <dialog>; show it as a modal.
+  // The Start confirmation and the Finish recap arrive as a <dialog>; show it as a modal.
   document.addEventListener('htmx:afterSwap', function (evt) {
-    var dlg = evt.target && evt.target.id === 'finish-recap-slot' && evt.target.querySelector('dialog');
+    var id = evt.target && evt.target.id;
+    var dlg = (id === 'finish-recap-slot' || id === 'start-confirm-slot') && evt.target.querySelector('dialog');
     if (dlg && !dlg.open) dlg.showModal();
   });
 

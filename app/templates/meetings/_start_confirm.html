@@ -1,0 +1,21 @@
+{# Shown (as a modal) when either Start button is clicked. Confirming posts the real start;
+   the nav swap removes this dialog with the rest of the rail. #}
+{% from "_macros.html" import modal %}
+{% call modal("start-confirm", "Start a meeting") %}
+  <p><strong>Starting a meeting for {{ team.name }}.</strong></p>
+  <p>The timer starts <strong>immediately</strong>: the {{ steps[0][0] }} clock begins running as soon as you confirm.
+    The meeting has {{ steps | length }} timed steps ({{ steps | map(attribute=0) | join(', ') }}),
+    {{ total_minutes }} minutes in all. You move through them from the left rail.</p>
+  {% if planned %}
+  <p class="muted">This will be recorded as the meeting scheduled for
+    {{ format_short(planned.scheduled_start, tz) }}{% if planned.location %} ({{ planned.location }}){% endif %}.</p>
+  {% else %}
+  <p class="muted">No meeting is scheduled for {{ team.name }} today, so this will be recorded as an unscheduled meeting starting now.</p>
+  {% endif %}
+  <p class="muted">Not ready to start? <a href="/meetings#schedule-meeting">Schedule a meeting</a> for a later time instead{% if email_enabled() %}; the team is emailed a calendar invitation{% endif %}.</p>
+  <p class="muted">Only an admin of {{ team.name }} can run it. Once it is finished, the team can see how the time was spent on the Meetings page.</p>
+  <div class="modal-actions">
+    <button type="button" class="secondary" data-modal-close>Cancel</button>
+    <button type="button" class="primary" hx-post="/meetings/session/start" hx-target="#site-nav" hx-swap="outerHTML">Start the clock</button>
+  </div>
+{% endcall %}

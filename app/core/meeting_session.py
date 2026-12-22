@@ -49,14 +49,9 @@ def active_meeting(db: Session, team_id: uuid.UUID) -> Optional[Meeting]:
     )
 
 
-def start(db: Session, team_id: uuid.UUID, now: datetime) -> Meeting:
-    """Begin a meeting for the team and start the first step. Reuses a meeting
-    scheduled for today (the one nearest to now, if there are several), else
-    records a new one; if one is already running it's left as it is.
-    "Today" is by the organization's clock."""
-    meeting = active_meeting(db, team_id)
-    if meeting is not None:
-        return meeting
+def scheduled_for_today(db: Session, team_id: uuid.UUID, now: datetime) -> Optional[Meeting]:
+    """The team's scheduled meeting that starting now would use: today's (by
+    the organization's clock), the one nearest to now if there are several."""
     tz = tz_of(db.get(Team, team_id).organization.timezone)
     today = to_local(now, tz).date()
     todays = db.scalars(
@@ -67,7 +62,18 @@ def start(db: Session, team_id: uuid.UUID, now: datetime) -> Meeting:
             Meeting.scheduled_start < local_to_utc(today + timedelta(days=1), time.min, tz),
         )
     ).all()
-    meeting = min(todays, key=lambda m: abs(m.scheduled_start - now), default=None)
+    return min(todays, key=lambda m: abs(m.scheduled_start - now), default=None)
+
+
+def start(db: Session, team_id: uuid.UUID, now: datetime) -> Meeting:
+    """Begin a meeting for the team and start the first step. Reuses a meeting
+    scheduled for today (the one nearest to now, if there are several), else
+    records a new one; if one is already running it's left as it is.
+    "Today" is by the organization's clock."""
+    meeting = active_meeting(db, team_id)
+    if meeting is not None:
+        return meeting
+    meeting = scheduled_for_today(db, team_id, now)
     if meeting is None:
         meeting = Meeting(team_id=team_id, scheduled_start=now)
         db.add(meeting)
