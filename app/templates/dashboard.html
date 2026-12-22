@@ -108,11 +108,8 @@
 {% set ru = dash.rollup %}
 <div class="card">
   <h2>Across the church</h2>
-  {% if ru.is_empty %}
-  <p class="text-muted">Every team has a meeting scheduled and recent activity, and nobody has overdue work.</p>
-  {% endif %}
+  <h3 class="dash-sub">People with most overdue work</h3>
   {% if ru.people %}
-  <h3 class="dash-sub">Most overdue work</h3>
   <ul class="dash-list">
     {% for p in ru.people %}
     <li><span>{{ avatar(p.person) }} {{ p.person.name }}</span>
@@ -122,14 +119,14 @@
       </span></li>
     {% endfor %}
   </ul>
+  {% else %}
+  <p class="text-muted">None to show at this time.</p>
   {% endif %}
-  {% if ru.no_meeting %}
-  <h3 class="dash-sub">No meeting scheduled</h3>
-  <p>{% for t in ru.no_meeting %}{{ team_badge(t, "sm") }} {{ t.name }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
-  {% endif %}
+  <h3 class="dash-sub">Teams with no changes in the last 30 days</h3>
   {% if ru.quiet %}
-  <h3 class="dash-sub">No changes in the last 30 days</h3>
   <p>{% for t in ru.quiet %}{{ team_badge(t, "sm") }} {{ t.name }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  {% else %}
+  <p class="text-muted">None to show at this time.</p>
   {% endif %}
 </div>
 {% endif %}
@@ -206,6 +203,10 @@
   </div>
   {% else %}
   <p>No upcoming meetings scheduled.</p>
+  {% endif %}
+  {% if dash.rollup and dash.rollup.no_meeting %}
+  <h3 class="dash-sub">No meeting scheduled</h3>
+  <p>{% for t in dash.rollup.no_meeting %}{{ team_badge(t, "sm") }} {{ t.name }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
   {% endif %}
 </div>
 {% endblock %}
