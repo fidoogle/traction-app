@@ -1835,3 +1835,7 @@ tr.deep-focus > td:last-child { box-shadow: inset -2px 2px 0 var(--brand), inset
 .recap-steps { margin: 0.25rem 0 0; }
 .recap-steps dt { font-weight: 600; margin-top: 0.6rem; }
 .recap-steps dd { margin: 0.15rem 0 0; }
+
+/* One AI suggestion on a meeting's recap page. */
+form.proposal { padding: 0.75rem 0; border-top: 1px solid var(--border); }
+form.proposal:first-of-type { border-top: 0; }

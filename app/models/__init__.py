@@ -15,6 +15,7 @@ from app.models.enums import (
 from app.models.issue import Issue
 from app.models.measurable import Measurable
 from app.models.meeting import Meeting, MeetingStepRun
+from app.models.meeting_proposal import MeetingProposal
 from app.models.meeting_summary import MeetingSummary
 from app.models.notification import NotificationLog, NotificationPreference
 from app.models.organization import Organization
@@ -50,6 +51,7 @@ __all__ = [
     "Meeting",
     "MeetingStepRun",
     "MeetingSummary",
+    "MeetingProposal",
     "AiUsage",
     "DashboardBriefing",
     "Seat",

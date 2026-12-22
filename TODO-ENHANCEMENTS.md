@@ -263,8 +263,9 @@ roll-up under All teams.
       migration. Found while adding the chat tables; left alone there.
 - [ ] Chat: the browser test does not cover the Stop button mid-answer, the "not
       configured" state, or a `navigate` link that jumps to the page by itself.
-- [ ] Meeting recap follow-ups (phase 2 shipped; phase 3 is the action items, see
-      PLAN-MEETING-AI.md). Smaller ideas: a button to copy the AI's decisions into the
+- [ ] Meeting recap follow-ups (all three AI phases shipped, see PLAN-MEETING-AI.md). Ideas:
+      suggest milestones for a new rock; let a suggested to-do link to an issue; undo a
+      dismissed suggestion; a button to copy the AI's decisions into the
       meeting's "Decisions and notes"; include the AI summary in the recap email; a
       "Missed the meeting?" card on the Dashboard for the newest recap you haven't read; a
       chat tool that searches recaps; read a Word/PDF transcript; show who spoke when the

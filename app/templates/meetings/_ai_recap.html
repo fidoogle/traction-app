@@ -28,7 +28,7 @@
     <textarea name="transcript" hidden>{{ preview.text }}</textarea>
     <input type="hidden" name="starts_at" value="{{ preview.starts_at }}">
     <p><strong>This sends the whole transcript to the Anthropic AI service, once, to write the recap.</strong>
-      This app does not keep the transcript: only the recap the AI writes is saved, and the whole team will be able to read it.
+      Along with it go the team's name, the names of its members, and the titles and short notes of its open issues, to-dos and this quarter's rocks, so the AI can suggest what to add or close. This app does not keep the transcript: only the recap and suggestions the AI writes are saved, and the whole team will be able to read the recap.
       Remove anything that shouldn't leave the church before you send it.</p>
     <div class="form-row">
       <button type="button" class="secondary" hx-get="{{ base }}/ai" hx-target="#meeting-ai" hx-swap="outerHTML">Cancel</button>
@@ -98,3 +98,4 @@
 {% else %}
 <div id="meeting-ai"></div>
 {% endif %}
+{% if oob_proposals %}{% include "meetings/_proposals.html" %}{% endif %}

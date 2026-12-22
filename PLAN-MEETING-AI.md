@@ -1,6 +1,6 @@
 # Plan: AI recap of a meeting from an uploaded transcript
 
-Status: **phases 0, 1 and 2 done; phase 3 approved, not started.**
+Status: **phases 0-3 done.**
 
 ## Decisions confirmed
 
@@ -58,7 +58,7 @@ Needed so transcript text can later be tied to meeting steps, and useful by itse
 - Treat the transcript as untrusted text (prompt-injection safe: no tools in this call,
   output validated against a schema).
 
-## Phase 3 - Action-item and close-out proposals
+## Phase 3 - Action-item and close-out proposals (DONE)
 
 - Same call (or a second one) is also given the team's open rocks, issues and to-dos
   (the briefing already builds this context; item notes are allowed, People Analyzer
@@ -102,3 +102,20 @@ Needed so transcript text can later be tied to meeting steps, and useful by itse
   to the server; sent to the AI once), `GET/POST .../recap/ai` (edit), `POST .../recap/ai/delete`.
 - Table `meeting_summaries` (one per meeting; replaced by a new upload; cascades with the meeting).
   There is no transcript column anywhere.
+
+## How phase 3 works
+
+- The same recap call also receives this team's open issues, to-dos and this quarter's
+  rocks (title, owner, short notes, each with a ref like `i1`/`t1`/`k1`) and the members'
+  names, and returns `proposals`: new_todo / new_issue / new_rock / close_issue / close_todo /
+  rock_status. `validate_proposals` keeps only well-formed ones that point at a ref we issued
+  (of the right kind), drops new items that repeat an open title, and resolves owners only by
+  an unambiguous name on the team. Each has a one-sentence `reason` in the model's own words
+  (it is told not to quote the transcript, which is never stored).
+- Saved as `meeting_proposals` (migration e5a9c3b7d1f2). Nothing changes until a team admin
+  clicks: `app/web/meeting_actions.py` does what the Rocks/Issues/To-Dos pages do (same checks,
+  activity log, assignment and off-track emails). A record that changed since is not touched
+  and the suggestion is dismissed.
+- Recap page: admins get cards to Create / Close / Change status / Dismiss (fields editable);
+  everyone on the team sees what was accepted as the meeting's action items. A new recap
+  replaces open suggestions but keeps accepted ones.

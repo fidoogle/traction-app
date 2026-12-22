@@ -15,6 +15,8 @@ from app.core import ical, meeting_recap, meeting_session, transcript as transcr
 from app.core.meeting_emails import calendar_file, send_meeting_cancelled, send_meeting_invites
 from app.core.org_time import local_to_utc, to_local, tz_of
 from app.models import Meeting, MeetingStatus, Todo, TodoStatus, User
+from app.models.meeting_proposal import ACCEPTED, DISMISSED, PENDING
+from app.web import meeting_actions
 from app.web.deeplinks import parse_enum, resolve_scope
 from app.web.deps import get_current_user_web, get_team_context
 from app.web.team_context import TeamContext
@@ -319,9 +321,36 @@ def _ai_card(
         "preview": None,
         "editing": False,
         "replacing": False,
+        **_proposals_context(meeting, team_ctx),
+        "oob_proposals": True,   # the suggestions card is refreshed along with it
         **extra,
     }
     return templates.TemplateResponse(request, "meetings/_ai_recap.html", context)
+
+
+def _proposals_context(meeting: Meeting, team_ctx: TeamContext, error: Optional[str] = None) -> dict:
+    """What the suggestions card (#meeting-proposals) needs. Team admins see the open ones to act on;
+    everyone on the team sees what was accepted, which is the meeting's list of action items."""
+    from app.core.digest import current_quarter
+
+    today = to_local(meeting.started_at or meeting.scheduled_start, tz_of(meeting.team.organization.timezone)).date()
+    return {
+        "meeting": meeting,
+        "can_admin": team_ctx.can_admin(meeting.team_id),
+        "pending": [p for p in meeting.proposals if p.status == PENDING],
+        "accepted": [p for p in meeting.proposals if p.status == ACCEPTED],
+        "dismissed_count": sum(1 for p in meeting.proposals if p.status == DISMISSED),
+        "people": sorted(meeting.team.members, key=lambda u: u.name),
+        "default_quarter": current_quarter(today),
+        "step_labels": [label for label, _url, _minutes in meeting_session.STEPS],
+        "proposal_error": error,
+    }
+
+
+def _proposals_card(request: Request, meeting: Meeting, team_ctx: TeamContext, error: Optional[str] = None):
+    return templates.TemplateResponse(
+        request, "meetings/_proposals.html", _proposals_context(meeting, team_ctx, error)
+    )
 
 
 @router.get("/{meeting_id}/recap")
@@ -358,6 +387,7 @@ def recap_page(
             "preview": None,
             "editing": False,
             "replacing": False,
+            **_proposals_context(meeting, team_ctx),
         },
     )
 
@@ -516,9 +546,68 @@ def recap_ai_delete(
     team_ctx.require_admin(meeting.team_id)
     if meeting.summary is not None:
         db.delete(meeting.summary)
+        # The suggestions nobody acted on go with it; what was accepted stays as the record.
+        for p in list(meeting.proposals):
+            if p.status != ACCEPTED:
+                meeting.proposals.remove(p)
         db.commit()
         db.refresh(meeting)
     return _ai_card(request, meeting, current_user, team_ctx)
+
+
+def _proposal(meeting: Meeting, proposal_id: uuid.UUID):
+    found = next((p for p in meeting.proposals if p.id == proposal_id), None)
+    if found is None:
+        raise HTTPException(status_code=404)
+    return found
+
+
+@router.post("/{meeting_id}/proposals/{proposal_id}/accept")
+def accept_proposal(
+    request: Request,
+    background_tasks: BackgroundTasks,
+    meeting_id: uuid.UUID,
+    proposal_id: uuid.UUID,
+    title: str = Form(default=""),
+    owner_id: str = Form(default=""),
+    due_date: str = Form(default=""),
+    quarter: str = Form(default=""),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_web),
+    team_ctx: TeamContext = Depends(get_team_context),
+):
+    """Do what the AI suggested (create the record, close it, change the status) as this admin."""
+    meeting = _get_meeting(db, meeting_id, team_ctx)
+    team_ctx.require_admin(meeting.team_id)
+    proposal = _proposal(meeting, proposal_id)
+    error = None
+    try:
+        meeting_actions.accept(db, proposal, meeting, current_user, team_ctx, background_tasks,
+                               title=title, owner_id=owner_id, due_date=due_date, quarter=quarter)
+    except meeting_actions.ProposalError as exc:
+        error = str(exc)
+    db.refresh(meeting)
+    return _proposals_card(request, meeting, team_ctx, error)
+
+
+@router.post("/{meeting_id}/proposals/{proposal_id}/dismiss")
+def dismiss_proposal(
+    request: Request,
+    meeting_id: uuid.UUID,
+    proposal_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_web),
+    team_ctx: TeamContext = Depends(get_team_context),
+):
+    meeting = _get_meeting(db, meeting_id, team_ctx)
+    team_ctx.require_admin(meeting.team_id)
+    error = None
+    try:
+        meeting_actions.dismiss(db, _proposal(meeting, proposal_id), current_user)
+    except meeting_actions.ProposalError as exc:
+        error = str(exc)
+    db.refresh(meeting)
+    return _proposals_card(request, meeting, team_ctx, error)
 
 
 # --- Running a meeting from the sidebar --------------------------------------

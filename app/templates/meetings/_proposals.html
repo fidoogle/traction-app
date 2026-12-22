@@ -1,0 +1,75 @@
+{# What the AI suggests doing about the lists after the meeting. Team admins act on the open ones
+   (nothing changes until they click); everyone on the team sees what was accepted. Rendered on the
+   recap page, and again out of band whenever the AI recap is made (oob_proposals). #}
+{% set base = "/meetings/" ~ meeting.id ~ "/proposals" %}
+{% if pending and can_admin or accepted or proposal_error %}
+<div class="card" id="meeting-proposals"{% if oob_proposals %} hx-swap-oob="true"{% endif %}>
+  <h2>{% if can_admin and pending %}Suggested actions{% else %}Action items{% endif %}</h2>
+  {% if proposal_error %}<div class="error" role="alert">{{ proposal_error }}</div>{% endif %}
+
+  {% if can_admin and pending %}
+  <p class="muted">Written by the AI from the meeting. Nothing is added or changed until you click. Check each one first.</p>
+  {% for p in pending %}
+  <form class="proposal" hx-post="{{ base }}/{{ p.id }}/accept" hx-target="#meeting-proposals" hx-swap="outerHTML">
+    {% if p.kind == "new_todo" %}
+    <p><span class="badge">New to-do</span></p>
+    <div class="form-row">
+      <div class="field"><label for="p-title-{{ p.id }}">Title</label>
+        <input id="p-title-{{ p.id }}" name="title" value="{{ p.title }}" maxlength="255" required></div>
+      <div class="field"><label for="p-owner-{{ p.id }}">Owner</label>
+        <select id="p-owner-{{ p.id }}" name="owner_id" required>
+          {% if not p.owner_id %}<option value="">Choose...</option>{% endif %}
+          {% for u in people %}<option value="{{ u.id }}"{% if u.id == p.owner_id %} selected{% endif %}>{{ u.name }}</option>{% endfor %}
+        </select></div>
+      <div class="field"><label for="p-due-{{ p.id }}">Due</label>
+        <input type="date" id="p-due-{{ p.id }}" name="due_date" value="{{ p.due_date or '' }}"></div>
+    </div>
+    {% elif p.kind == "new_issue" %}
+    <p><span class="badge">New issue</span></p>
+    <div class="field"><label for="p-title-{{ p.id }}">Title</label>
+      <input id="p-title-{{ p.id }}" name="title" value="{{ p.title }}" maxlength="255" required></div>
+    {% elif p.kind == "new_rock" %}
+    <p><span class="badge">New rock</span></p>
+    <div class="form-row">
+      <div class="field"><label for="p-title-{{ p.id }}">Title</label>
+        <input id="p-title-{{ p.id }}" name="title" value="{{ p.title }}" maxlength="255" required></div>
+      <div class="field"><label for="p-owner-{{ p.id }}">Owner</label>
+        <select id="p-owner-{{ p.id }}" name="owner_id" required>
+          {% if not p.owner_id %}<option value="">Choose...</option>{% endif %}
+          {% for u in people %}<option value="{{ u.id }}"{% if u.id == p.owner_id %} selected{% endif %}>{{ u.name }}</option>{% endfor %}
+        </select></div>
+      <div class="field"><label for="p-quarter-{{ p.id }}">Quarter</label>
+        <input id="p-quarter-{{ p.id }}" name="quarter" value="{{ default_quarter }}" maxlength="10" required></div>
+    </div>
+    {% elif p.kind == "close_issue" %}
+    <p><span class="badge">Close issue</span> Mark solved: <a href="/issues?focus={{ p.target_id }}">{{ p.target_title }}</a></p>
+    {% elif p.kind == "close_todo" %}
+    <p><span class="badge">Close to-do</span> Mark done: <a href="/todos?focus={{ p.target_id }}">{{ p.target_title }}</a></p>
+    {% elif p.kind == "rock_status" %}
+    <p><span class="badge">Rock status</span> Set <a href="/rocks?focus={{ p.target_id }}">{{ p.target_title }}</a> to <strong>{{ p.new_status.replace("_", " ") }}</strong></p>
+    {% endif %}
+    {% if p.reason %}<p class="muted">{{ p.reason }}{% if p.step is not none %} (from {{ step_labels[p.step] }}){% endif %}</p>{% endif %}
+    <div class="form-row">
+      <button class="primary" type="submit">{% if p.kind.startswith("new_") %}Create{% elif p.kind == "rock_status" %}Change status{% else %}Close it{% endif %}</button>
+      <button type="button" class="link-muted" hx-post="{{ base }}/{{ p.id }}/dismiss" hx-target="#meeting-proposals" hx-swap="outerHTML">Dismiss</button>
+    </div>
+  </form>
+  {% endfor %}
+  {% endif %}
+
+  {% if accepted %}
+  <h3>{% if can_admin and pending %}Done so far{% else %}Created or changed from this meeting{% endif %}</h3>
+  <ul class="recap-list">
+    {% for p in accepted %}
+    <li>
+      <span class="recap-title">{% if p.kind == "new_todo" %}To-do added: {{ p.title }}{% elif p.kind == "new_issue" %}Issue added: {{ p.title }}{% elif p.kind == "new_rock" %}Rock added: {{ p.title }}{% elif p.kind == "close_issue" %}Issue solved: {{ p.target_title }}{% elif p.kind == "close_todo" %}To-do done: {{ p.target_title }}{% else %}Rock {{ p.target_title }} set to {{ p.new_status.replace("_", " ") }}{% endif %}</span>
+      <span class="muted">{% if p.owner %}{{ p.owner.name }} · {% endif %}{% if p.result_url %}<a href="{{ p.result_url }}">View</a>{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if can_admin and dismissed_count %}<p class="field-hint">{{ dismissed_count }} suggestion{{ "" if dismissed_count == 1 else "s" }} dismissed.</p>{% endif %}
+</div>
+{% else %}
+<div id="meeting-proposals"{% if oob_proposals %} hx-swap-oob="true"{% endif %}></div>
+{% endif %}

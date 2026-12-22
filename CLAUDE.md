@@ -30,8 +30,11 @@ task says otherwise:
   Dashboard briefing (only when a user asks for it), which sends the figures and titles
   that person's Dashboard already shows; and the meeting recap (only when an admin of
   the team uploads a transcript and confirms the preview), which sends that transcript
-  once with the team name, date and step names, and **never stores it**: only the recap
-  the AI writes is kept (app/core/meeting_recap.py).
+  once, with the team's name, its members' names, and the titles and short notes of its
+  open issues, to-dos and this quarter's rocks (so it can suggest what to add or close),
+  and **never stores the transcript**: only the recap and suggestions the AI writes are
+  kept, and nothing changes until a team admin accepts a suggestion
+  (app/core/meeting_recap.py, app/web/meeting_actions.py).
   People Analyzer data and personnel notes are never sent. See PLAN-CHAT.md and
   PLAN-MEETING-AI.md.
 

@@ -65,6 +65,13 @@ class Meeting(UUIDPKMixin, Base):
         passive_deletes=True,
         order_by="MeetingStepRun.started_at, MeetingStepRun.id",
     )
+    # What the AI suggested doing about the team's lists (see MeetingProposal).
+    proposals: Mapped[List["MeetingProposal"]] = relationship(
+        back_populates="meeting",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="MeetingProposal.position",
+    )
     # The AI recap made from an uploaded transcript, if one was made.
     summary: Mapped[Optional["MeetingSummary"]] = relationship(
         back_populates="meeting", cascade="all, delete-orphan", passive_deletes=True, uselist=False
