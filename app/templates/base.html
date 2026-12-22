@@ -113,7 +113,13 @@
               if (!qaBody0.firstElementChild) return;
               qaCloseMenu();
               qaDialog.showModal();
-              qaShow('issue');
+              // Default to the form for the page being viewed (falls back to Issue
+              // when there's no such form, or the user can't add that thing).
+              var qaPage = onCard ? 'measurable' : ({
+                '/issues': 'issue', '/todos': 'todo', '/rocks': 'rock',
+                '/scorecards': 'scorecard', '/users': 'user', '/teams': 'team'
+              })[location.pathname.replace(/\/+$/, '')];
+              qaShow(qaPage && qaBody0.querySelector('[data-qa-panel="' + qaPage + '"]') ? qaPage : 'issue');
             })
             .catch(function () {});
         }
