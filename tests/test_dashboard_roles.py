@@ -108,7 +108,7 @@ def test_admin_under_all_teams_gets_the_church_wide_roll_up(world, login):
     html = html_of(admin)
     assert "Across the church" in html
     assert "Mia Member" in html and "Max Member" in html
-    assert "No meeting scheduled" in html
+    assert "Teams with no meeting scheduled" in html
     assert "Olly Other" not in html  # never the other organization
     # ...and below it, one section for every team in the org (and none from another org).
     by_team = html.split("By team", 1)[1]

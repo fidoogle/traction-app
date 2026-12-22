@@ -205,7 +205,7 @@
   <p>No upcoming meetings scheduled.</p>
   {% endif %}
   {% if dash.rollup and dash.rollup.no_meeting %}
-  <h3 class="dash-sub">No meeting scheduled</h3>
+  <h3 class="dash-sub">Teams with no meeting scheduled</h3>
   <p>{% for t in dash.rollup.no_meeting %}{{ team_badge(t, "sm") }} {{ t.name }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
   {% endif %}
 </div>
