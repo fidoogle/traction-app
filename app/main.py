@@ -41,6 +41,20 @@ def redirect_to_login(request: Request, exc: RedirectToLogin):
     return RedirectResponse(url="/login", status_code=303)
 
 
+@app.get("/sw.js", include_in_schema=False)
+def service_worker():
+    # Served from the root so it can cover every page. It caches nothing (see static/sw.js);
+    # no-cache so a changed worker is picked up at the next visit.
+    return FileResponse(
+        STATIC_DIR / "sw.js", media_type="text/javascript", headers={"Cache-Control": "no-cache"}
+    )
+
+
+@app.get("/manifest.webmanifest", include_in_schema=False)
+def web_manifest():
+    return FileResponse(STATIC_DIR / "manifest.webmanifest", media_type="application/manifest+json")
+
+
 @app.get("/favicon.ico", include_in_schema=False)
 def favicon():
     # Browsers ask for this path on their own, e.g. when showing a non-HTML URL.

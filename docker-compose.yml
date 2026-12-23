@@ -66,6 +66,9 @@ services:
       # block, so the worker never gets the key. Blank = chat says "not configured".
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       CHAT_MODEL: ${CHAT_MODEL:-claude-sonnet-5-5}
+      # Meeting recorder (see PLAN-MEETING-TRANSCRIBE.md). Blank = the recorder isn't offered.
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      STT_MODEL: ${STT_MODEL:-gpt-4o-transcribe}
       CHAT_EFFORT: ${CHAT_EFFORT:-medium}
       CHAT_RETENTION_DAYS: ${CHAT_RETENTION_DAYS:-90}
       CHAT_MAX_MESSAGES_PER_USER_PER_HOUR: ${CHAT_MAX_MESSAGES_PER_USER_PER_HOUR:-60}

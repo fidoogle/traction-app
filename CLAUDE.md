@@ -34,9 +34,15 @@ task says otherwise:
   open issues, to-dos and this quarter's rocks (so it can suggest what to add or close),
   and **never stores the transcript**: only the recap and suggestions the AI writes are
   kept, and nothing changes until a team admin accepts a suggestion
-  (app/core/meeting_recap.py, app/web/meeting_actions.py).
-  People Analyzer data and personnel notes are never sent. See PLAN-CHAT.md and
-  PLAN-MEETING-AI.md.
+  (app/core/meeting_recap.py, app/web/meeting_actions.py); and the meeting recorder
+  (only while an admin of the team is running a meeting and presses Record, and only
+  when an `OPENAI_API_KEY` is set), which sends short pieces of meeting audio to a
+  speech-to-text service with a generic hint and no names or church data, and
+  **never stores the audio or the text** on the server: the words stay in the
+  recording device's browser until the admin hands them to the recap preview
+  (app/core/stt.py, app/static/recorder.js).
+  People Analyzer data and personnel notes are never sent. See PLAN-CHAT.md,
+  PLAN-MEETING-AI.md and PLAN-MEETING-TRANSCRIBE.md.
 
 ## Stack
 

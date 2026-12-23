@@ -270,3 +270,8 @@ roll-up under All teams.
       "Missed the meeting?" card on the Dashboard for the newest recap you haven't read; a
       chat tool that searches recaps; read a Word/PDF transcript; show who spoke when the
       transcript names speakers.
+
+- [ ] Meeting recorder follow-ups (phase 1 shipped, see PLAN-MEETING-TRANSCRIBE.md): record from the
+      meeting rail itself without a second tab; silence-aware segment cuts with a little overlap; keep
+      unsent audio across a reload (IndexedDB); microphone picker; vocabulary hints (team member names)
+      to the speech-to-text service if the church agrees; a higher-resolution app icon.

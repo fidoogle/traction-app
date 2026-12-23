@@ -44,6 +44,7 @@ templates.env.globals["tz_of"] = tz_of
 templates.env.globals["to_local"] = to_local
 templates.env.globals["format_short"] = format_short
 templates.env.globals["email_enabled"] = lambda: settings.email_enabled
+templates.env.globals["recorder_on"] = lambda: settings.stt_configured and settings.chat_configured
 
 
 def step_clock(seconds: int) -> str:

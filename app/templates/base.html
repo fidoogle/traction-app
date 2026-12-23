@@ -7,6 +7,8 @@
   <link rel="icon" href="/static/favicon.ico?v={{ static_version('favicon.ico') }}" sizes="16x16 32x32 48x48">
   <link rel="icon" type="image/png" href="/static/favicon.png?v={{ static_version('favicon.png') }}" sizes="96x96">
   <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v={{ static_version('apple-touch-icon.png') }}">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#2f5fa3">
   <script>
     // Runs before first paint so there's no flash of the wrong theme.
     // Only an explicit choice is stamped; absent that, CSS falls back to
@@ -31,6 +33,10 @@
   <script src="/static/richselect.js?v={{ static_version('richselect.js') }}" defer></script>
   <script src="/static/milestones.js?v={{ static_version('milestones.js') }}" defer></script>
   <script>
+    // Lets the app be installed to a phone's or laptop's home screen. Needs HTTPS (or localhost).
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+    }
     document.addEventListener('htmx:configRequest', function (evt) {
       var match = document.cookie.match(/(?:^|; )csrf_token=([^;]*)/);
       if (match) {

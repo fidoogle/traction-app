@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Meeting recorder - Traction/EOS{% endblock %}
+{% block content %}
+{% from "_macros.html" import team_badge %}
+<div class="page-header">
+  <h1>Meeting recorder</h1>
+  <div class="page-header-action"><a class="link" href="/meetings">Meetings</a></div>
+</div>
+
+<div id="recorder" class="card recorder"
+     data-meeting-id="{{ meeting.id if meeting else '' }}" data-now-ms="{{ now_ms }}" data-started-ms="{{ started_ms }}"
+     data-ready="{{ 'yes' if (stt_on and ai_on) else 'no' }}">
+  {% if not stt_on %}
+  <p>Recording isn't set up on this server. An administrator can turn it on by adding a speech-to-text key (see <code>OPENAI_API_KEY</code> in the setup notes).</p>
+  {% elif not ai_on %}
+  <p>The recorder gives its text to the AI recap, and the AI service isn't set up on this server.</p>
+  {% else %}
+  {% if meeting %}
+  <p>{{ team_badge(team) }} <strong>Recording this meeting.</strong>
+    Leave this page open; the meeting's clock and steps carry on in the other window.</p>
+  <div class="recorder-main">
+    <button type="button" id="rec-toggle" class="recorder-button" aria-pressed="false">
+      <span class="recorder-dot" aria-hidden="true"></span><span id="rec-toggle-label">Start recording</span>
+    </button>
+    <div class="recorder-clock" id="rec-clock" aria-live="off">0:00</div>
+  </div>
+  <div class="recorder-meter" aria-hidden="true"><div id="rec-level"></div></div>
+  <p id="rec-status" class="muted" role="status">Not recording.</p>
+  <p class="field-hint">Put the phone in the middle of the table, plugged in, with the screen on. Tell the room it is being recorded.
+    While you record, short pieces of audio are sent to a speech-to-text service (OpenAI) and come back as text.
+    This app keeps neither the audio nor the text: the text stays in this browser until you send it to the recap.</p>
+  {% else %}
+  <p>No meeting is running for {{ team_badge(team) }}. Start one from the meeting panel, then come back here.</p>
+  <div id="rec-status" class="muted" role="status" hidden></div>
+  {% endif %}
+
+  <div id="rec-saved" class="recorder-saved" hidden>
+    <h2>Recorded text</h2>
+    <p><span id="rec-count">0 words</span>. <span id="rec-last" class="muted"></span></p>
+    <p id="rec-failed" class="error" role="alert" hidden>
+      <span id="rec-failed-text"></span> <button type="button" class="secondary" id="rec-retry">Try again</button></p>
+    <form id="rec-send" hx-post="" hx-target="main" hx-select="main" hx-swap="outerHTML" hx-push-url="true">
+      <textarea name="transcript" id="rec-text" hidden></textarea>
+      <div class="form-row">
+        <button type="button" class="secondary" id="rec-discard">Discard</button>
+        <button class="primary" type="submit" id="rec-submit" disabled>Send to the recap</button>
+      </div>
+      <p class="field-hint">Finish the meeting first. Sending shows you what will go to the AI; nothing is sent until you confirm there. The text stays in this browser until you discard it (or a week passes).</p>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% if stt_on and ai_on %}<script src="/static/recorder.js?v={{ static_version('recorder.js') }}" defer></script>{% endif %}
+{% endblock %}

@@ -1,9 +1,11 @@
 import json
+import threading
 import uuid
 from datetime import date, time, timedelta
 from typing import Optional
 from urllib.parse import urlparse
 
+from fastapi.concurrency import run_in_threadpool
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
@@ -11,7 +13,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.api.deps import get_db
 from app.config import settings
 from app.core.alert_emails import send_meeting_recap
-from app.core import ical, meeting_recap, meeting_session, transcript as transcripts
+from app.core import ical, meeting_recap, meeting_session, stt, transcript as transcripts
 from app.core.meeting_emails import calendar_file, send_meeting_cancelled, send_meeting_invites
 from app.core.org_time import local_to_utc, to_local, tz_of
 from app.models import Meeting, MeetingStatus, Todo, TodoStatus, User
@@ -362,6 +364,11 @@ def recap_page(
     team_ctx: TeamContext = Depends(get_team_context),
 ):
     meeting = _get_meeting(db, meeting_id, team_ctx)
+    return _recap_page(request, meeting, current_user, team_ctx)
+
+
+def _recap_page(request: Request, meeting: Meeting, current_user: User, team_ctx: TeamContext, **extra):
+    """The whole recap page, with the AI card in whatever state `extra` says (e.g. a preview)."""
     if meeting.started_at is None:
         raise HTTPException(status_code=404, detail="This meeting hasn't been held.")
     tz = tz_of(current_user.organization.timezone)
@@ -388,6 +395,7 @@ def recap_page(
             "editing": False,
             "replacing": False,
             **_proposals_context(meeting, team_ctx),
+            **extra,
         },
     )
 
@@ -454,9 +462,14 @@ async def recap_preview(
         start = meeting_recap.recording_start(meeting, tz, starts_at)
     except (transcripts.TranscriptError, meeting_recap.RecapError) as exc:
         return _ai_card(request, meeting, current_user, team_ctx, error=str(exc), replacing=True)
+    preview = _preview_of(meeting, parsed, text, starts_at, start)
+    return _ai_card(request, meeting, current_user, team_ctx, preview=preview, replacing=True)
+
+
+def _preview_of(meeting: Meeting, parsed, text: str, starts_at: str, start) -> dict:
     # The text goes back to the browser in the preview form so that confirming sends it
     # once more; the server keeps nothing.
-    preview = {
+    return {
         "fmt": parsed.fmt,
         "words": parsed.words,
         "lines": len(parsed.lines),
@@ -467,7 +480,31 @@ async def recap_preview(
         "starts_at": starts_at,
         "has_runs": bool(meeting.step_runs),
     }
-    return _ai_card(request, meeting, current_user, team_ctx, preview=preview, replacing=True)
+
+
+@router.post("/{meeting_id}/recap/recorded")
+def recap_recorded(
+    request: Request,
+    meeting_id: uuid.UUID,
+    transcript: str = Form(...),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_web),
+    team_ctx: TeamContext = Depends(get_team_context),
+):
+    """The text the recorder gathered, handed over from the recording device. Answers with the
+    whole recap page showing the usual preview; nothing goes to the AI until it is confirmed."""
+    meeting = _recap_meeting(db, meeting_id, team_ctx)
+    if not settings.chat_configured:
+        raise HTTPException(status_code=409, detail="The AI service isn't set up.")
+    tz = tz_of(current_user.organization.timezone)
+    try:
+        parsed = transcripts.parse(transcript)
+        # The recorder times its lines from the meeting's start, so no nudging is needed.
+        start = meeting_recap.recording_start(meeting, tz, "")
+    except (transcripts.TranscriptError, meeting_recap.RecapError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    preview = _preview_of(meeting, parsed, transcript, "", start)
+    return _recap_page(request, meeting, current_user, team_ctx, preview=preview, replacing=True)
 
 
 @router.post("/{meeting_id}/recap/generate")
@@ -648,6 +685,84 @@ def _admin_session(db: Session, current_user: User, team_ctx: TeamContext):
     if meeting is None:
         raise HTTPException(status_code=409, detail="No meeting is running.")
     return meeting
+
+
+# --- Recording the meeting from the browser ------------------------------------
+# See PLAN-MEETING-TRANSCRIBE.md. Audio comes in a segment at a time, is forwarded to the
+# speech-to-text service from memory, and the words go straight back. Nothing is kept here.
+
+_segments: dict[uuid.UUID, int] = {}
+_segments_lock = threading.Lock()
+
+
+def _count_segment(meeting_id: uuid.UUID) -> None:
+    """A per-process safety net on how much audio one meeting can send."""
+    with _segments_lock:
+        if _segments.get(meeting_id, 0) >= settings.stt_max_segments_per_meeting:
+            raise HTTPException(status_code=429, detail="This meeting has reached the recording limit.")
+        _segments[meeting_id] = _segments.get(meeting_id, 0) + 1
+        if len(_segments) > 200:  # forget old meetings
+            for key in list(_segments)[:100]:
+                _segments.pop(key, None)
+
+
+@router.get("/session/recorder")
+def recorder_page(
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_web),
+    team_ctx: TeamContext = Depends(get_team_context),
+):
+    """The recorder: a big button, a level meter and the hand-off to the recap. Made for a phone
+    on the table, and fine on a laptop in a second tab."""
+    if team_ctx.current is None:
+        raise HTTPException(status_code=400, detail="Pick a team first.")
+    team_ctx.require_admin(team_ctx.current.id)
+    meeting = meeting_session.active_meeting(db, team_ctx.current.id)
+    now = meeting_session.now_utc()
+    return templates.TemplateResponse(
+        request,
+        "meetings/recorder.html",
+        {
+            "current_user": current_user,
+            "team": team_ctx.current,
+            "meeting": meeting,
+            "stt_on": settings.stt_configured,
+            "ai_on": settings.chat_configured,
+            "now_ms": int(now.timestamp() * 1000),
+            "started_ms": int(meeting.started_at.timestamp() * 1000) if meeting and meeting.started_at else 0,
+        },
+    )
+
+
+@router.post("/session/audio")
+async def recorder_audio(
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_web),
+    team_ctx: TeamContext = Depends(get_team_context),
+):
+    """One recorded segment in, its words out. The body is the raw audio."""
+    if not settings.stt_configured:
+        raise HTTPException(status_code=409, detail="Recording isn't set up.")
+    meeting = _admin_session(db, current_user, team_ctx)
+    content_type = request.headers.get("content-type", "")
+    if not stt.supported(content_type):
+        raise HTTPException(status_code=415, detail="That audio format isn't supported.")
+    declared = request.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > stt.MAX_BYTES:
+        raise HTTPException(status_code=413, detail="That audio segment is too large.")
+    audio = await request.body()
+    if len(audio) > stt.MAX_BYTES:
+        raise HTTPException(status_code=413, detail="That audio segment is too large.")
+    if not audio:
+        return {"text": ""}
+    _count_segment(meeting.id)
+    try:
+        text = await run_in_threadpool(stt.transcribe, audio, content_type)
+    except stt.SttError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from None
+    return {"text": text}
 
 
 @router.get("/session/start-confirm")

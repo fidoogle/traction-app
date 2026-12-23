@@ -5,8 +5,8 @@ Status: **phases 0-3 done.**
 ## Decisions confirmed
 
 - Meetings are in person, in a room. The church records and transcribes with a
-  **third-party service, outside this app**. This app never records or transcribes
-  audio (no microphone code, no speech-to-text, no audio storage).
+  **third-party service, outside this app**. This app did not record or transcribe
+  audio when this plan was written; it now can, see PLAN-MEETING-TRANSCRIBE.md.
 - The host **uploads or pastes the transcript** after the meeting. The app does not
   store it: it is used for one AI run and then discarded. Archiving transcripts is
   done elsewhere. Only the AI's output (summary, decisions, action-item proposals)
@@ -77,8 +77,7 @@ Needed so transcript text can later be tied to meeting steps, and useful by itse
   decide about X?"
 - "Missed the meeting?" card on the Dashboard for the newest unread recap.
 - Per-team step lengths and a step-time report across meetings (already in TODO-ENHANCEMENTS.md).
-- If the church ever wants in-app recording: local Whisper in a worker container, so audio
-  never leaves the server. Not planned now.
+- In-app recording: see PLAN-MEETING-TRANSCRIBE.md (browser recorder, hosted speech-to-text).
 
 ## Privacy checklist for phase 2 (all done)
 

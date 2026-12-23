@@ -63,6 +63,19 @@ class Settings(BaseSettings):
     chat_max_messages_per_user_per_hour: int = 60
     chat_monthly_token_budget: int = 0
 
+    # Meeting recorder (see PLAN-MEETING-TRANSCRIBE.md). While a host records, short pieces of
+    # audio go to this speech-to-text service and come back as text; nothing is kept. Blank =
+    # the recorder isn't offered. Needs the AI recap (ANTHROPIC_API_KEY) to be useful.
+    openai_api_key: str = ""
+    stt_model: str = "gpt-4o-transcribe"
+    stt_language: str = "en"
+    # Safety net per running meeting (about 45 seconds each): 400 is roughly five hours.
+    stt_max_segments_per_meeting: int = 400
+
+    @property
+    def stt_configured(self) -> bool:
+        return bool(self.openai_api_key)
+
     @property
     def chat_configured(self) -> bool:
         return bool(self.anthropic_api_key)
